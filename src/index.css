@@ -1,19 +1,110 @@
-:root {
-  --md-sys-color-background: #f6f4ef;
-  --md-sys-color-surface: #efece4;
-  --md-sys-color-surface-container: #e7e3d8;
-  --md-sys-color-surface-card: #faf8f4;
+:root,
+[data-theme='light'][data-palette='teal'] {
+  --md-sys-color-background: #f3f6f6;
+  --md-sys-color-surface: #e8efef;
+  --md-sys-color-surface-container: #dce6e6;
+  --md-sys-color-surface-card: #f9fbfb;
+  --md-sys-color-on-surface: #111c1d;
+  --md-sys-color-on-surface-variant: #485b5d;
+  --md-sys-color-outline: #c2d1d2;
+  --md-sys-color-primary: #0d7377;
+  --md-sys-color-on-primary: #f3f6f6;
+  --md-sys-color-primary-container: #cde8e9;
+  --md-sys-color-on-primary-container: #073b3d;
+  --md-sys-color-error: #9e2a2b;
+  --md-sys-color-error-container: #f5dada;
+  --md-sys-color-success: #1b6b46;
+  --md-sys-color-success-container: #d3ebdf;
+}
+
+[data-theme='dark'][data-palette='teal'] {
+  --md-sys-color-background: #0d1516;
+  --md-sys-color-surface: #142022;
+  --md-sys-color-surface-container: #1b2b2e;
+  --md-sys-color-surface-card: #162325;
+  --md-sys-color-on-surface: #e4f0f1;
+  --md-sys-color-on-surface-variant: #9cb3b5;
+  --md-sys-color-outline: #2a3e41;
+  --md-sys-color-primary: #2bb3b8;
+  --md-sys-color-on-primary: #071b1c;
+  --md-sys-color-primary-container: #12484b;
+  --md-sys-color-on-primary-container: #b8ecee;
+  --md-sys-color-error: #e06c75;
+  --md-sys-color-error-container: #3d1c20;
+  --md-sys-color-success: #48b884;
+  --md-sys-color-success-container: #143626;
+}
+
+[data-theme='light'][data-palette='ocean'] {
+  --md-sys-color-background: #f2f5f8;
+  --md-sys-color-surface: #e6ecf2;
+  --md-sys-color-surface-container: #d8e2ec;
+  --md-sys-color-surface-card: #f8fafc;
+  --md-sys-color-on-surface: #111822;
+  --md-sys-color-on-surface-variant: #4a5968;
+  --md-sys-color-outline: #c0cdd9;
+  --md-sys-color-primary: #155e8a;
+  --md-sys-color-on-primary: #f2f5f8;
+  --md-sys-color-primary-container: #cfe5f5;
+  --md-sys-color-on-primary-container: #0a344f;
+  --md-sys-color-error: #9e2a2b;
+  --md-sys-color-error-container: #f5dada;
+  --md-sys-color-success: #1b6b46;
+  --md-sys-color-success-container: #d3ebdf;
+}
+
+[data-theme='dark'][data-palette='ocean'] {
+  --md-sys-color-background: #0c131a;
+  --md-sys-color-surface: #131e29;
+  --md-sys-color-surface-container: #1b2a38;
+  --md-sys-color-surface-card: #15212d;
+  --md-sys-color-on-surface: #e5eef7;
+  --md-sys-color-on-surface-variant: #9ab0c4;
+  --md-sys-color-outline: #293c4f;
+  --md-sys-color-primary: #4ea8de;
+  --md-sys-color-on-primary: #071926;
+  --md-sys-color-primary-container: #13405e;
+  --md-sys-color-on-primary-container: #c7e4f7;
+  --md-sys-color-error: #e06c75;
+  --md-sys-color-error-container: #3d1c20;
+  --md-sys-color-success: #48b884;
+  --md-sys-color-success-container: #143626;
+}
+
+[data-theme='light'][data-palette='slate'] {
+  --md-sys-color-background: #f5f4f0;
+  --md-sys-color-surface: #ebe9e1;
+  --md-sys-color-surface-container: #e0ddd2;
+  --md-sys-color-surface-card: #faf9f6;
   --md-sys-color-on-surface: #1c1b18;
   --md-sys-color-on-surface-variant: #57534a;
   --md-sys-color-outline: #cbc5b8;
   --md-sys-color-primary: #2d4f43;
-  --md-sys-color-on-primary: #f6f4ef;
+  --md-sys-color-on-primary: #f5f4f0;
   --md-sys-color-primary-container: #d3e4dc;
   --md-sys-color-on-primary-container: #152b23;
-  --md-sys-color-error: #8f2d2d;
-  --md-sys-color-error-container: #f2dede;
-  --md-sys-color-success: #245c3e;
-  --md-sys-color-success-container: #d7e8dc;
+  --md-sys-color-error: #9e2a2b;
+  --md-sys-color-error-container: #f5dada;
+  --md-sys-color-success: #1b6b46;
+  --md-sys-color-success-container: #d3ebdf;
+}
+
+[data-theme='dark'][data-palette='slate'] {
+  --md-sys-color-background: #121412;
+  --md-sys-color-surface: #1a1d1a;
+  --md-sys-color-surface-container: #232823;
+  --md-sys-color-surface-card: #1c201c;
+  --md-sys-color-on-surface: #e8ebe6;
+  --md-sys-color-on-surface-variant: #a2a89f;
+  --md-sys-color-outline: #323832;
+  --md-sys-color-primary: #63a88d;
+  --md-sys-color-on-primary: #0b1c15;
+  --md-sys-color-primary-container: #214537;
+  --md-sys-color-on-primary-container: #c7e6d8;
+  --md-sys-color-error: #e06c75;
+  --md-sys-color-error-container: #3d1c20;
+  --md-sys-color-success: #48b884;
+  --md-sys-color-success-container: #143626;
 }
 
 * {
@@ -27,6 +118,7 @@ body {
   font-family: 'Roboto Flex', system-ui, -apple-system, sans-serif;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 h1, h2, h3, h4, .display-font {
@@ -46,10 +138,10 @@ u.gat-target,
 
 mark,
 .highlight {
-  background-color: #e9dfbe;
-  color: var(--md-sys-color-on-surface);
-  padding: 0 3px;
-  border-radius: 3px;
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  padding: 0 4px;
+  border-radius: 4px;
 }
 
 .app-shell {
@@ -60,7 +152,7 @@ mark,
 
 .container {
   width: 100%;
-  max-width: 1180px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 20px 20px 48px;
   flex: 1;
@@ -75,7 +167,7 @@ mark,
 }
 
 .topbar-inner {
-  max-width: 1180px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 12px 20px;
   display: flex;
@@ -96,14 +188,14 @@ mark,
   border: 1px solid transparent;
   background: transparent;
   color: var(--md-sys-color-on-surface-variant);
-  padding: 8px 14px;
+  padding: 8px 13px;
   border-radius: 10px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 
 .nav-tab:hover {
@@ -128,7 +220,7 @@ mark,
   border: 1px solid var(--md-sys-color-outline);
   background-color: var(--md-sys-color-surface-card);
   color: var(--md-sys-color-on-surface);
-  padding: 9px 16px;
+  padding: 9px 15px;
   border-radius: 10px;
   font-size: 0.88rem;
   font-weight: 600;
@@ -136,7 +228,7 @@ mark,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 7px;
 }
 
 .btn:hover:not(:disabled) {
@@ -168,6 +260,7 @@ mark,
 .chip {
   display: inline-flex;
   align-items: center;
+  gap: 5px;
   padding: 3px 10px;
   border-radius: 8px;
   font-size: 0.78rem;
@@ -185,8 +278,14 @@ mark,
 
 .grid-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
   gap: 16px;
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
 }
 
 .skeleton {
@@ -209,7 +308,7 @@ mark,
 }
 
 .footer-inner {
-  max-width: 1180px;
+  max-width: 1200px;
   margin: 0 auto;
   display: flex;
   flex-wrap: wrap;

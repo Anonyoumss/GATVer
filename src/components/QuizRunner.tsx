@@ -1,57 +1,162 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import type { QuizAttempt, QuizSession } from '../types/gat';
+import type { PausedQuizState, QuizAttempt, QuizSession } from '../types/gat';
 import { TYPE_LABELS } from '../utils/quizGenerator';
+import { getRandomMotivation } from '../data/motivation';
 import { ProgressRing } from './ProgressRing';
+import { ClockIcon, PauseIcon, PlayIcon } from './Icons';
 
 interface QuizRunnerProps {
   session: QuizSession;
+  initialPausedState?: PausedQuizState | null;
+  onPause: (state: PausedQuizState) => void;
   onFinish: (attempt: QuizAttempt) => void;
   onExit: () => void;
 }
 
-export function QuizRunner({ session, onFinish, onExit }: QuizRunnerProps) {
-  const [currentIdx, setCurrentIdx] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [flagged, setFlagged] = useState<Record<string, boolean>>({});
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+const IDLE_TIMEOUT_MS = 45_000;
+
+export function QuizRunner({
+  session,
+  initialPausedState,
+  onPause,
+  onFinish,
+  onExit,
+}: QuizRunnerProps) {
+  const [currentIdx, setCurrentIdx] = useState(initialPausedState?.currentIdx ?? 0);
+  const [answers, setAnswers] = useState<Record<string, string>>(
+    initialPausedState?.answers ?? {}
+  );
+  const [flagged, setFlagged] = useState<Record<string, boolean>>(
+    initialPausedState?.flagged ?? {}
+  );
+  const [elapsedSeconds, setElapsedSeconds] = useState(
+    initialPausedState?.elapsedSeconds ?? 0
+  );
+  const [isPaused, setIsPaused] = useState(false);
+  const [pauseReason, setPauseReason] = useState<'manual' | 'idle' | 'tab'>('manual');
+  const [quote, setQuote] = useState(() => getRandomMotivation());
   const [submittedAttempt, setSubmittedAttempt] = useState<QuizAttempt | null>(null);
+
+  const lastActivityRef = useRef<number>(Date.now());
 
   const totalSeconds = session.timed
     ? session.questions.length * session.secondsPerQuestion
     : 0;
 
+  // Track user activity (mouse, keyboard, touch)
   useEffect(() => {
-    if (submittedAttempt) return;
+    const markActive = () => {
+      lastActivityRef.current = Date.now();
+    };
+    window.addEventListener('mousemove', markActive);
+    window.addEventListener('keydown', markActive);
+    window.addEventListener('touchstart', markActive);
+    return () => {
+      window.removeEventListener('mousemove', markActive);
+      window.removeEventListener('keydown', markActive);
+      window.removeEventListener('touchstart', markActive);
+    };
+  }, []);
+
+  // Auto-pause when tab becomes hidden
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden && !submittedAttempt && !isPaused) {
+        setPauseReason('tab');
+        setQuote(getRandomMotivation());
+        setIsPaused(true);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [submittedAttempt, isPaused]);
+
+  // Main timer + 45s idle detector
+  useEffect(() => {
+    if (submittedAttempt || isPaused) return;
     const timer = window.setInterval(() => {
-      setElapsedSeconds((prev) => {
-        const next = prev + 1;
-        if (session.timed && next >= totalSeconds) {
-          window.clearInterval(timer);
-        }
-        return next;
-      });
+      if (Date.now() - lastActivityRef.current >= IDLE_TIMEOUT_MS) {
+        setPauseReason('idle');
+        setQuote(getRandomMotivation());
+        setIsPaused(true);
+        return;
+      }
+      setElapsedSeconds((prev) => prev + 1);
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [session.timed, totalSeconds, submittedAttempt]);
+  }, [submittedAttempt, isPaused]);
 
   useEffect(() => {
-    if (session.timed && !submittedAttempt && elapsedSeconds >= totalSeconds && totalSeconds > 0) {
+    if (
+      session.timed &&
+      !submittedAttempt &&
+      !isPaused &&
+      elapsedSeconds >= totalSeconds &&
+      totalSeconds > 0
+    ) {
       handleSubmit();
     }
-  }, [elapsedSeconds, session.timed, totalSeconds, submittedAttempt]);
+  }, [elapsedSeconds, session.timed, totalSeconds, submittedAttempt, isPaused]);
 
   const currentQ = session.questions[currentIdx];
   const passage = currentQ?.passageId ? session.passagesById[currentQ.passageId] : null;
 
-  const answeredCount = useMemo(
-    () => Object.keys(answers).length,
-    [answers]
-  );
+  // Keyboard shortcuts: A-D / 1-4, Left/Right, F to flag, P to pause
+  useEffect(() => {
+    if (submittedAttempt || isPaused || !currentQ) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+        return;
+      }
+      const key = e.key.toUpperCase();
+      const map: Record<string, string> = {
+        '1': 'A',
+        '2': 'B',
+        '3': 'C',
+        '4': 'D',
+        A: 'A',
+        B: 'B',
+        C: 'C',
+        D: 'D',
+      };
+      if (map[key]) {
+        const hasChoice = currentQ.choices.some((c) => c.label === map[key]);
+        if (hasChoice) {
+          setAnswers((prev) => ({ ...prev, [currentQ.id]: map[key] }));
+        }
+      } else if (e.key === 'ArrowRight') {
+        setCurrentIdx((i) => Math.min(session.questions.length - 1, i + 1));
+      } else if (e.key === 'ArrowLeft') {
+        setCurrentIdx((i) => Math.max(0, i - 1));
+      } else if (key === 'F') {
+        setFlagged((prev) => ({ ...prev, [currentQ.id]: !prev[currentQ.id] }));
+      } else if (key === 'P') {
+        setPauseReason('manual');
+        setQuote(getRandomMotivation());
+        setIsPaused(true);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [submittedAttempt, isPaused, currentQ, session.questions.length]);
+
+  const answeredCount = useMemo(() => Object.keys(answers).length, [answers]);
 
   function handleSelect(label: string) {
-    if (submittedAttempt || !currentQ) return;
+    if (submittedAttempt || isPaused || !currentQ) return;
     setAnswers((prev) => ({ ...prev, [currentQ.id]: label }));
+  }
+
+  function handleSaveAndPause() {
+    onPause({
+      session,
+      currentIdx,
+      answers,
+      flagged,
+      elapsedSeconds,
+      pausedAt: new Date().toISOString(),
+    });
   }
 
   function handleSubmit() {
@@ -103,12 +208,22 @@ export function QuizRunner({ session, onFinish, onExit }: QuizRunnerProps) {
         transition={{ duration: 0.25 }}
         style={{ display: 'flex', flexDirection: 'column', gap: 20 }}
       >
-        <div className="card" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 20 }}>
+        <div
+          className="card"
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 20,
+          }}
+        >
           <div>
             <span className="chip">Session Complete</span>
             <h2 style={{ margin: '8px 0 4px' }}>{session.title}</h2>
             <p style={{ margin: 0, color: 'var(--md-sys-color-on-surface-variant)' }}>
-              Score: {submittedAttempt.correctCount} / {submittedAttempt.totalQuestions} · Time: {formatTime(submittedAttempt.durationSeconds)}
+              Score: {submittedAttempt.correctCount} / {submittedAttempt.totalQuestions} · Active Time:{' '}
+              {formatTime(submittedAttempt.durationSeconds)}
             </p>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
@@ -137,7 +252,14 @@ export function QuizRunner({ session, onFinish, onExit }: QuizRunnerProps) {
                       : 'var(--md-sys-color-error-container)',
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      gap: 8,
+                      marginBottom: 6,
+                    }}
+                  >
                     <strong>
                       Q{idx + 1} · {TYPE_LABELS[q.type]}
                     </strong>
@@ -170,7 +292,9 @@ export function QuizRunner({ session, onFinish, onExit }: QuizRunnerProps) {
     return (
       <div className="card">
         <p>No questions available for this selection.</p>
-        <button className="btn" onClick={onExit}>Back</button>
+        <button className="btn" onClick={onExit}>
+          Back
+        </button>
       </div>
     );
   }
@@ -181,21 +305,108 @@ export function QuizRunner({ session, onFinish, onExit }: QuizRunnerProps) {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+      style={{ display: 'flex', flexDirection: 'column', gap: 16, position: 'relative' }}
     >
-      <div className="card" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+      {isPaused && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(13, 21, 22, 0.72)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 20,
+            zIndex: 60,
+          }}
+        >
+          <motion.div
+            initial={{ scale: 0.96, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="card"
+            style={{ maxWidth: 480, width: '100%', textAlign: 'center' }}
+          >
+            <span className="chip" style={{ marginBottom: 10 }}>
+              {pauseReason === 'idle'
+                ? 'Timer Paused (Inactivity Detected)'
+                : pauseReason === 'tab'
+                ? 'Timer Paused (Tab Inactive)'
+                : 'Quiz Paused'}
+            </span>
+            <h2 style={{ margin: '6px 0 12px' }}>Do not stop now</h2>
+            <p
+              style={{
+                fontSize: '1.02rem',
+                fontStyle: 'italic',
+                margin: '0 0 6px',
+              }}
+            >
+              "{quote.text}"
+            </p>
+            <p
+              style={{
+                fontSize: '0.84rem',
+                color: 'var(--md-sys-color-on-surface-variant)',
+                margin: '0 0 20px',
+              }}
+            >
+              {quote.source}
+            </p>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+              <button
+                className="btn btn-primary"
+                onClick={() => {
+                  lastActivityRef.current = Date.now();
+                  setIsPaused(false);
+                }}
+              >
+                <PlayIcon /> Resume Quiz
+              </button>
+              <button className="btn" onClick={handleSaveAndPause}>
+                Save &amp; Exit to Dashboard
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      )}
+
+      <div
+        className="card"
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
+        }}
+      >
         <div>
           <h2 style={{ margin: 0, fontSize: '1.15rem' }}>{session.title}</h2>
           <span style={{ fontSize: '0.85rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
-            Question {currentIdx + 1} of {session.questions.length} · Answered {answeredCount}/{session.questions.length}
+            Question {currentIdx + 1} of {session.questions.length} · Answered {answeredCount}/
+            {session.questions.length}
           </span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <span className="chip">
-            {session.timed ? `Time Left: ${formatTime(remainingSeconds)}` : `Elapsed: ${formatTime(elapsedSeconds)}`}
+            <ClockIcon size={14} />
+            {session.timed
+              ? `Left: ${formatTime(remainingSeconds)}`
+              : `Active: ${formatTime(elapsedSeconds)}`}
           </span>
-          <button className="btn" onClick={onExit}>Exit</button>
-          <button className="btn btn-primary" onClick={handleSubmit}>Submit Quiz</button>
+          <button
+            className="btn"
+            onClick={() => {
+              setPauseReason('manual');
+              setQuote(getRandomMotivation());
+              setIsPaused(true);
+            }}
+          >
+            <PauseIcon size={14} /> Pause
+          </button>
+          <button className="btn btn-primary" onClick={handleSubmit}>
+            Submit Quiz
+          </button>
         </div>
       </div>
 
@@ -209,7 +420,9 @@ export function QuizRunner({ session, onFinish, onExit }: QuizRunnerProps) {
       >
         {passage && (
           <div className="card" style={{ maxHeight: '65vh', overflowY: 'auto' }}>
-            <span className="chip" style={{ marginBottom: 8 }}>Reading Passage</span>
+            <span className="chip" style={{ marginBottom: 8 }}>
+              Reading Passage
+            </span>
             <h3 style={{ marginTop: 4 }}>{passage.title}</h3>
             <div
               className="passage-body"
@@ -220,10 +433,20 @@ export function QuizRunner({ session, onFinish, onExit }: QuizRunnerProps) {
         )}
 
         <div className="card">
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              gap: 8,
+              marginBottom: 12,
+            }}
+          >
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <span className="chip">{TYPE_LABELS[currentQ.type]}</span>
-              <span className="chip">Module {currentQ.moduleNumber}: {currentQ.moduleTitle}</span>
+              <span className="chip">
+                Module {currentQ.moduleNumber}: {currentQ.moduleTitle}
+              </span>
             </div>
             <button
               className="btn"
@@ -231,7 +454,7 @@ export function QuizRunner({ session, onFinish, onExit }: QuizRunnerProps) {
                 setFlagged((prev) => ({ ...prev, [currentQ.id]: !prev[currentQ.id] }))
               }
             >
-              {flagged[currentQ.id] ? 'Flagged' : 'Flag Question'}
+              {flagged[currentQ.id] ? 'Flagged' : 'Flag (F)'}
             </button>
           </div>
 
@@ -314,7 +537,7 @@ export function QuizRunner({ session, onFinish, onExit }: QuizRunnerProps) {
 
       <div className="card">
         <div style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: 10 }}>
-          Question Navigator
+          Question Navigator (Keys: A-D to answer, Arrows to move, F to flag, P to pause)
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
           {session.questions.map((q, idx) => {
@@ -333,10 +556,11 @@ export function QuizRunner({ session, onFinish, onExit }: QuizRunnerProps) {
                     ? '2px solid var(--md-sys-color-primary)'
                     : '1px solid var(--md-sys-color-outline)',
                   backgroundColor: isFlagged
-                    ? '#e9dfbe'
+                    ? 'var(--md-sys-color-error-container)'
                     : isAnswered
                     ? 'var(--md-sys-color-primary-container)'
                     : 'var(--md-sys-color-surface-card)',
+                  color: 'var(--md-sys-color-on-surface)',
                   fontWeight: 600,
                   fontSize: '0.82rem',
                   cursor: 'pointer',

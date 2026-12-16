@@ -70,6 +70,15 @@ export interface QuizSession {
   passagesById: Record<string, Passage>;
 }
 
+export interface PausedQuizState {
+  session: QuizSession;
+  currentIdx: number;
+  answers: Record<string, string>;
+  flagged: Record<string, boolean>;
+  elapsedSeconds: number;
+  pausedAt: string;
+}
+
 export interface QuizAttempt {
   id: string;
   sessionId: string;
@@ -101,7 +110,7 @@ export interface StudyTask {
   dayIndex: number;
   dateISO: string;
   title: string;
-  kind: 'module' | 'part24' | 'mock48';
+  kind: 'module' | 'part24' | 'mock48' | 'mistakes';
   targetId: string;
   passNumber?: number;
   estimatedMinutes: number;
@@ -112,6 +121,7 @@ export interface StudyPlan {
   examDate: string;
   dailyHours: number;
   createdAt: string;
+  generatedBy?: 'spaced' | 'ai';
   tasks: StudyTask[];
 }
 
@@ -120,4 +130,16 @@ export interface UserProfile {
   createdAt: string;
   streakDays: number;
   lastActiveDate: string | null;
+}
+
+export type ThemeMode = 'light' | 'dark';
+export type ColorPalette = 'teal' | 'ocean' | 'slate';
+
+export interface AppSettings {
+  theme: ThemeMode;
+  palette: ColorPalette;
+  aiProvider: 'gemini' | 'openai';
+  aiApiKey: string;
+  githubToken: string;
+  githubGistId: string;
 }

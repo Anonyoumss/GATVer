@@ -1,15 +1,19 @@
 import type {
+  AppSettings,
   MistakeRecord,
+  PausedQuizState,
   QuizAttempt,
   StudyPlan,
   UserProfile,
 } from '../types/gat';
 
 const KEYS = {
-  profile: 'gat_verbal_profile_v1',
-  attempts: 'gat_verbal_attempts_v1',
-  mistakes: 'gat_verbal_mistakes_v1',
-  plan: 'gat_verbal_plan_v1',
+  profile: 'gather_profile_v1',
+  attempts: 'gather_attempts_v1',
+  mistakes: 'gather_mistakes_v1',
+  plan: 'gather_plan_v1',
+  paused: 'gather_paused_quiz_v1',
+  settings: 'gather_settings_v1',
 };
 
 export interface ExportBundle {
@@ -19,6 +23,45 @@ export interface ExportBundle {
   attempts: QuizAttempt[];
   mistakes: Record<string, MistakeRecord>;
   plan: StudyPlan | null;
+}
+
+export const DEFAULT_SETTINGS: AppSettings = {
+  theme: 'light',
+  palette: 'teal',
+  aiProvider: 'gemini',
+  aiApiKey: '',
+  githubToken: '',
+  githubGistId: '',
+};
+
+export function loadSettings(): AppSettings {
+  try {
+    const raw = localStorage.getItem(KEYS.settings);
+    return raw ? { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<AppSettings>) } : DEFAULT_SETTINGS;
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+}
+
+export function saveSettings(settings: AppSettings): void {
+  localStorage.setItem(KEYS.settings, JSON.stringify(settings));
+}
+
+export function loadPausedQuiz(): PausedQuizState | null {
+  try {
+    const raw = localStorage.getItem(KEYS.paused);
+    return raw ? (JSON.parse(raw) as PausedQuizState) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function savePausedQuiz(state: PausedQuizState | null): void {
+  if (!state) {
+    localStorage.removeItem(KEYS.paused);
+  } else {
+    localStorage.setItem(KEYS.paused, JSON.stringify(state));
+  }
 }
 
 export function loadProfile(): UserProfile | null {
