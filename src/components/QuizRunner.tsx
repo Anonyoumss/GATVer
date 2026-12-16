@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import type { PausedQuizState, QuizAttempt, QuizSession } from '../types/gat';
+import type { AppSettings, PausedQuizState, QuizAttempt, QuizSession } from '../types/gat';
 import { TYPE_LABELS } from '../utils/quizGenerator';
 import { getRandomMotivation } from '../data/motivation';
+import { getQuestionHint } from '../utils/ai';
 import { ProgressRing } from './ProgressRing';
 import { ClockIcon, PauseIcon, PlayIcon } from './Icons';
 
 interface QuizRunnerProps {
   session: QuizSession;
+  settings: AppSettings;
   initialPausedState?: PausedQuizState | null;
   onPause: (state: PausedQuizState) => void;
   onFinish: (attempt: QuizAttempt) => void;
@@ -18,6 +20,7 @@ const IDLE_TIMEOUT_MS = 45_000;
 
 export function QuizRunner({
   session,
+  settings,
   initialPausedState,
   onPause,
   onFinish,
@@ -37,6 +40,8 @@ export function QuizRunner({
   const [pauseReason, setPauseReason] = useState<'manual' | 'idle' | 'tab'>('manual');
   const [quote, setQuote] = useState(() => getRandomMotivation());
   const [submittedAttempt, setSubmittedAttempt] = useState<QuizAttempt | null>(null);
+  const [hintText, setHintText] = useState<string | null>(null);
+  const [hintLoading, setHintLoading] = useState(false);
 
   const lastActivityRef = useRef<number>(Date.now());
 
@@ -101,6 +106,28 @@ export function QuizRunner({
 
   const currentQ = session.questions[currentIdx];
   const passage = currentQ?.passageId ? session.passagesById[currentQ.passageId] : null;
+
+  useEffect(() => {
+    setHintText(null);
+  }, [currentIdx]);
+
+  async function handleGetHint() {
+    if (!currentQ) return;
+    setHintLoading(true);
+    try {
+      const text = await getQuestionHint(
+        settings.aiProvider,
+        settings.aiModel,
+        settings.aiApiKey,
+        currentQ
+      );
+      setHintText(text);
+    } catch (err) {
+      setHintText(err instanceof Error ? err.message : 'Could not fetch AI hint.');
+    } finally {
+      setHintLoading(false);
+    }
+  }
 
   // Keyboard shortcuts: A-D / 1-4, Left/Right, F to flag, P to pause
   useEffect(() => {
@@ -448,15 +475,35 @@ export function QuizRunner({
                 Module {currentQ.moduleNumber}: {currentQ.moduleTitle}
               </span>
             </div>
-            <button
-              className="btn"
-              onClick={() =>
-                setFlagged((prev) => ({ ...prev, [currentQ.id]: !prev[currentQ.id] }))
-              }
-            >
-              {flagged[currentQ.id] ? 'Flagged' : 'Flag (F)'}
-            </button>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button className="btn btn-tonal" onClick={handleGetHint} disabled={hintLoading}>
+                {hintLoading ? 'Thinking...' : 'AI Hint'}
+              </button>
+              <button
+                className="btn"
+                onClick={() =>
+                  setFlagged((prev) => ({ ...prev, [currentQ.id]: !prev[currentQ.id] }))
+                }
+              >
+                {flagged[currentQ.id] ? 'Flagged' : 'Flag (F)'}
+              </button>
+            </div>
           </div>
+
+          {hintText && (
+            <div
+              style={{
+                padding: '10px 12px',
+                borderRadius: 10,
+                backgroundColor: 'var(--md-sys-color-primary-container)',
+                color: 'var(--md-sys-color-on-primary-container)',
+                fontSize: '0.88rem',
+                marginBottom: 14,
+              }}
+            >
+              <strong>Hint:</strong> {hintText}
+            </div>
+          )}
 
           <div
             className="q-prompt"

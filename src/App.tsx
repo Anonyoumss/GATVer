@@ -94,9 +94,26 @@ export function App() {
   const [gistStatus, setGistStatus] = useState<string | null>(null);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', settings.theme);
+    const resolveTheme = () => {
+      if (settings.theme === 'system') {
+        return window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark'
+          : 'light';
+      }
+      return settings.theme;
+    };
+    document.documentElement.setAttribute('data-theme', resolveTheme());
     document.documentElement.setAttribute('data-palette', settings.palette);
     saveSettings(settings);
+
+    if (settings.theme === 'system') {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      const onChange = () => {
+        document.documentElement.setAttribute('data-theme', mq.matches ? 'dark' : 'light');
+      };
+      mq.addEventListener('change', onChange);
+      return () => mq.removeEventListener('change', onChange);
+    }
   }, [settings]);
 
   useEffect(() => {
@@ -217,6 +234,7 @@ export function App() {
     try {
       const next = await generateAiStudyPlan(
         settings.aiProvider,
+        settings.aiModel,
         settings.aiApiKey.trim(),
         examDateInput,
         dailyHoursInput,
@@ -410,17 +428,19 @@ export function App() {
   }
 
   return (
-    <div className="app-shell">
-      <header className="topbar">
-        <div className="topbar-inner">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span className="display-font" style={{ fontWeight: 800, fontSize: '1.2rem' }}>
-              Gather
+    <div className="layout-with-sidebar">
+      <aside className="sidebar">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <span className="display-font" style={{ fontWeight: 800, fontSize: '1.25rem' }}>
+              GATVer
             </span>
-            <span className="chip">{profile.name}</span>
             <span className="chip" style={{ color: 'var(--md-sys-color-primary)' }}>
               <FlameIcon size={14} /> {profile.streakDays}d
             </span>
+          </div>
+          <div style={{ fontSize: '0.85rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+            Signed in as <strong>{profile.name}</strong>
           </div>
 
           {!activeSession && (
@@ -463,23 +483,29 @@ export function App() {
               </button>
             </nav>
           )}
-
-          {!activeSession && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <button
-                className={`btn ${timedMode ? 'btn-tonal' : ''}`}
-                onClick={() => setTimedMode((t) => !t)}
-              >
-                <ClockIcon /> {timedMode ? 'Timed (1m/Q)' : 'Untimed'}
-              </button>
-              <button className="btn" onClick={() => setSettingsOpen(true)} aria-label="Settings">
-                <SettingsIcon />
-              </button>
-            </div>
-          )}
         </div>
-      </header>
 
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {!activeSession && (
+            <button
+              className={`btn ${timedMode ? 'btn-tonal' : ''}`}
+              onClick={() => setTimedMode((t) => !t)}
+              style={{ width: '100%' }}
+            >
+              <ClockIcon /> {timedMode ? 'Timed (1m/Q)' : 'Untimed'}
+            </button>
+          )}
+          <button
+            className="btn"
+            onClick={() => setSettingsOpen(true)}
+            style={{ width: '100%' }}
+          >
+            <SettingsIcon /> Settings
+          </button>
+        </div>
+      </aside>
+
+      <div className="main-area">
       <main className="container">
         {!activeSession && pausedQuiz && (
           <div
@@ -528,6 +554,7 @@ export function App() {
         {activeSession ? (
           <QuizRunner
             session={activeSession}
+            settings={settings}
             initialPausedState={resumeState}
             onPause={handlePauseQuiz}
             onFinish={handleQuizFinish}
@@ -811,50 +838,74 @@ export function App() {
                   )}
 
                   {plan && (
-                    <div className="card" style={{ maxHeight: 440, overflowY: 'auto' }}>
-                      <h3 style={{ marginTop: 0 }}>Interactive Schedule</h3>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        {plan.tasks.map((t) => (
-                          <div
-                            key={t.id}
-                            style={{
-                              display: 'flex',
-                              justifyContent: 'space-between',
-                              alignItems: 'center',
-                              flexWrap: 'wrap',
-                              gap: 10,
-                              padding: '10px 12px',
-                              borderRadius: 10,
-                              border: '1px solid var(--md-sys-color-outline)',
-                              backgroundColor: t.completed
-                                ? 'var(--md-sys-color-success-container)'
-                                : 'transparent',
-                            }}
-                          >
-                            <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
-                              <input
-                                type="checkbox"
-                                checked={t.completed}
-                                onChange={() => handleToggleTask(t.id)}
-                                style={{ width: 18, height: 18 }}
-                              />
-                              <span style={{ textDecoration: t.completed ? 'line-through' : 'none' }}>
-                                <strong>Day {t.dayIndex}</strong> ({t.dateISO}) · {t.title}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                      {Array.from(
+                        plan.tasks.reduce((map, task) => {
+                          const list = map.get(task.dayIndex) ?? [];
+                          list.push(task);
+                          map.set(task.dayIndex, list);
+                          return map;
+                        }, new Map<number, StudyTask[]>())
+                      ).map(([dayIdx, dayTasks]) => {
+                        const label =
+                          dayIdx === 1
+                            ? `Today (Day 1 · ${dayTasks[0]?.dateISO ?? ''})`
+                            : dayIdx === 2
+                            ? `Tomorrow (Day 2 · ${dayTasks[0]?.dateISO ?? ''})`
+                            : `Day ${dayIdx} · ${dayTasks[0]?.dateISO ?? ''}`;
+                        return (
+                          <div key={dayIdx} className="card">
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                              <h3 style={{ margin: 0, fontSize: '1.02rem' }}>{label}</h3>
+                              <span className="chip">
+                                {dayTasks.filter((t) => t.completed).length}/{dayTasks.length} done
                               </span>
-                            </label>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                              <span className="chip">{t.estimatedMinutes}m</span>
-                              <button
-                                className="btn btn-primary"
-                                style={{ padding: '6px 12px', fontSize: '0.82rem' }}
-                                onClick={() => handleStartPlanTask(t)}
-                              >
-                                <PlayIcon size={13} /> Start
-                              </button>
+                            </div>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                              {dayTasks.map((t) => (
+                                <div
+                                  key={t.id}
+                                  style={{
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    flexWrap: 'wrap',
+                                    gap: 10,
+                                    padding: '10px 12px',
+                                    borderRadius: 10,
+                                    border: '1px solid var(--md-sys-color-outline)',
+                                    backgroundColor: t.completed
+                                      ? 'var(--md-sys-color-success-container)'
+                                      : 'var(--md-sys-color-surface)',
+                                  }}
+                                >
+                                  <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
+                                    <input
+                                      type="checkbox"
+                                      checked={t.completed}
+                                      onChange={() => handleToggleTask(t.id)}
+                                      style={{ width: 18, height: 18 }}
+                                    />
+                                    <span style={{ textDecoration: t.completed ? 'line-through' : 'none', fontWeight: 500 }}>
+                                      {t.title}
+                                    </span>
+                                  </label>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                    <span className="chip">{t.estimatedMinutes}m</span>
+                                    <button
+                                      className="btn btn-primary"
+                                      style={{ padding: '6px 12px', fontSize: '0.82rem' }}
+                                      onClick={() => handleStartPlanTask(t)}
+                                    >
+                                      <PlayIcon size={13} /> Start
+                                    </button>
+                                  </div>
+                                </div>
+                              ))}
                             </div>
                           </div>
-                        ))}
-                      </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -934,7 +985,7 @@ export function App() {
 
       <footer className="footer">
         <div className="footer-inner">
-          <span>Gather · GAT Verbal Studio · 14 Modules · 799 Questions</span>
+          <span>GATVer · GAT Verbal Studio · 14 Modules · 799 Questions</span>
           <div style={{ display: 'flex', gap: 12 }}>
             <button
               className="btn"
@@ -953,6 +1004,7 @@ export function App() {
           </div>
         </div>
       </footer>
+      </div>
 
       {settingsOpen && (
         <div
@@ -981,6 +1033,12 @@ export function App() {
             <div>
               <strong style={{ display: 'block', marginBottom: 6 }}>Appearance</strong>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button
+                  className={`btn ${settings.theme === 'system' ? 'btn-primary' : ''}`}
+                  onClick={() => setSettings((s) => ({ ...s, theme: 'system' }))}
+                >
+                  Auto (System)
+                </button>
                 <button
                   className={`btn ${settings.theme === 'light' ? 'btn-primary' : ''}`}
                   onClick={() => setSettings((s) => ({ ...s, theme: 'light' }))}
@@ -1019,21 +1077,43 @@ export function App() {
 
             <div>
               <strong style={{ display: 'block', marginBottom: 6 }}>
-                AI Study Plan Key (Saved Locally Only)
+                AI Study Plan &amp; Hint Key (Saved Locally Only)
               </strong>
-              <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+              <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
                 <select
                   value={settings.aiProvider}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const prov = e.target.value as 'gemini' | 'openai';
                     setSettings((s) => ({
                       ...s,
-                      aiProvider: e.target.value as 'gemini' | 'openai',
-                    }))
-                  }
+                      aiProvider: prov,
+                      aiModel: prov === 'gemini' ? 'gemini-2.5-flash' : 'gpt-4o-mini',
+                    }));
+                  }}
                   style={{ padding: '8px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
                 >
                   <option value="gemini">Gemini</option>
                   <option value="openai">OpenAI</option>
+                </select>
+                <select
+                  value={settings.aiModel}
+                  onChange={(e) =>
+                    setSettings((s) => ({ ...s, aiModel: e.target.value }))
+                  }
+                  style={{ padding: '8px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
+                >
+                  {settings.aiProvider === 'gemini' ? (
+                    <>
+                      <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                      <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                      <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+                    </>
+                  ) : (
+                    <>
+                      <option value="gpt-4o-mini">gpt-4o-mini</option>
+                      <option value="gpt-4o">gpt-4o</option>
+                    </>
+                  )}
                 </select>
                 <input
                   type="password"
@@ -1042,7 +1122,7 @@ export function App() {
                   onChange={(e) =>
                     setSettings((s) => ({ ...s, aiApiKey: e.target.value }))
                   }
-                  style={{ flex: 1, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
+                  style={{ flex: 1, minWidth: 180, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
                 />
               </div>
             </div>

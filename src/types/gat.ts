@@ -132,13 +132,14 @@ export interface UserProfile {
   lastActiveDate: string | null;
 }
 
-export type ThemeMode = 'light' | 'dark';
+export type ThemeMode = 'system' | 'light' | 'dark';
 export type ColorPalette = 'teal' | 'ocean' | 'slate';
 
 export interface AppSettings {
   theme: ThemeMode;
   palette: ColorPalette;
   aiProvider: 'gemini' | 'openai';
+  aiModel: string;
   aiApiKey: string;
   githubToken: string;
   githubGistId: string;

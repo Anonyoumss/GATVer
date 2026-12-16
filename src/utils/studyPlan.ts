@@ -111,8 +111,11 @@ export function generateStudyPlan(
   };
 }
 
+import { callAi } from './ai';
+
 export async function generateAiStudyPlan(
   provider: 'gemini' | 'openai',
+  model: string,
   apiKey: string,
   examDateISO: string,
   dailyHours: number,
@@ -132,39 +135,7 @@ export async function generateAiStudyPlan(
     summary
   )}, return a JSON array of up to 12 priority study task objects with fields: dayIndex (number >=1), title (string), kind ("module"|"part24"|"mock48"|"mistakes"), targetId (string, e.g. "mod-1" or "1"), estimatedMinutes (number). Return ONLY valid JSON array, no markdown.`;
 
-  let rawText = '';
-  if (provider === 'gemini') {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(
-        apiKey
-      )}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-        }),
-      }
-    );
-    if (!res.ok) throw new Error(`Gemini API error: ${res.status}`);
-    const data = await res.json();
-    rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
-  } else {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: 'gpt-4o-mini',
-        messages: [{ role: 'user', content: prompt }],
-      }),
-    });
-    if (!res.ok) throw new Error(`OpenAI API error: ${res.status}`);
-    const data = await res.json();
-    rawText = data?.choices?.[0]?.message?.content ?? '';
-  }
+  const rawText = await callAi(provider, model, apiKey, prompt);
 
   const cleaned = rawText.replace(/```json|```/g, '').trim();
   const parsed = JSON.parse(cleaned) as Array<{

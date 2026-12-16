@@ -8,12 +8,12 @@ import type {
 } from '../types/gat';
 
 const KEYS = {
-  profile: 'gather_profile_v1',
-  attempts: 'gather_attempts_v1',
-  mistakes: 'gather_mistakes_v1',
-  plan: 'gather_plan_v1',
-  paused: 'gather_paused_quiz_v1',
-  settings: 'gather_settings_v1',
+  profile: 'gatver_profile_v1',
+  attempts: 'gatver_attempts_v1',
+  mistakes: 'gatver_mistakes_v1',
+  plan: 'gatver_plan_v1',
+  paused: 'gatver_paused_quiz_v1',
+  settings: 'gatver_settings_v1',
 };
 
 export interface ExportBundle {
@@ -26,9 +26,10 @@ export interface ExportBundle {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  theme: 'light',
+  theme: 'system',
   palette: 'teal',
   aiProvider: 'gemini',
+  aiModel: 'gemini-2.5-flash',
   aiApiKey: '',
   githubToken: '',
   githubGistId: '',
