@@ -1,0 +1,241 @@
+import bankRaw from '../data/gatBank.json';
+import type {
+  GatBank,
+  GatModule,
+  Passage,
+  Question,
+  QuestionType,
+  QuizSession,
+} from '../types/gat';
+
+export const gatBank = bankRaw as GatBank;
+
+export const allPassagesById: Record<string, Passage> = {};
+export const allQuestions: Question[] = [];
+export const questionsById: Record<string, Question> = {};
+
+for (const mod of gatBank.modules) {
+  for (const p of mod.passages) {
+    allPassagesById[p.id] = p;
+  }
+  for (const q of mod.questions) {
+    allQuestions.push(q);
+    questionsById[q.id] = q;
+  }
+}
+
+export const TYPE_LABELS: Record<QuestionType, string> = {
+  analogy: 'Verbal Analogies',
+  sentence_completion: 'Sentence Completion',
+  contextual_error: 'Contextual Error',
+  reading: 'Reading Comprehension',
+};
+
+export function getModuleById(moduleId: string): GatModule | undefined {
+  return gatBank.modules.find((m) => m.id === moduleId);
+}
+
+export function buildModuleQuiz(
+  moduleId: string,
+  timed: boolean,
+  typeFilter?: QuestionType
+): QuizSession {
+  const mod = getModuleById(moduleId);
+  if (!mod) {
+    throw new Error(`Module not found: ${moduleId}`);
+  }
+  const questions = typeFilter
+    ? mod.questions.filter((q) => q.type === typeFilter)
+    : mod.questions;
+
+  const passagesById: Record<string, Passage> = {};
+  for (const p of mod.passages) {
+    passagesById[p.id] = p;
+  }
+
+  return {
+    id: `mod-${mod.number}-${typeFilter ?? 'all'}-${Date.now()}`,
+    title: typeFilter
+      ? `Module ${mod.number}: ${TYPE_LABELS[typeFilter]}`
+      : `Module ${mod.number}: ${mod.title}`,
+    subtitle: `${questions.length} questions · ${timed ? 'Timed (1 min/Q)' : 'Untimed'}`,
+    kind: typeFilter ? 'module_type' : 'module',
+    moduleId: mod.id,
+    typeFilter,
+    timed,
+    secondsPerQuestion: 60,
+    questions,
+    passagesById,
+  };
+}
+
+/**
+ * Pick `targetCount` reading comprehension questions grouped by passage
+ * so the test-taker never has to read an entire passage for 1 isolated question.
+ */
+function pickGroupedReadingQuestions(
+  poolByPassage: Map<string, Question[]>,
+  passageIds: string[],
+  startIdx: number,
+  targetCount: number
+): Question[] {
+  const picked: Question[] = [];
+  let cursor = startIdx % passageIds.length;
+  let visited = 0;
+
+  while (picked.length < targetCount && visited < passageIds.length) {
+    const pid = passageIds[cursor];
+    const pQuestions = poolByPassage.get(pid) ?? [];
+    if (pQuestions.length > 0) {
+      const remaining = targetCount - picked.length;
+      if (pQuestions.length <= remaining + 1) {
+        picked.push(...pQuestions);
+      } else if (picked.length === 0) {
+        picked.push(...pQuestions.slice(0, remaining));
+      }
+    }
+    cursor = (cursor + 1) % passageIds.length;
+    visited++;
+  }
+
+  return picked.slice(0, targetCount);
+}
+
+/**
+ * Official ETEC GAT Verbal 24-question section:
+ * ~8 Analogies, 3 Sentence Completions, 4 Contextual Errors, 9 Reading Comprehension (grouped by passage).
+ */
+export function buildPart24(partIndex: number, timed: boolean): QuizSession {
+  const analogies = allQuestions.filter((q) => q.type === 'analogy');
+  const completions = allQuestions.filter((q) => q.type === 'sentence_completion');
+  const errors = allQuestions.filter((q) => q.type === 'contextual_error');
+  const readings = allQuestions.filter((q) => q.type === 'reading');
+
+  const poolByPassage = new Map<string, Question[]>();
+  const passageIds: string[] = [];
+  for (const q of readings) {
+    const pid = q.passageId ?? 'none';
+    if (!poolByPassage.has(pid)) {
+      poolByPassage.set(pid, []);
+      passageIds.push(pid);
+    }
+    poolByPassage.get(pid)!.push(q);
+  }
+
+  const takeSlice = (arr: Question[], count: number, offset: number): Question[] => {
+    const out: Question[] = [];
+    for (let i = 0; i < count; i++) {
+      out.push(arr[(offset + i) % arr.length]);
+    }
+    return out;
+  };
+
+  const pickedAnalogies = takeSlice(analogies, 8, partIndex * 8);
+  const pickedCompletions = takeSlice(completions, 3, partIndex * 3);
+  const pickedErrors = takeSlice(errors, 4, partIndex * 4);
+  const pickedReadings = pickGroupedReadingQuestions(
+    poolByPassage,
+    passageIds,
+    partIndex * 2,
+    9
+  );
+
+  const questions = [
+    ...pickedAnalogies,
+    ...pickedCompletions,
+    ...pickedErrors,
+    ...pickedReadings,
+  ];
+
+  return {
+    id: `part24-${partIndex + 1}-${Date.now()}`,
+    title: `GAT Verbal Part ${partIndex + 1}`,
+    subtitle: `24 questions · Official ETEC distribution · ${timed ? '24 min' : 'Untimed'}`,
+    kind: 'part24',
+    partIndex: partIndex + 1,
+    timed,
+    secondsPerQuestion: 60,
+    questions,
+    passagesById: allPassagesById,
+  };
+}
+
+/**
+ * 48-Question Full Verbal Mock Test:
+ * ~16 Analogies, 6 Sentence Completions, 8 Contextual Errors, 18 Reading Comprehension (grouped by passage).
+ */
+export function buildMock48(mockIndex: number, timed: boolean): QuizSession {
+  const analogies = allQuestions.filter((q) => q.type === 'analogy');
+  const completions = allQuestions.filter((q) => q.type === 'sentence_completion');
+  const errors = allQuestions.filter((q) => q.type === 'contextual_error');
+  const readings = allQuestions.filter((q) => q.type === 'reading');
+
+  const poolByPassage = new Map<string, Question[]>();
+  const passageIds: string[] = [];
+  for (const q of readings) {
+    const pid = q.passageId ?? 'none';
+    if (!poolByPassage.has(pid)) {
+      poolByPassage.set(pid, []);
+      passageIds.push(pid);
+    }
+    poolByPassage.get(pid)!.push(q);
+  }
+
+  const takeSlice = (arr: Question[], count: number, offset: number): Question[] => {
+    const out: Question[] = [];
+    for (let i = 0; i < count; i++) {
+      out.push(arr[(offset + i) % arr.length]);
+    }
+    return out;
+  };
+
+  const pickedAnalogies = takeSlice(analogies, 16, mockIndex * 16);
+  const pickedCompletions = takeSlice(completions, 6, mockIndex * 6);
+  const pickedErrors = takeSlice(errors, 8, mockIndex * 8);
+  const pickedReadings = pickGroupedReadingQuestions(
+    poolByPassage,
+    passageIds,
+    mockIndex * 4,
+    18
+  );
+
+  const questions = [
+    ...pickedAnalogies,
+    ...pickedCompletions,
+    ...pickedErrors,
+    ...pickedReadings,
+  ];
+
+  return {
+    id: `mock48-${mockIndex + 1}-${Date.now()}`,
+    title: `Full Verbal Mock Test ${mockIndex + 1}`,
+    subtitle: `48 questions · ${timed ? '48 min' : 'Untimed'}`,
+    kind: 'mock48',
+    mockIndex: mockIndex + 1,
+    timed,
+    secondsPerQuestion: 60,
+    questions,
+    passagesById: allPassagesById,
+  };
+}
+
+export function buildMistakeQuiz(
+  questionIds: string[],
+  timed: boolean,
+  repeatOnly: boolean
+): QuizSession {
+  const questions = questionIds
+    .map((id) => questionsById[id])
+    .filter((q): q is Question => Boolean(q));
+
+  return {
+    id: `mistakes-${repeatOnly ? 'repeat' : 'all'}-${Date.now()}`,
+    title: repeatOnly ? 'Repeat Mistakes Review' : 'Mistake Notebook Quiz',
+    subtitle: `${questions.length} questions · ${timed ? 'Timed (1 min/Q)' : 'Untimed'}`,
+    kind: 'mistakes',
+    timed,
+    secondsPerQuestion: 60,
+    questions,
+    passagesById: allPassagesById,
+  };
+}

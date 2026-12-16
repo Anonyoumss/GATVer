@@ -1,0 +1,123 @@
+export type QuestionType =
+  | 'analogy'
+  | 'sentence_completion'
+  | 'contextual_error'
+  | 'reading';
+
+export interface Choice {
+  label: string;
+  text: string;
+}
+
+export interface Question {
+  id: string;
+  number: number;
+  moduleId: string;
+  moduleNumber: number;
+  moduleTitle: string;
+  type: QuestionType;
+  passageId: string | null;
+  promptText: string;
+  promptHtml: string;
+  choices: Choice[];
+  correctLabel: string;
+  answerSource: 'review-box' | 'inferred_fallback' | null;
+}
+
+export interface Passage {
+  id: string;
+  title: string;
+  bodyHtml: string;
+}
+
+export interface Takeaway {
+  title: string;
+  text: string;
+}
+
+export interface GatModule {
+  id: string;
+  number: number;
+  title: string;
+  passages: Passage[];
+  questions: Question[];
+  takeaways: Takeaway[];
+}
+
+export interface GatBank {
+  modules: GatModule[];
+}
+
+export type QuizModeKind =
+  | 'module'
+  | 'module_type'
+  | 'part24'
+  | 'mock48'
+  | 'mistakes';
+
+export interface QuizSession {
+  id: string;
+  title: string;
+  subtitle: string;
+  kind: QuizModeKind;
+  moduleId?: string;
+  typeFilter?: QuestionType;
+  partIndex?: number;
+  mockIndex?: number;
+  timed: boolean;
+  secondsPerQuestion: number;
+  questions: Question[];
+  passagesById: Record<string, Passage>;
+}
+
+export interface QuizAttempt {
+  id: string;
+  sessionId: string;
+  title: string;
+  kind: QuizModeKind;
+  moduleId?: string;
+  typeFilter?: QuestionType;
+  partIndex?: number;
+  mockIndex?: number;
+  timed: boolean;
+  startedAt: string;
+  completedAt: string;
+  durationSeconds: number;
+  totalQuestions: number;
+  correctCount: number;
+  accuracy: number;
+  answers: Record<string, string>;
+}
+
+export interface MistakeRecord {
+  questionId: string;
+  missCount: number;
+  lastMissedAt: string;
+  lastSelectedLabel: string;
+}
+
+export interface StudyTask {
+  id: string;
+  dayIndex: number;
+  dateISO: string;
+  title: string;
+  kind: 'module' | 'part24' | 'mock48';
+  targetId: string;
+  passNumber?: number;
+  estimatedMinutes: number;
+  completed: boolean;
+}
+
+export interface StudyPlan {
+  examDate: string;
+  dailyHours: number;
+  createdAt: string;
+  tasks: StudyTask[];
+}
+
+export interface UserProfile {
+  name: string;
+  createdAt: string;
+  streakDays: number;
+  lastActiveDate: string | null;
+}
