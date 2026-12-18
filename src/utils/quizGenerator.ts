@@ -5,6 +5,7 @@ import type {
   Passage,
   Question,
   QuestionType,
+  QuizAttempt,
   QuizSession,
 } from '../types/gat';
 
@@ -217,6 +218,22 @@ export function buildMock48(mockIndex: number, timed: boolean): QuizSession {
     questions,
     passagesById: allPassagesById,
   };
+}
+
+/** Rebuild an equivalent quiz session from a stored attempt (for "Retake"). */
+export function buildRetakeSession(attempt: QuizAttempt, timed: boolean): QuizSession {
+  switch (attempt.kind) {
+    case 'module':
+      return buildModuleQuiz(attempt.moduleId ?? '', timed);
+    case 'module_type':
+      return buildModuleQuiz(attempt.moduleId ?? '', timed, attempt.typeFilter);
+    case 'part24':
+      return buildPart24(Math.max(0, (attempt.partIndex ?? 1) - 1), timed);
+    case 'mock48':
+      return buildMock48(Math.max(0, (attempt.mockIndex ?? 1) - 1), timed);
+    case 'mistakes':
+      return buildMistakeQuiz(Object.keys(attempt.answers ?? {}), timed, false);
+  }
 }
 
 export function buildMistakeQuiz(

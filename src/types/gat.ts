@@ -143,4 +143,5 @@ export interface AppSettings {
   aiApiKey: string;
   githubToken: string;
   githubGistId: string;
+  pocketbaseUrl?: string;
 }

@@ -1,0 +1,176 @@
+import { gatBank, questionsById } from './quizGenerator';
+import type { MistakeRecord, QuestionType, QuizAttempt } from '../types/gat';
+import { TYPE_LABELS } from './quizGenerator';
+
+export interface ModuleStat {
+  moduleId: string;
+  moduleNumber: number;
+  title: string;
+  attempts: number;
+  questionsAnswered: number;
+  correct: number;
+  bestAccuracy: number | null;
+  lastAccuracy: number | null;
+  lastAttemptAt: string | null;
+  mistakes: number;
+  /** Recommended action derived from performance. */
+  status: 'unseen' | 'mastered' | 'good' | 'needs-review' | 'retake';
+}
+
+export interface TypeStat {
+  type: QuestionType;
+  label: string;
+  questions: number;
+  answered: number;
+  correct: number;
+  accuracy: number | null;
+  mistakes: number;
+}
+
+export interface TopicStat {
+  key: string;
+  label: string;
+  count: number;
+}
+
+const MASTERY_THRESHOLD = 85;
+const REVIEW_THRESHOLD = 70;
+
+export function computeModuleStats(
+  attempts: QuizAttempt[],
+  mistakes: Record<string, MistakeRecord>
+): ModuleStat[] {
+  const mistakeCountByModule: Record<string, number> = {};
+  for (const m of Object.values(mistakes)) {
+    const q = questionsById[m.questionId];
+    if (q) {
+      mistakeCountByModule[q.moduleId] = (mistakeCountByModule[q.moduleId] ?? 0) + 1;
+    }
+  }
+
+  return gatBank.modules.map((mod) => {
+    const modAttempts = attempts.filter(
+      (a) => (a.kind === 'module' || a.kind === 'module_type') && a.moduleId === mod.id
+    );
+    const questionsAnswered = modAttempts.reduce((s, a) => s + a.totalQuestions, 0);
+    const correct = modAttempts.reduce((s, a) => s + a.correctCount, 0);
+    const accuracies = modAttempts.map((a) => a.accuracy);
+    const last = modAttempts[0]; // attempts are stored newest-first
+
+    let status: ModuleStat['status'] = 'unseen';
+    if (modAttempts.length > 0) {
+      const best = Math.max(...accuracies);
+      const lastAcc = last?.accuracy ?? 0;
+      if (best >= MASTERY_THRESHOLD && lastAcc >= MASTERY_THRESHOLD) status = 'mastered';
+      else if (lastAcc >= REVIEW_THRESHOLD) status = 'good';
+      else if (lastAcc >= 40) status = 'needs-review';
+      else status = 'retake';
+    }
+
+    return {
+      moduleId: mod.id,
+      moduleNumber: mod.number,
+      title: mod.title,
+      attempts: modAttempts.length,
+      questionsAnswered,
+      correct,
+      bestAccuracy: accuracies.length ? Math.max(...accuracies) : null,
+      lastAccuracy: last?.accuracy ?? null,
+      lastAttemptAt: last?.completedAt ?? null,
+      mistakes: mistakeCountByModule[mod.id] ?? 0,
+      status,
+    };
+  });
+}
+
+export function computeTypeStats(
+  attempts: QuizAttempt[],
+  mistakes: Record<string, MistakeRecord>
+): TypeStat[] {
+  return (Object.keys(TYPE_LABELS) as QuestionType[]).map((type) => {
+    let answered = 0;
+    let correct = 0;
+    for (const a of attempts) {
+      if (!a.answers) continue;
+      for (const [qid, chosen] of Object.entries(a.answers)) {
+        const q = questionsById[qid];
+        if (!q || q.type !== type) continue;
+        answered++;
+        if (chosen === q.correctLabel) correct++;
+      }
+    }
+    let mistakeCount = 0;
+    for (const m of Object.values(mistakes)) {
+      const q = questionsById[m.questionId];
+      if (q?.type === type) mistakeCount++;
+    }
+    return {
+      type,
+      label: TYPE_LABELS[type],
+      questions: gatBank.modules.reduce(
+        (s, mod) => s + mod.questions.filter((q) => q.type === type).length,
+        0
+      ),
+      answered,
+      correct,
+      accuracy: answered > 0 ? Math.round((correct / answered) * 100) : null,
+      mistakes: mistakeCount,
+    };
+  });
+}
+
+/** Questions-per-topic breakdown for the "most practiced" bar chart. */
+export function computeTopicStats(attempts: QuizAttempt[]): TopicStat[] {
+  const counts: Record<string, number> = {};
+  for (const a of attempts) {
+    for (const qid of Object.keys(a.answers ?? {})) {
+      const q = questionsById[qid];
+      if (!q) continue;
+      const key = `${q.moduleId}::${q.type}`;
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+  }
+  const byModule = new Map(gatBank.modules.map((m) => [m.id, m]));
+  return Object.entries(counts)
+    .map(([key, count]) => {
+      const [moduleId, type] = key.split('::');
+      const mod = byModule.get(moduleId);
+      return {
+        key,
+        label: `${mod ? `M${mod.number}` : '?'} · ${TYPE_LABELS[type as QuestionType] ?? type}`,
+        count,
+      };
+    })
+    .sort((a, b) => b.count - a.count);
+}
+
+/** Accuracy trend across completed attempts (oldest → newest). */
+export function computeTrend(attempts: QuizAttempt[]): { label: string; accuracy: number }[] {
+  return attempts
+    .slice()
+    .reverse()
+    .map((a) => ({
+      label: a.title.length > 18 ? `${a.title.slice(0, 18)}…` : a.title,
+      accuracy: a.accuracy,
+    }));
+}
+
+export function statusLabel(status: ModuleStat['status']): string {
+  switch (status) {
+    case 'mastered': return 'Mastered';
+    case 'good': return 'Good';
+    case 'needs-review': return 'Needs Review';
+    case 'retake': return 'Retake Advised';
+    default: return 'Not Started';
+  }
+}
+
+export function statusColor(status: ModuleStat['status']): string {
+  switch (status) {
+    case 'mastered': return 'var(--md-sys-color-success)';
+    case 'good': return 'var(--md-sys-color-primary)';
+    case 'needs-review': return '#d9930d';
+    case 'retake': return 'var(--md-sys-color-error)';
+    default: return 'var(--md-sys-color-on-surface-variant)';
+  }
+}

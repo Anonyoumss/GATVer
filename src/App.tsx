@@ -17,10 +17,27 @@ import {
   buildMock48,
   buildModuleQuiz,
   buildPart24,
+  buildRetakeSession,
   gatBank,
   questionsById,
   TYPE_LABELS,
 } from './utils/quizGenerator';
+import {
+  cloudEnabled,
+  pullAll,
+  pushAttempt,
+  pushMistakes,
+  pushPlan,
+  pushProfile,
+} from './utils/cloud';
+import {
+  computeModuleStats,
+  computeTopicStats,
+  computeTrend,
+  computeTypeStats,
+  statusColor,
+  statusLabel,
+} from './utils/stats';
 import {
   exportAllData,
   importAllData,
@@ -43,9 +60,11 @@ import {
   generateAiStudyPlan,
   generateStudyPlan,
 } from './utils/studyPlan';
-import { QuizRunner } from './components/QuizRunner';
-import { TelemetryCharts } from './components/TelemetryCharts';
+import { QuizRunner, type QuizComparison } from './components/QuizRunner';
+import { HistoryPanel } from './components/HistoryPanel';
+import { BarChart, DonutChart, HBars, TrendChart } from './components/StatsCharts';
 import { ProgressRing } from './components/ProgressRing';
+import { GEMINI_MODELS, OPENAI_MODELS, DEFAULT_GEMINI_MODEL, DEFAULT_OPENAI_MODEL, testAiConnection } from './utils/ai';
 import {
   AlertIcon,
   BookIcon,
@@ -53,14 +72,16 @@ import {
   ChartIcon,
   CheckSquareIcon,
   ClockIcon,
+  CloudIcon,
   FlameIcon,
+  HistoryIcon,
   LayersIcon,
   PlayIcon,
   SettingsIcon,
   TargetIcon,
 } from './components/Icons';
 
-type TabId = 'modules' | 'parts' | 'mocks' | 'mistakes' | 'plan' | 'stats';
+type TabId = 'modules' | 'parts' | 'mocks' | 'mistakes' | 'plan' | 'stats' | 'history';
 
 export function App() {
   const [loading, setLoading] = useState(true);
@@ -93,6 +114,10 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [legalModal, setLegalModal] = useState<'tos' | 'privacy' | null>(null);
   const [gistStatus, setGistStatus] = useState<string | null>(null);
+  const [aiTestStatus, setAiTestStatus] = useState<string | null>(null);
+  const [aiTesting, setAiTesting] = useState(false);
+  const [cloudStatus, setCloudStatus] = useState<string | null>(null);
+  const cloudPulledRef = useRef(false);
 
   useEffect(() => {
     const resolveTheme = () => {
@@ -127,6 +152,60 @@ export function App() {
     return () => window.clearTimeout(t);
   }, []);
 
+  // Initial cloud pull: merge remote PocketBase data into local state (local wins on conflicts).
+  useEffect(() => {
+    if (cloudPulledRef.current || !cloudEnabled(settings)) return;
+    cloudPulledRef.current = true;
+    void pullAll(settings).then((snap) => {
+      if (!snap) {
+        setCloudStatus('Cloud unreachable — staying on local data.');
+        return;
+      }
+      setCloudStatus('Cloud sync active.');
+
+      if (snap.attempts.length > 0) {
+        setAttempts((prev) => {
+          const seen = new Set(prev.map((a) => a.id));
+          const merged = [...prev, ...snap.attempts.filter((a) => !seen.has(a.id))];
+          merged.sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+          saveAttempts(merged);
+          return merged;
+        });
+      }
+      setMistakes((prev) => {
+        const next = { ...prev };
+        let changed = false;
+        for (const [qid, m] of Object.entries(snap.mistakes)) {
+          const cur = next[qid];
+          if (!cur || m.missCount > cur.missCount ||
+              (m.missCount === cur.missCount && m.lastMissedAt > cur.lastMissedAt)) {
+            next[qid] = m;
+            changed = true;
+          }
+        }
+        if (changed) saveMistakes(next);
+        return changed ? next : prev;
+      });
+      setPlan((prev) => {
+        if (!snap.plan) return prev;
+        if (!prev || snap.plan.createdAt > prev.createdAt) {
+          savePlan(snap.plan);
+          return snap.plan;
+        }
+        return prev;
+      });
+      setProfile((prev) => {
+        if (!snap.profile) return prev;
+        if (!prev) {
+          saveProfile(snap.profile);
+          return snap.profile;
+        }
+        return prev;
+      });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function handleSignIn(e: React.FormEvent) {
     e.preventDefault();
     const trimmed = nameInput.trim();
@@ -139,6 +218,7 @@ export function App() {
     };
     saveProfile(next);
     setProfile(next);
+    pushProfile(settings, next);
   }
 
   function handlePauseQuiz(state: PausedQuizState) {
@@ -156,6 +236,7 @@ export function App() {
     const nextAttempts = [attempt, ...attempts];
     setAttempts(nextAttempts);
     saveAttempts(nextAttempts);
+    pushAttempt(settings, attempt);
 
     const nextMistakes = { ...mistakes };
     const sessionQuestions = activeSession?.questions ?? [];
@@ -173,6 +254,7 @@ export function App() {
     }
     setMistakes(nextMistakes);
     saveMistakes(nextMistakes);
+    pushMistakes(settings, nextMistakes);
 
     if (profile) {
       const todayISO = new Date().toISOString().slice(0, 10);
@@ -187,12 +269,14 @@ export function App() {
       };
       setProfile(nextProf);
       saveProfile(nextProf);
+      pushProfile(settings, nextProf);
     }
 
     const nextPlan = autoCheckPlanTasks(plan, attempt);
     if (nextPlan) {
       setPlan(nextPlan);
       savePlan(nextPlan);
+      pushPlan(settings, nextPlan);
     }
   }
 
@@ -223,6 +307,7 @@ export function App() {
     };
     setPlan(nextPlan);
     savePlan(nextPlan);
+    pushPlan(settings, nextPlan);
   }
 
   async function handleGenerateAiPlan() {
@@ -244,6 +329,7 @@ export function App() {
       );
       setPlan(next);
       savePlan(next);
+      pushPlan(settings, next);
     } catch (err) {
       setAiError(err instanceof Error ? err.message : 'AI plan generation failed.');
     } finally {
@@ -331,6 +417,13 @@ export function App() {
         setAttempts(loadAttempts());
         setMistakes(loadMistakes());
         setPlan(loadPlan());
+        const imported = loadAttempts();
+        for (const a of imported) pushAttempt(settings, a);
+        pushMistakes(settings, loadMistakes());
+        const importedPlan = loadPlan();
+        if (importedPlan) pushPlan(settings, importedPlan);
+        const importedProfile = loadProfile();
+        if (importedProfile) pushProfile(settings, importedProfile);
       } catch {
         alert('Invalid backup JSON file.');
       }
@@ -387,6 +480,46 @@ export function App() {
     if (h > 0) return `${h}h ${m}m`;
     return `${m}m ${s}s`;
   };
+
+  const moduleStats = useMemo(
+    () => computeModuleStats(attempts, mistakes),
+    [attempts, mistakes]
+  );
+  const typeStats = useMemo(
+    () => computeTypeStats(attempts, mistakes),
+    [attempts, mistakes]
+  );
+  const topicStats = useMemo(() => computeTopicStats(attempts), [attempts]);
+  const trendData = useMemo(() => computeTrend(attempts), [attempts]);
+
+  const masterySummary = useMemo(() => {
+    return {
+      mastered: moduleStats.filter((s) => s.status === 'mastered').length,
+      good: moduleStats.filter((s) => s.status === 'good').length,
+      review: moduleStats.filter((s) => s.status === 'needs-review' || s.status === 'retake').length,
+      unseen: moduleStats.filter((s) => s.status === 'unseen').length,
+    };
+  }, [moduleStats]);
+
+  const sessionComparison = useMemo((): QuizComparison | null => {
+    if (!activeSession) return null;
+    const matches = attempts.filter(
+      (a) =>
+        a.kind === activeSession.kind &&
+        a.moduleId === activeSession.moduleId &&
+        a.typeFilter === activeSession.typeFilter &&
+        a.partIndex === activeSession.partIndex &&
+        a.mockIndex === activeSession.mockIndex
+    );
+    if (matches.length === 0) {
+      return { previousAttempts: 0, lastAccuracy: null, bestAccuracy: null };
+    }
+    return {
+      previousAttempts: matches.length,
+      lastAccuracy: matches[0].accuracy,
+      bestAccuracy: Math.max(...matches.map((m) => m.accuracy)),
+    };
+  }, [activeSession, attempts]);
 
   if (loading) {
     return (
@@ -497,6 +630,12 @@ export function App() {
               >
                 <ChartIcon /> Statistics
               </button>
+              <button
+                className={`nav-tab ${tab === 'history' ? 'active' : ''}`}
+                onClick={() => setTab('history')}
+              >
+                <HistoryIcon /> Previous Tests ({attempts.length})
+              </button>
             </nav>
           )}
         </div>
@@ -572,6 +711,7 @@ export function App() {
             session={activeSession}
             settings={settings}
             initialPausedState={resumeState}
+            comparison={sessionComparison}
             onPause={handlePauseQuiz}
             onFinish={handleQuizFinish}
             onExit={() => {
@@ -589,17 +729,55 @@ export function App() {
               transition={{ duration: 0.18 }}
             >
               {tab === 'modules' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="card"
+                    style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 14 }}
+                  >
+                    <div>
+                      <h2 style={{ margin: 0 }}>Module Mastery</h2>
+                      <p style={{ margin: '4px 0 0', color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.88rem' }}>
+                        {masterySummary.mastered}/14 mastered · {masterySummary.review} need retakes · {masterySummary.unseen} not started — retake anything under 70%.
+                      </p>
+                    </div>
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      <span className="chip" style={{ color: 'var(--md-sys-color-success)' }}>{masterySummary.mastered} Mastered</span>
+                      <span className="chip" style={{ color: 'var(--md-sys-color-primary)' }}>{masterySummary.good} Good</span>
+                      <span className="chip chip-danger">{masterySummary.review} Need Work</span>
+                      <span className="chip">{masterySummary.unseen} Unseen</span>
+                    </div>
+                  </motion.div>
                 <div className="grid-2">
                   {gatBank.modules.map((mod) => {
+                    const stat = moduleStats.find((s) => s.moduleId === mod.id);
                     const passes = moduleCompletionCounts[mod.id] ?? 0;
                     return (
-                      <div key={mod.id} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                      <motion.div
+                        key={mod.id}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.25 }}
+                        className="card"
+                        style={{ display: 'flex', flexDirection: 'column', gap: 12, borderLeft: stat && stat.status !== 'unseen' ? `4px solid ${statusColor(stat.status)}` : undefined }}
+                      >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
                           <div>
                             <span className="chip">Module {mod.number}</span>
+                            {stat && stat.status !== 'unseen' && (
+                              <span
+                                className="chip"
+                                style={{ marginLeft: 6, color: statusColor(stat.status), borderColor: statusColor(stat.status) }}
+                              >
+                                {statusLabel(stat.status)}
+                              </span>
+                            )}
                             <h3 style={{ margin: '8px 0 2px' }}>{mod.title}</h3>
                             <span style={{ fontSize: '0.85rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
                               {mod.questions.length} questions · Completed {passes}/3 times
+                              {stat?.lastAccuracy != null && ` · Last ${stat.lastAccuracy}% · Best ${stat.bestAccuracy}%`}
+                              {stat && stat.mistakes > 0 && ` · ${stat.mistakes} mistakes`}
                             </span>
                           </div>
                           <button
@@ -635,9 +813,10 @@ export function App() {
                             );
                           })}
                         </div>
-                      </div>
+                      </motion.div>
                     );
                   })}
+                </div>
                 </div>
               )}
 
@@ -814,6 +993,7 @@ export function App() {
                           );
                           setPlan(next);
                           savePlan(next);
+                          pushPlan(settings, next);
                         }}
                       >
                         Generate Spaced Plan
@@ -956,7 +1136,70 @@ export function App() {
                     </div>
                   </div>
 
-                  <TelemetryCharts attempts={attempts} />
+                  <div className="grid-2">
+                    <div className="card">
+                      <h3 style={{ marginTop: 0 }}>Accuracy Trend</h3>
+                      <TrendChart data={trendData} />
+                    </div>
+                    <div className="card">
+                      <h3 style={{ marginTop: 0 }}>Performance by Question Type</h3>
+                      <BarChart
+                        data={typeStats.map((t) => ({
+                          label: t.label,
+                          value: t.accuracy ?? 0,
+                          hint: `${t.label}: ${t.accuracy ?? '—'}% · ${t.answered} answered · ${t.mistakes} mistakes`,
+                        }))}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid-2">
+                    <div className="card">
+                      <h3 style={{ marginTop: 0 }}>Last Score per Module</h3>
+                      <BarChart
+                        data={moduleStats.map((s) => ({
+                          label: `M${s.moduleNumber}`,
+                          value: s.lastAccuracy ?? 0,
+                          hint: `${s.title}: last ${s.lastAccuracy ?? '—'}% · best ${s.bestAccuracy ?? '—'}% · ${s.mistakes} mistakes`,
+                        }))}
+                      />
+                    </div>
+                    <div className="card">
+                      <h3 style={{ marginTop: 0 }}>Questions Practiced by Topic</h3>
+                      <HBars
+                        data={topicStats.slice(0, 12).map((t) => ({ label: t.label, value: t.count }))}
+                        color="var(--md-sys-color-primary)"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid-2">
+                    <div className="card">
+                      <h3 style={{ marginTop: 0 }}>Answer Distribution by Type</h3>
+                      <DonutChart
+                        data={typeStats.map((t) => ({ label: t.label, value: t.answered }))}
+                      />
+                    </div>
+                    <div className="card">
+                      <h3 style={{ marginTop: 0 }}>Mistakes per Module</h3>
+                      <HBars
+                        data={moduleStats
+                          .filter((s) => s.mistakes > 0)
+                          .sort((a, b) => b.mistakes - a.mistakes)
+                          .slice(0, 12)
+                          .map((s) => ({
+                            label: `M${s.moduleNumber} ${s.title}`,
+                            value: s.mistakes,
+                            color: 'var(--md-sys-color-error)',
+                          }))}
+                      />
+                      {moduleStats.every((s) => s.mistakes === 0) && (
+                        <p style={{ margin: 0, color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.85rem' }}>
+                          No mistakes logged yet — nice.
+                        </p>
+                      )}
+                    </div>
+                  </div>
 
                   <div className="card">
                     <h3 style={{ marginTop: 0 }}>Session History</h3>
@@ -993,6 +1236,20 @@ export function App() {
                     )}
                   </div>
                 </div>
+              )}
+
+              {tab === 'history' && (
+                <HistoryPanel
+                  attempts={attempts}
+                  mistakes={mistakes}
+                  onRetake={(att) => {
+                    try {
+                      setActiveSession(buildRetakeSession(att, timedMode));
+                    } catch {
+                      // unknown/empty session — ignore
+                    }
+                  }}
+                />
               )}
             </motion.div>
           </AnimatePresence>
@@ -1103,7 +1360,7 @@ export function App() {
                     setSettings((s) => ({
                       ...s,
                       aiProvider: prov,
-                      aiModel: prov === 'gemini' ? 'gemini-2.5-flash' : 'gpt-4o-mini',
+                      aiModel: prov === 'gemini' ? DEFAULT_GEMINI_MODEL : DEFAULT_OPENAI_MODEL,
                     }));
                   }}
                   style={{ padding: '8px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
@@ -1118,17 +1375,11 @@ export function App() {
                   }
                   style={{ padding: '8px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
                 >
-                  {settings.aiProvider === 'gemini' ? (
-                    <>
-                      <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-                      <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-                      <option value="gemini-1.5-flash">gemini-1.5-flash</option>
-                    </>
-                  ) : (
-                    <>
-                      <option value="gpt-4o-mini">gpt-4o-mini</option>
-                      <option value="gpt-4o">gpt-4o</option>
-                    </>
+                  {(settings.aiProvider === 'gemini' ? GEMINI_MODELS : OPENAI_MODELS).map((m) => (
+                    <option key={m.id} value={m.id}>{m.label}</option>
+                  ))}
+                  {!GEMINI_MODELS.concat(OPENAI_MODELS).some((m) => m.id === settings.aiModel) && (
+                    <option value={settings.aiModel}>{settings.aiModel}</option>
                   )}
                 </select>
                 <input
@@ -1140,7 +1391,55 @@ export function App() {
                   }
                   style={{ flex: 1, minWidth: 180, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
                 />
+                <button
+                  className="btn btn-tonal"
+                  disabled={aiTesting}
+                  onClick={async () => {
+                    setAiTesting(true);
+                    setAiTestStatus('Testing…');
+                    const err = await testAiConnection(
+                      settings.aiProvider,
+                      settings.aiModel,
+                      settings.aiApiKey
+                    );
+                    setAiTestStatus(err ?? `Connected · ${settings.aiModel} OK`);
+                    setAiTesting(false);
+                  }}
+                >
+                  {aiTesting ? 'Testing…' : 'Test Connection'}
+                </button>
               </div>
+              {aiTestStatus && (
+                <div style={{ fontSize: '0.82rem', marginTop: 6, color: aiTestStatus.startsWith('Connected') ? 'var(--md-sys-color-success)' : 'var(--md-sys-color-error)' }}>
+                  {aiTestStatus}
+                </div>
+              )}
+              <p style={{ margin: '8px 0 0', fontSize: '0.8rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                Free-tier quota is per model — if one model is rate-limited, switch models above.
+              </p>
+            </div>
+
+            <div>
+              <strong style={{ display: 'block', marginBottom: 6 }}>
+                PocketBase Cloud Sync (Optional)
+              </strong>
+              <p style={{ margin: '0 0 8px', color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.88rem' }}>
+                Point this at a PocketBase server (see <code>backend/</code>) to sync attempts, mistakes, plans and profile across devices. Leave empty for local-only + Gist backup.
+              </p>
+              <input
+                type="text"
+                placeholder="http://localhost:8090"
+                value={settings.pocketbaseUrl ?? ''}
+                onChange={(e) =>
+                  setSettings((s) => ({ ...s, pocketbaseUrl: e.target.value }))
+                }
+                style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
+              />
+              {cloudEnabled(settings) && (
+                <div style={{ fontSize: '0.82rem', marginTop: 6, color: 'var(--md-sys-color-on-surface-variant)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <CloudIcon size={13} /> {cloudStatus ?? 'Cloud sync configured — syncing on finish…'}
+                </div>
+              )}
             </div>
 
             <div>

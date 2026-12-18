@@ -1,9 +1,9 @@
 {
-  "name": "gat-verbal-studio",
-  "description": "Offline GAT Verbal quiz and study planner",
+  "name": "gatver",
+  "description": "GAT Verbal quiz studio with AI tutor, statistics, and PocketBase sync",
   "author": "Anonyoumss",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "desktopName": "gatver",
   "main": "electron/main.cjs",

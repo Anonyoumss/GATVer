@@ -11,9 +11,16 @@ interface QuizRunnerProps {
   session: QuizSession;
   settings: AppSettings;
   initialPausedState?: PausedQuizState | null;
+  comparison?: QuizComparison | null;
   onPause: (state: PausedQuizState) => void;
   onFinish: (attempt: QuizAttempt) => void;
   onExit: () => void;
+}
+
+export interface QuizComparison {
+  previousAttempts: number;
+  lastAccuracy: number | null;
+  bestAccuracy: number | null;
 }
 
 const IDLE_TIMEOUT_MS = 45_000;
@@ -22,6 +29,7 @@ export function QuizRunner({
   session,
   settings,
   initialPausedState,
+  comparison,
   onPause,
   onFinish,
   onExit,
@@ -260,6 +268,50 @@ export function QuizRunner({
             </button>
           </div>
         </div>
+
+        {comparison && comparison.previousAttempts > 0 && comparison.lastAccuracy !== null && (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, delay: 0.1 }}
+            className="card"
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 14,
+              backgroundColor:
+                submittedAttempt.accuracy >= (comparison.lastAccuracy ?? 0)
+                  ? 'var(--md-sys-color-success-container)'
+                  : 'var(--md-sys-color-error-container)',
+            }}
+          >
+            <div>
+              <strong>
+                {submittedAttempt.accuracy >= (comparison.lastAccuracy ?? 0)
+                  ? submittedAttempt.accuracy > (comparison.lastAccuracy ?? 0)
+                    ? `Improved +${submittedAttempt.accuracy - (comparison.lastAccuracy ?? 0)}% vs last attempt`
+                    : 'Same score as last attempt'
+                  : `Dropped ${comparison.lastAccuracy - submittedAttempt.accuracy}% vs last attempt`}
+              </strong>
+              <div style={{ fontSize: '0.85rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                Previous: {comparison.lastAccuracy}% · Your best: {comparison.bestAccuracy}% ·{' '}
+                {comparison.previousAttempts + 1} attempt{comparison.previousAttempts + 1 === 1 ? '' : 's'} total
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {submittedAttempt.accuracy < 70 && (
+                <span className="chip chip-danger">Retake recommended</span>
+              )}
+              {submittedAttempt.accuracy >= 85 && comparison.bestAccuracy !== null && submittedAttempt.accuracy >= comparison.bestAccuracy && (
+                <span className="chip" style={{ backgroundColor: 'var(--md-sys-color-success-container)', color: 'var(--md-sys-color-success)' }}>
+                  New personal best
+                </span>
+              )}
+            </div>
+          </motion.div>
+        )}
 
         <div className="card">
           <h3 style={{ marginTop: 0 }}>Question Review</h3>
