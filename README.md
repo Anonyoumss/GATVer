@@ -43,6 +43,9 @@ ScholarGAT Verbal Studio turns your 14-module GAT Verbal bank into a realistic e
 - **Mistake Notebook**: Automatically logs every wrong answer, tracks miss counts, highlights repeat mistakes (2+ misses), and launches custom review quizzes.
 - **Adaptive Study Plan & Streaks**: Generates a day-by-day schedule from your exam date and daily study hours covering all 14 modules (3 passes each), 14 parts, and 17 mock tests, with automatic task check-off.
 - **Portable Persistence**: Name-only profile stored in `localStorage` with one-click JSON Export/Import backup.
+- **Offline-ready installable app**: The complete quiz app is cached after the first visit and can be installed from a supported browser. Quiz data and progress remain available offline.
+- **Bundled typography**: Roboto Flex and Plus Jakarta Sans ship with the app, so fonts don't need a network request.
+- **Reconnect sync**: When configured with a GitHub token and private Gist, local progress is uploaded when the app detects a connection again.
 
 ## How it works
 
@@ -67,6 +70,12 @@ npm install
 npm run dev
 ```
 
+## Offline use
+
+Open the deployed site once while online so the browser can cache the app, then use your browser's **Install app** or **Add to Home Screen** option. The app shell, question bank, quizzes, bundled fonts, and locally stored progress are available offline; AI hints/plans and GitHub sync still require internet. The [Releases page](https://github.com/Anonyoumss/GATVer/releases) also provides a downloadable production web bundle. This is a browser-installed PWA rather than a Linux AppImage.
+
+To sync progress across browsers, enter a GitHub token with Gist access in Settings and select **Sync Gist** once to create the private backup. Later, the app uploads local changes when connectivity returns (or when the app is opened online). Sync is a one-way upload from this device; it does not merge changes made on another device. Keep using Export JSON for an additional backup.
+
 To rebuild the question bank from the source HTML:
 
 ```bash
@@ -80,6 +89,8 @@ Push to `main` and enable **Settings → Pages → Source: GitHub Actions**. The
 ## Honest limits
 
 - All user data is stored locally in `localStorage`; clearing browser data without a JSON backup will reset progress.
+- Offline mode requires one initial online visit in a supported browser and a secure context (HTTPS or localhost). Background sync requires the app to be open when connectivity returns; opening it again while online also syncs.
+- Gist sync uploads this device's data and does not download or merge remote edits. Review/export data before syncing if you use multiple devices.
 - Questions without an explicit `review-box` key in the source HTML are marked with an auto-verified key indicator in post-quiz review.
 
 ## Credits & licenses

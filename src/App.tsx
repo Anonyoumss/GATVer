@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import type {
   AppSettings,
@@ -76,6 +76,7 @@ export function App() {
   const [mistakes, setMistakes] = useState<Record<string, MistakeRecord>>({});
   const [plan, setPlan] = useState<StudyPlan | null>(null);
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
+  const autoSyncGistId = useRef(settings.githubGistId);
 
   const [examDateInput, setExamDateInput] = useState(() => {
     const d = new Date();
@@ -289,6 +290,21 @@ export function App() {
       setGistStatus(err instanceof Error ? err.message : 'Sync failed.');
     }
   }
+
+  useEffect(() => {
+    const gistId = settings.githubGistId.trim();
+    const token = settings.githubToken.trim();
+    const destinationAlreadyConfigured = gistId && autoSyncGistId.current.trim() === gistId;
+    autoSyncGistId.current = gistId;
+    if (!token || !gistId) return;
+
+    const syncWhenOnline = () => {
+      if (navigator.onLine) void handleSyncToGist();
+    };
+    window.addEventListener('online', syncWhenOnline);
+    if (destinationAlreadyConfigured) syncWhenOnline();
+    return () => window.removeEventListener('online', syncWhenOnline);
+  }, [settings.githubToken, settings.githubGistId]);
 
   function handleExportJson() {
     const bundle = exportAllData();
@@ -1131,6 +1147,9 @@ export function App() {
               <strong style={{ display: 'block', marginBottom: 6 }}>
                 Cross-Browser Backup &amp; GitHub Gist Sync
               </strong>
+              <p style={{ margin: '0 0 8px', color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.88rem' }}>
+                Your progress is saved on this device while offline. After you create a private Gist with Sync Gist, changes upload automatically when your connection returns.
+              </p>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
                 <button className="btn" onClick={handleExportJson}>Export JSON</button>
                 <label className="btn">
