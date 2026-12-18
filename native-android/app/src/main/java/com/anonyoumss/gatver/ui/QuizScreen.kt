@@ -1,0 +1,565 @@
+package com.anonyoumss.gatver.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import com.anonyoumss.gatver.ai.explainAnswer
+import com.anonyoumss.gatver.ai.getQuestionHint
+import com.anonyoumss.gatver.data.*
+import com.anonyoumss.gatver.quiz.buildRetakeSession
+import com.anonyoumss.gatver.stats.formatDuration
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.time.Instant
+import kotlin.math.min
+
+private const val IDLE_PAUSE_SECONDS = 45L
+
+@Composable
+fun QuizScreen(app: GatAppState, qs: QuizRuntimeState) {
+    val session = qs.session
+    val question = session.questions.getOrNull(qs.currentIndex)
+    val scope = rememberCoroutineScope()
+    var lastInteraction by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var perQuestionLeft by remember { mutableIntStateOf(session.secondsPerQuestion) }
+
+    // lifecycle auto-pause
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val obs = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP && !qs.finished && !qs.paused) {
+                app.pauseQuiz(qs)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(obs)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
+    }
+
+    // timers
+    LaunchedEffect(qs.paused, qs.finished) {
+        while (!qs.paused && !qs.finished) {
+            delay(1000)
+            qs.elapsedSeconds += 1
+            if (session.timed) {
+                perQuestionLeft -= 1
+                if (perQuestionLeft <= 0) {
+                    qs.currentIndex = min(qs.currentIndex + 1, session.questions.size - 1)
+                    perQuestionLeft = session.secondsPerQuestion
+                }
+            }
+            // idle detection
+            if ((System.currentTimeMillis() - lastInteraction) / 1000 > IDLE_PAUSE_SECONDS) {
+                app.pauseQuiz(qs)
+            }
+        }
+    }
+
+    // persist progress on answer/flag/navigation changes (not every timer tick)
+    LaunchedEffect(qs.answers, qs.flagged, qs.currentIndex) {
+        if (!qs.finished && !qs.paused) {
+            store_upsert(app, qs)
+        }
+    }
+
+    val touch = { lastInteraction = System.currentTimeMillis() }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    awaitFirstDown()
+                    lastInteraction = System.currentTimeMillis()
+                }
+            },
+    ) {
+        if (qs.finished) {
+            ResultScreen(app, qs)
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                // top bar
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(onClick = { app.exitQuiz(qs, discard = false) }) {
+                        MaterialIcon(Icons.byName("close") ?: 0)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(session.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            "Q ${qs.currentIndex + 1}/${session.questions.size} · ${formatDuration(qs.elapsedSeconds)}" +
+                                if (session.timed) " · ${perQuestionLeft}s" else "",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (session.timed) {
+                        Surface(
+                            shape = CircleShape,
+                            color = if (perQuestionLeft <= 10) MaterialTheme.colorScheme.errorContainer
+                            else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        ) {
+                            Text(
+                                "${perQuestionLeft}s",
+                                Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = if (perQuestionLeft <= 10) MaterialTheme.colorScheme.onErrorContainer
+                                else MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    IconButton(onClick = { app.pauseQuiz(qs) }) {
+                        MaterialIcon(Icons.byName("pause") ?: 0)
+                    }
+                }
+                LinearProgressIndicator(
+                    progress = { (qs.currentIndex + 1).toFloat() / session.questions.size },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                )
+
+                if (question != null) {
+                    QuestionBody(app, qs, question, touch)
+                }
+
+                // bottom controls
+                Row(
+                    Modifier.fillMaxWidth().padding(12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(onClick = {
+                        touch()
+                        qs.currentIndex = (qs.currentIndex - 1).coerceAtLeast(0)
+                        perQuestionLeft = session.secondsPerQuestion
+                        qs.revealed = false; qs.hintText = null; qs.explainText = null
+                    }, enabled = qs.currentIndex > 0) {
+                        MaterialIcon(Icons.byName("chevron_left") ?: 0, sizeSp = 20)
+                        Text("Prev")
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val qid = question?.id
+                        val isFlagged = qid != null && qs.flagged[qid] == true
+                        OutlinedButton(onClick = {
+                            touch()
+                            if (qid != null) qs.flagged = qs.flagged + (qid to !isFlagged)
+                        }) {
+                            MaterialIcon(Icons.byName("flag") ?: 0, sizeSp = 18,
+                                tint = if (isFlagged) MaterialTheme.colorScheme.error
+                                else MaterialTheme.colorScheme.onSurfaceVariant)
+                            Spacer(Modifier.width(4.dp))
+                            Text(if (isFlagged) "Flagged" else "Flag")
+                        }
+                        if (qs.currentIndex == session.questions.size - 1) {
+                            Button(onClick = {
+                                touch()
+                                app.finishQuiz(qs)
+                            }) { Text("Submit") }
+                        } else {
+                            Button(onClick = {
+                                touch()
+                                qs.currentIndex += 1
+                                perQuestionLeft = session.secondsPerQuestion
+                                qs.revealed = false; qs.hintText = null; qs.explainText = null
+                            }) {
+                                Text("Next")
+                                Spacer(Modifier.width(4.dp))
+                                MaterialIcon(Icons.byName("chevron_right") ?: 0, sizeSp = 20)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // pause overlay
+        if (qs.paused && !qs.finished) {
+            PauseOverlay(app, qs)
+        }
+    }
+}
+
+private fun store_upsert(app: GatAppState, qs: QuizRuntimeState) {
+    app.store.upsertPaused(PausedQuizState(
+        session = qs.session,
+        currentIdx = qs.currentIndex,
+        answers = qs.answers,
+        flagged = qs.flagged,
+        elapsedSeconds = qs.elapsedSeconds,
+        pausedAt = Instant.now().toString(),
+    ))
+}
+
+@Composable
+private fun PauseOverlay(app: GatAppState, qs: QuizRuntimeState) {
+    val quote = remember { Bank.motivation.randomOrNull() }
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background.copy(alpha = 0.97f),
+    ) {
+        Column(
+            Modifier.fillMaxSize().padding(32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            MaterialIcon(Icons.byName("self_improvement") ?: 0, sizeSp = 56,
+                tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(16.dp))
+            Text("Do not stop now", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "Your answers, flags, and timer are saved. Take a breath — you can continue exactly where you left off.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            if (quote != null) {
+                Spacer(Modifier.height(24.dp))
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                    Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("“${quote.text}”", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(6.dp))
+                        Text("— ${quote.source}", style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            Spacer(Modifier.height(32.dp))
+            Button(onClick = { app.resumeQuiz(qs) }, modifier = Modifier.fillMaxWidth()) {
+                MaterialIcon(Icons.byName("play_arrow") ?: 0, sizeSp = 20)
+                Spacer(Modifier.width(8.dp))
+                Text("Resume Quiz")
+            }
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(onClick = { app.exitQuiz(qs, discard = false) }, modifier = Modifier.fillMaxWidth()) {
+                Text("Save & Exit to Dashboard")
+            }
+            TextButton(onClick = { app.exitQuiz(qs, discard = true) }) {
+                Text("Discard This Attempt", color = MaterialTheme.colorScheme.error)
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, touch: () -> Unit) {
+    val session = qs.session
+    val scope = rememberCoroutineScope()
+    val passage = q.passageId?.let { session.passages[it] }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        if (passage != null) {
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(passage.title, fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleSmall)
+                        Spacer(Modifier.height(6.dp))
+                        androidx.compose.material3.Text(
+                            htmlToAnnotated(passage.bodyHtml),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+            }
+        }
+        item {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(
+                        "${Bank.typeLabel(q.type)} · Q${q.number.takeIf { it > 0 } ?: qs.currentIndex + 1}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    androidx.compose.material3.Text(
+                        htmlToAnnotated(q.promptHtml.ifBlank { q.promptText }),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+        }
+
+        itemsIndexed(q.choices) { idx, choice ->
+            val label = choice.label.ifBlank { ('A' + idx).toString() }
+            val selected = qs.answers[q.id] == label
+            val isCorrect = qs.revealed && label == q.correctLabel
+            val isWrongPick = qs.revealed && selected && label != q.correctLabel
+            val borderColor = when {
+                isCorrect -> MaterialTheme.colorScheme.primary
+                isWrongPick -> MaterialTheme.colorScheme.error
+                selected -> MaterialTheme.colorScheme.primary
+                else -> MaterialTheme.colorScheme.outlineVariant
+            }
+            val bg = when {
+                isCorrect -> MaterialTheme.colorScheme.primaryContainer
+                isWrongPick -> MaterialTheme.colorScheme.errorContainer
+                selected -> MaterialTheme.colorScheme.secondaryContainer
+                else -> MaterialTheme.colorScheme.surface
+            }
+            Card(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                    .clickable {
+                        touch()
+                        if (!qs.revealed) {
+                            qs.answers = qs.answers + (q.id to label)
+                        }
+                    },
+                colors = CardDefaults.cardColors(containerColor = bg),
+                border = androidx.compose.foundation.BorderStroke(
+                    width = if (selected || isCorrect || isWrongPick) 2.dp else 1.dp,
+                    color = borderColor,
+                ),
+                shape = RoundedCornerShape(14.dp),
+            ) {
+                Row(
+                    Modifier.padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        Modifier.size(32.dp).clip(CircleShape)
+                            .background(borderColor.copy(alpha = 0.18f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(label, fontWeight = FontWeight.Bold, color = borderColor)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    androidx.compose.material3.Text(
+                        choice.text,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (isCorrect) MaterialIcon(Icons.byName("check_circle") ?: 0,
+                        tint = MaterialTheme.colorScheme.primary, sizeSp = 22)
+                    if (isWrongPick) MaterialIcon(Icons.byName("close") ?: 0,
+                        tint = MaterialTheme.colorScheme.error, sizeSp = 22)
+                }
+            }
+        }
+
+        // reveal / answer row
+        item {
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!qs.revealed) {
+                    Button(onClick = {
+                        touch()
+                        qs.revealed = true
+                    }) {
+                        MaterialIcon(Icons.byName("preview") ?: Icons.byName("task_alt") ?: 0, sizeSp = 18)
+                        Spacer(Modifier.width(6.dp))
+                        Text("Reveal Answer")
+                    }
+                } else {
+                    AssistChip(
+                        onClick = {},
+                        label = { Text("Answer: ${q.correctLabel}) ${q.choices.firstOrNull { it.label == q.correctLabel }?.text ?: ""}") },
+                        leadingIcon = { MaterialIcon(Icons.byName("check_circle") ?: 0, sizeSp = 16, tint = MaterialTheme.colorScheme.primary) },
+                    )
+                }
+                OutlinedButton(onClick = {
+                    touch()
+                    if (qs.hintText == null && !qs.hintLoading) {
+                        qs.hintLoading = true
+                        scope.launch {
+                            qs.hintText = try { getQuestionHint(app.settings, q) }
+                            catch (e: Exception) { "AI error: ${e.message}" }
+                            qs.hintLoading = false
+                        }
+                    }
+                }, enabled = !qs.hintLoading) {
+                    if (qs.hintLoading) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                    else MaterialIcon(Icons.byName("lightbulb") ?: 0, sizeSp = 18, tint = MaterialTheme.colorScheme.tertiary)
+                    Spacer(Modifier.width(6.dp))
+                    Text("Hint")
+                }
+                if (qs.revealed) {
+                    OutlinedButton(onClick = {
+                        touch()
+                        if (qs.explainText == null && !qs.explainLoading) {
+                            qs.explainLoading = true
+                            scope.launch {
+                                qs.explainText = try { explainAnswer(app.settings, q) }
+                                catch (e: Exception) { "AI error: ${e.message}" }
+                                qs.explainLoading = false
+                            }
+                        }
+                    }, enabled = !qs.explainLoading) {
+                        if (qs.explainLoading) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                        else MaterialIcon(Icons.byName("auto_awesome") ?: 0, sizeSp = 18, tint = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.width(6.dp))
+                        Text("AI Explain")
+                    }
+                }
+            }
+
+            qs.hintText?.let {
+                Spacer(Modifier.height(8.dp))
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
+                    Row(Modifier.padding(12.dp)) {
+                        MaterialIcon(Icons.byName("lightbulb") ?: 0, sizeSp = 18, tint = MaterialTheme.colorScheme.onTertiaryContainer)
+                        Spacer(Modifier.width(8.dp))
+                        androidx.compose.material3.Text(it, style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer)
+                    }
+                }
+            }
+            qs.explainText?.let {
+                Spacer(Modifier.height(8.dp))
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                    Row(Modifier.padding(12.dp)) {
+                        MaterialIcon(Icons.byName("auto_awesome") ?: 0, sizeSp = 18, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Spacer(Modifier.width(8.dp))
+                        androidx.compose.material3.Text(it, style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    }
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun ResultScreen(app: GatAppState, qs: QuizRuntimeState) {
+    val att = qs.resultAttempt ?: return
+    var reviewOpen by remember { mutableStateOf(false) }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        item {
+            Spacer(Modifier.height(24.dp))
+            // accuracy ring
+            val ringTrack = MaterialTheme.colorScheme.surfaceContainerHigh
+            val ringColor = MaterialTheme.colorScheme.primary
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(140.dp)) {
+                androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                    val stroke = 12.dp.toPx()
+                    val radius = (size.minDimension - stroke) / 2
+                    drawCircle(color = ringTrack, radius = radius,
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(stroke))
+                    drawArc(
+                        color = ringColor,
+                        startAngle = -90f,
+                        sweepAngle = 360f * att.accuracy / 100f,
+                        useCenter = false,
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round),
+                    )
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("${att.accuracy}%", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+                    Text("accuracy", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            Text(att.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(
+                "${att.correctCount}/${att.totalQuestions} correct · ${formatDuration(att.durationSeconds)}",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            // previous comparison
+            val prev = app.attempts.firstOrNull { a ->
+                a.id != att.id && a.kind == att.kind && a.moduleId == att.moduleId &&
+                    a.typeFilter == att.typeFilter && a.partIndex == att.partIndex && a.mockIndex == att.mockIndex
+            }
+            if (prev != null) {
+                val delta = att.accuracy - prev.accuracy
+                Text(
+                    if (delta >= 0) "Improved +$delta% vs last attempt" else "Dropped ${-delta}% vs last attempt",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (delta >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+            if (att.accuracy < 70) {
+                AssistChip(
+                    onClick = {},
+                    label = { Text("Retake recommended") },
+                    colors = AssistChipDefaults.assistChipColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        labelColor = MaterialTheme.colorScheme.onErrorContainer,
+                    ),
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+            Spacer(Modifier.height(20.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(onClick = {
+                    app.startQuiz(buildRetakeSession(att, app.settings.timedMode))
+                }) {
+                    MaterialIcon(Icons.byName("refresh") ?: 0, sizeSp = 18)
+                    Spacer(Modifier.width(6.dp))
+                    Text("Retake")
+                }
+                OutlinedButton(onClick = { reviewOpen = !reviewOpen }) {
+                    Text(if (reviewOpen) "Hide Review" else "Review Answers")
+                }
+            }
+            TextButton(onClick = { app.screen = Screen.Practice }) { Text("Back to Modules") }
+            Spacer(Modifier.height(16.dp))
+        }
+
+        if (reviewOpen) {
+            items(qs.session.questions, key = { it.id }) { q ->
+                val qid = q.id
+                val chosen = qs.answers[qid]
+                val ok = chosen == q.correctLabel
+                Card(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (ok) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+                        else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f)),
+                ) {
+                    Column(Modifier.padding(12.dp)) {
+                        androidx.compose.material3.Text(
+                            htmlToAnnotated(q.promptText.take(160) + if (q.promptText.length > 160) "…" else ""),
+                            style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "Your answer: ${chosen ?: "—"} · Correct: ${q.correctLabel}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+

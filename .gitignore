@@ -7,3 +7,10 @@ release
 !.env.example
 backend/pocketbase/pb_data
 backend/pocketbase/pocketbase
+
+# Native Android
+native-android/.gradle/
+native-android/build/
+native-android/app/build/
+native-android/local.properties
+native-android/.idea/
