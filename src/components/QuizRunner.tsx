@@ -5,7 +5,7 @@ import { TYPE_LABELS } from '../utils/quizGenerator';
 import { getRandomMotivation } from '../data/motivation';
 import { getQuestionHint, callAi } from '../utils/ai';
 import { ProgressRing } from './ProgressRing';
-import { ClockIcon, PauseIcon, PlayIcon } from './Icons';
+import { MaterialIcon } from './common/MaterialIcon';
 
 interface QuizRunnerProps {
   session: QuizSession;
@@ -466,7 +466,7 @@ export function QuizRunner({
                   setIsPaused(false);
                 }}
               >
-                <PlayIcon /> Resume Quiz
+                <MaterialIcon name="play_arrow" size={16} filled /> Resume Quiz
               </button>
               <button className="btn" onClick={handleSaveAndPause}>
                 Save &amp; Exit to Dashboard
@@ -495,7 +495,7 @@ export function QuizRunner({
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <span className="chip">
-            <ClockIcon size={14} />
+            <MaterialIcon name="timer" size={14} />
             {session.timed
               ? `Left: ${formatTime(remainingSeconds)}`
               : `Active: ${formatTime(elapsedSeconds)}`}
@@ -508,10 +508,10 @@ export function QuizRunner({
               setIsPaused(true);
             }}
           >
-            <PauseIcon size={14} /> Pause
+            <MaterialIcon name="pause" size={14} filled /> Pause
           </button>
           <button className="btn btn-primary" onClick={handleSubmit}>
-            Submit Quiz
+            <MaterialIcon name="assignment_turned_in" size={15} /> Submit Quiz
           </button>
         </div>
       </div>
@@ -556,7 +556,7 @@ export function QuizRunner({
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
               <button className="btn btn-tonal" onClick={handleGetHint} disabled={hintLoading}>
-                {hintLoading ? 'Thinking...' : 'AI Hint'}
+                <MaterialIcon name="lightbulb" size={15} />{hintLoading ? ' Thinking…' : ' AI Hint'}
               </button>
               <button
                 className="btn"
@@ -564,7 +564,7 @@ export function QuizRunner({
                   setFlagged((prev) => ({ ...prev, [currentQ.id]: !prev[currentQ.id] }))
                 }
               >
-                {flagged[currentQ.id] ? 'Flagged' : 'Flag (F)'}
+                <MaterialIcon name="flag" size={15} filled={Boolean(flagged[currentQ.id])} /> {flagged[currentQ.id] ? 'Flagged' : 'Flag (F)'}
               </button>
             </div>
           </div>
@@ -608,7 +608,7 @@ export function QuizRunner({
                   {currentQ.choices.find((c) => c.label === currentQ.correctLabel)?.text}
                 </strong>
                 <button className="btn btn-tonal" onClick={handleExplain} disabled={explainLoading} data-tip="Ask AI why this is correct">
-                  {explainLoading ? 'Thinking…' : 'AI Explain'}
+                  <MaterialIcon name="psychology" size={15} />{explainLoading ? ' Thinking…' : ' AI Explain'}
                 </button>
               </div>
               {currentQ.answerSource === 'inferred_fallback' && (
@@ -695,7 +695,7 @@ export function QuizRunner({
               disabled={currentIdx === 0}
               onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
             >
-              Previous
+              <MaterialIcon name="chevron_left" size={16} /> Previous
             </button>
             <div style={{ display: 'flex', gap: 8 }}>
               {!isRevealed && (
@@ -704,7 +704,7 @@ export function QuizRunner({
                   onClick={handleReveal}
                   data-tip="Show the correct answer now"
                 >
-                  Reveal Answer
+                  <MaterialIcon name="check_circle" size={15} /> Reveal Answer
                 </button>
               )}
               <button
@@ -714,7 +714,7 @@ export function QuizRunner({
                   setCurrentIdx((i) => Math.min(session.questions.length - 1, i + 1))
                 }
               >
-                Next
+                Next <MaterialIcon name="chevron_right" size={16} />
               </button>
             </div>
           </div>

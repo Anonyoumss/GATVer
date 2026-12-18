@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import type { MistakeRecord, QuizAttempt } from '../types/gat';
 import { questionsById, TYPE_LABELS } from '../utils/quizGenerator';
-import { PlayIcon, CheckSquareIcon } from './Icons';
+import { MaterialIcon } from './common/MaterialIcon';
 
 interface HistoryPanelProps {
   attempts: QuizAttempt[];
@@ -100,7 +100,7 @@ export function HistoryPanel({ attempts, mistakes, onRetake }: HistoryPanelProps
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <span className="chip">
-                      <CheckSquareIcon size={13} /> {att.correctCount}/{att.totalQuestions} ({att.accuracy}%)
+                      <MaterialIcon name="task_alt" size={13} /> {att.correctCount}/{att.totalQuestions} ({att.accuracy}%)
                     </span>
                     <button className="btn" onClick={() => setExpandedId(expanded ? null : att.id)}>
                       {expanded ? 'Hide Review' : 'Review'}
@@ -109,7 +109,7 @@ export function HistoryPanel({ attempts, mistakes, onRetake }: HistoryPanelProps
                       className="btn btn-primary"
                       onClick={() => onRetake(att)}
                     >
-                      <PlayIcon size={13} /> Retake
+                      <MaterialIcon name="play_arrow" size={13} filled /> Retake
                     </button>
                   </div>
                 </div>

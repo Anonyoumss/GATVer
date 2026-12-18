@@ -181,8 +181,11 @@ export function TrendChart({ data }: { data: { label: string; accuracy: number }
   const area = `${line} L${pts[pts.length - 1].x},${h - pad} L${pts[0].x},${h - pad} Z`;
 
   return (
-    <div style={{ overflowX: 'auto' }}>
-      <svg width={w} height={h} style={{ display: 'block', minWidth: w }}>
+    <div style={{ width: '100%' }}>
+      <svg
+        viewBox={`0 0 ${w} ${h}`}
+        style={{ display: 'block', width: '100%', height: 'auto' }}
+      >
         {[25, 50, 75, 100].map((g) => (
           <g key={g}>
             <line x1={pad} x2={w - pad} y1={h - pad - (g / 100) * (h - pad * 2)} y2={h - pad - (g / 100) * (h - pad * 2)} stroke="var(--md-sys-color-outline)" strokeDasharray="3 4" />

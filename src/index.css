@@ -173,6 +173,36 @@
   --md-sys-shape-corner-sm: 16px;
 }
 
+@font-face {
+  font-family: 'Material Symbols Rounded';
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: block;
+  src: url('./assets/fonts/material-symbols-rounded.woff2') format('woff2');
+}
+
+.material-symbols-rounded {
+  font-family: 'Material Symbols Rounded';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  user-select: none;
+}
+
+.material-symbols-rounded.filled {
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -306,9 +336,77 @@ mark,
     transition: background-color 0.2s ease, color 0.2s ease;
   }
   .bottom-nav-item.active {
-    background-color: var(--md-sys-color-secondary-container);
     color: var(--md-sys-color-on-secondary-container);
   }
+  .bottom-nav-pill {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 52px;
+    height: 30px;
+    transform: translate(-50%, -50%);
+    border-radius: 999px;
+    background-color: var(--md-sys-color-secondary-container);
+    z-index: 0;
+  }
+}
+
+/* ---------- Mobile "More" bottom sheet (M3) ---------- */
+.bottom-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: flex-end;
+}
+
+.bottom-sheet {
+  width: 100%;
+  background-color: var(--md-sys-color-surface-container-low, var(--md-sys-color-surface-card));
+  border-radius: 28px 28px 0 0;
+  padding: 12px 16px calc(20px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bottom-sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: var(--md-sys-color-outline-variant);
+  margin: 0 auto 10px;
+}
+
+.bottom-sheet-item {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  padding: 14px 16px;
+  border-radius: 18px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  transition: background-color 0.18s ease, transform 0.15s ease;
+}
+
+.bottom-sheet-item:hover {
+  background-color: var(--md-sys-color-surface-container-high);
+}
+
+.bottom-sheet-item:active {
+  transform: scale(0.98);
+}
+
+.bottom-sheet-item.active {
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
 }
 
 .nav-tabs {
@@ -332,7 +430,22 @@ mark,
   gap: 10px;
   width: 100%;
   text-align: left;
-  transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+  position: relative;
+  transition: color 0.18s ease, transform 0.15s ease;
+}
+
+.nav-tab .nav-pill {
+  position: absolute;
+  inset: 2px;
+  border-radius: 14px;
+  background-color: var(--md-sys-color-secondary-container);
+  z-index: 0;
+}
+
+.nav-tab .material-symbols-rounded,
+.nav-tab .nav-tab-label {
+  position: relative;
+  z-index: 1;
 }
 
 .nav-tab:hover {
@@ -345,7 +458,6 @@ mark,
 }
 
 .nav-tab.active {
-  background-color: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
 }
 
@@ -356,6 +468,7 @@ mark,
   border-radius: var(--md-sys-shape-corner);
   padding: 22px;
   box-shadow: 0 1px 3px var(--md-sys-color-shadow), 0 6px 18px rgba(0,0,0,0.04);
+  min-width: 0;
 }
 
 /* ---------- Buttons: pill-shaped, animated ---------- */
@@ -416,6 +529,23 @@ mark,
   color: var(--md-sys-color-on-error-container);
 }
 
+.btn-ghost {
+  background-color: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background-color: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+}
+
+.nav-tab-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
 /* ---------- Chips ---------- */
 .chip {
   display: inline-flex;
@@ -461,12 +591,14 @@ mark,
   padding: 5px 10px;
   border-radius: 8px;
   white-space: nowrap;
+  display: none;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.15s ease, transform 0.15s ease;
   z-index: 80;
 }
 [data-tip]:hover::after {
+  display: block;
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
@@ -495,20 +627,24 @@ input:focus, select:focus, textarea:focus {
 
 .grid-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
   gap: 18px;
 }
 
 .grid-4 {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
   gap: 14px;
 }
 
 .grid-3 {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
   gap: 16px;
+}
+
+.grid-2 > *, .grid-3 > *, .grid-4 > * {
+  min-width: 0;
 }
 
 .skeleton {

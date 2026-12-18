@@ -68,33 +68,29 @@ import {
   generateStudyPlan,
 } from './utils/studyPlan';
 import { QuizRunner, type QuizComparison } from './components/QuizRunner';
-import { LandingPage } from './components/LandingPage';
+import { MaterialIcon } from './components/common/MaterialIcon';
 import { HistoryPanel } from './components/HistoryPanel';
 import { BarChart, DonutChart, HBars, TrendChart } from './components/StatsCharts';
 import { ProgressRing } from './components/ProgressRing';
 import { GEMINI_MODELS, OPENAI_MODELS, DEFAULT_GEMINI_MODEL, DEFAULT_OPENAI_MODEL, testAiConnection } from './utils/ai';
-import {
-  AlertIcon,
-  BookIcon,
-  CalendarIcon,
-  ChartIcon,
-  CheckSquareIcon,
-  ClockIcon,
-  CloudIcon,
-  FlameIcon,
-  HistoryIcon,
-  LayersIcon,
-  PlayIcon,
-  SettingsIcon,
-  TargetIcon,
-} from './components/Icons';
 
-type TabId = 'home' | 'modules' | 'parts' | 'mocks' | 'mistakes' | 'plan' | 'stats' | 'history';
+type TabId = 'modules' | 'parts' | 'mocks' | 'mistakes' | 'plan' | 'stats' | 'history' | 'settings';
+
+const NAV_ITEMS: { id: TabId; label: string; icon: string }[] = [
+  { id: 'modules', label: 'Modules', icon: 'menu_book' },
+  { id: 'parts', label: 'GAT Sections', icon: 'list' },
+  { id: 'mocks', label: 'Mock Tests', icon: 'sports_score' },
+  { id: 'mistakes', label: 'Mistakes', icon: 'error' },
+  { id: 'plan', label: 'Study Plan', icon: 'checklist' },
+  { id: 'stats', label: 'Statistics', icon: 'bar_chart' },
+  { id: 'history', label: 'Previous Tests', icon: 'history_edu' },
+  { id: 'settings', label: 'Settings', icon: 'settings' },
+];
 
 export function App() {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [tab, setTab] = useState<TabId>('home');
+  const [tab, setTab] = useState<TabId>('modules');
   const [timedMode, setTimedMode] = useState(true);
   const [activeSession, setActiveSession] = useState<QuizSession | null>(null);
   const [resumeState, setResumeState] = useState<PausedQuizState | null>(null);
@@ -120,7 +116,7 @@ export function App() {
   const [statsPeriod, setStatsPeriod] = useState<'all' | 'day' | 'week' | 'month'>('all');
   const [statsView, setStatsView] = useState<'trend' | 'bars' | 'donut'>('trend');
 
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [showMoreSheet, setShowMoreSheet] = useState(false);
   const [legalModal, setLegalModal] = useState<'tos' | 'privacy' | null>(null);
   const [gistStatus, setGistStatus] = useState<string | null>(null);
   const [aiTestStatus, setAiTestStatus] = useState<string | null>(null);
@@ -481,6 +477,22 @@ export function App() {
     return attempts.filter((a) => new Date(a.completedAt).getTime() >= cutoff);
   }, [attempts, statsPeriod]);
 
+  const weekActivity = useMemo(() => {
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = new Date();
+      d.setDate(d.getDate() - (6 - i));
+      const key = d.toISOString().slice(0, 10);
+      const questions = attempts
+        .filter((a) => a.completedAt.slice(0, 10) === key)
+        .reduce((s, a) => s + a.totalQuestions, 0);
+      return {
+        label: d.toLocaleDateString(undefined, { weekday: 'short' }),
+        questions,
+        active: questions > 0,
+      };
+    });
+  }, [attempts]);
+
   const statsSummary = useMemo(() => {
     const totalQuestions = periodAttempts.reduce((acc, a) => acc + a.totalQuestions, 0);
     const totalCorrect = periodAttempts.reduce((acc, a) => acc + a.correctCount, 0);
@@ -549,6 +561,9 @@ export function App() {
     };
   }, [activeSession, attempts]);
 
+  const PRIMARY_TABS: TabId[] = ['modules', 'stats', 'history', 'settings'];
+  const moreIsActive = NAV_ITEMS.some((i) => !PRIMARY_TABS.includes(i.id) && i.id === tab);
+
   if (loading) {
     return (
       <div className="app-shell">
@@ -585,8 +600,8 @@ export function App() {
             <span className="display-font" style={{ fontWeight: 800, fontSize: '1.25rem' }}>
               GATVer
             </span>
-            <span className="chip" style={{ color: 'var(--md-sys-color-primary)' }}>
-              <FlameIcon size={14} /> {profile.streakDays}d
+            <span className="chip chip-primary" style={{ color: 'var(--md-sys-color-primary)' }}>
+              <MaterialIcon name="local_fire_department" size={14} filled /> {profile.streakDays}d
             </span>
           </div>
           <div style={{ fontSize: '0.85rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
@@ -595,54 +610,37 @@ export function App() {
 
           {!activeSession && (
             <nav className="nav-tabs">
-              <button
-                className={`nav-tab ${tab === 'home' ? 'active' : ''}`}
-                onClick={() => setTab('home')}
-              >
-                <FlameIcon /> Home
-              </button>
-              <button
-                className={`nav-tab ${tab === 'modules' ? 'active' : ''}`}
-                onClick={() => setTab('modules')}
-              >
-                <BookIcon /> Modules
-              </button>
-              <button
-                className={`nav-tab ${tab === 'parts' ? 'active' : ''}`}
-                onClick={() => setTab('parts')}
-              >
-                <LayersIcon /> GAT Sections
-              </button>
-              <button
-                className={`nav-tab ${tab === 'mocks' ? 'active' : ''}`}
-                onClick={() => setTab('mocks')}
-              >
-                <TargetIcon /> Mock Tests
-              </button>
-              <button
-                className={`nav-tab ${tab === 'mistakes' ? 'active' : ''}`}
-                onClick={() => setTab('mistakes')}
-              >
-                <AlertIcon /> Mistakes ({mistakeList.length})
-              </button>
-              <button
-                className={`nav-tab ${tab === 'plan' ? 'active' : ''}`}
-                onClick={() => setTab('plan')}
-              >
-                <CalendarIcon /> Study Plan
-              </button>
-              <button
-                className={`nav-tab ${tab === 'stats' ? 'active' : ''}`}
-                onClick={() => setTab('stats')}
-              >
-                <ChartIcon /> Statistics
-              </button>
-              <button
-                className={`nav-tab ${tab === 'history' ? 'active' : ''}`}
-                onClick={() => setTab('history')}
-              >
-                <HistoryIcon /> Previous Tests ({attempts.length})
-              </button>
+              {NAV_ITEMS.map((item) => {
+                const active = tab === item.id;
+                const count =
+                  item.id === 'mistakes'
+                    ? ` (${mistakeList.length})`
+                    : item.id === 'history'
+                      ? ` (${attempts.length})`
+                      : '';
+                return (
+                  <button
+                    key={item.id}
+                    className={`nav-tab ${active ? 'active' : ''}`}
+                    onClick={() => setTab(item.id)}
+                    aria-current={active ? 'page' : undefined}
+                    data-tip={item.label}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="sidebar-nav-pill"
+                        className="nav-pill"
+                        transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+                      />
+                    )}
+                    <MaterialIcon name={item.icon} size={20} filled={active} />
+                    <span className="nav-tab-label">
+                      {item.label}
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
             </nav>
           )}
         </div>
@@ -653,16 +651,34 @@ export function App() {
               className={`btn ${timedMode ? 'btn-tonal' : ''}`}
               onClick={() => setTimedMode((t) => !t)}
               style={{ width: '100%' }}
+              data-tip={timedMode ? 'Timed mode: 1 minute per question' : 'Untimed practice mode'}
             >
-              <ClockIcon /> {timedMode ? 'Timed (1m/Q)' : 'Untimed'}
+              <MaterialIcon name="timer" size={16} filled={timedMode} /> {timedMode ? 'Timed (1m/Q)' : 'Untimed'}
             </button>
           )}
           <button
-            className="btn"
-            onClick={() => setSettingsOpen(true)}
-            style={{ width: '100%' }}
+            className="btn btn-ghost"
+            onClick={() =>
+              setSettings((s) => ({
+                ...s,
+                theme:
+                  s.theme === 'system' ? 'light' : s.theme === 'light' ? 'dark' : 'system',
+              }))
+            }
+            style={{ width: '100%', justifyContent: 'flex-start' }}
+            data-tip="Quick theme: System → Light → Dark"
           >
-            <SettingsIcon /> Settings
+            <MaterialIcon
+              name={
+                settings.theme === 'system'
+                  ? 'brightness_auto'
+                  : settings.theme === 'light'
+                    ? 'light_mode'
+                    : 'dark_mode'
+              }
+              size={16}
+            />
+            Theme: {settings.theme === 'system' ? 'Auto' : settings.theme === 'light' ? 'Light' : 'Dark'}
           </button>
         </div>
       </aside>
@@ -719,7 +735,7 @@ export function App() {
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button className="btn btn-primary" onClick={() => handleResumePaused(p)}>
-                      <PlayIcon size={13} /> Resume
+                      <MaterialIcon name="play_arrow" size={13} filled /> Resume
                     </button>
                     <button className="btn" onClick={() => handleDiscardPaused(p.session.id)}>
                       Discard
@@ -753,16 +769,6 @@ export function App() {
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.18 }}
             >
-              {tab === 'home' && (
-                <LandingPage
-                  attempts={attempts}
-                  mistakesCount={mistakeList.length}
-                  profile={profile}
-                  onStart={() => setTab('modules')}
-                  onGoStats={() => setTab('stats')}
-                />
-              )}
-
               {tab === 'modules' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                   <motion.div
@@ -819,7 +825,7 @@ export function App() {
                             className="btn btn-primary"
                             onClick={() => setActiveSession(buildModuleQuiz(mod.id, timedMode))}
                           >
-                            <PlayIcon size={14} /> Full Quiz
+                            <MaterialIcon name="play_arrow" size={14} filled /> Full Quiz
                           </button>
                         </div>
 
@@ -870,7 +876,7 @@ export function App() {
                         className="btn btn-primary"
                         onClick={() => setActiveSession(buildPart24(i, timedMode))}
                       >
-                        <PlayIcon size={14} /> Start
+                        <MaterialIcon name="play_arrow" size={14} filled /> Start
                       </button>
                     </div>
                   ))}
@@ -892,7 +898,7 @@ export function App() {
                         className="btn btn-primary"
                         onClick={() => setActiveSession(buildMock48(i, timedMode))}
                       >
-                        <PlayIcon size={14} /> Start
+                        <MaterialIcon name="play_arrow" size={14} filled /> Start
                       </button>
                     </div>
                   ))}
@@ -945,7 +951,7 @@ export function App() {
                           )
                         }
                       >
-                        <PlayIcon size={14} /> Quiz Filtered ({filteredMistakes.length})
+                        <MaterialIcon name="play_arrow" size={14} filled /> Quiz Filtered ({filteredMistakes.length})
                       </button>
                     </div>
                   </div>
@@ -1128,7 +1134,7 @@ export function App() {
                                       style={{ padding: '6px 12px', fontSize: '0.82rem' }}
                                       onClick={() => handleStartPlanTask(t)}
                                     >
-                                      <PlayIcon size={13} /> Start
+                                      <MaterialIcon name="play_arrow" size={13} filled /> Start
                                     </button>
                                   </div>
                                 </div>
@@ -1207,6 +1213,45 @@ export function App() {
                       >
                         ID: {deviceUid().slice(0, 8)}…
                       </button>
+                    </div>
+                  </div>
+
+                  <div className="card">
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, flexWrap: 'wrap', gap: 6 }}>
+                      <h3 style={{ margin: 0 }}>Last 7 Days</h3>
+                      <span style={{ fontSize: '0.78rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                        Questions answered per day
+                      </span>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 8 }}>
+                      {weekActivity.map((day, i) => (
+                        <motion.div
+                          key={day.label + i}
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: i * 0.05 }}
+                          style={{
+                            padding: '10px 4px',
+                            borderRadius: 14,
+                            textAlign: 'center',
+                            backgroundColor: day.active
+                              ? 'var(--md-sys-color-primary-container)'
+                              : 'var(--md-sys-color-surface-container-low, var(--md-sys-color-surface-container))',
+                            color: day.active
+                              ? 'var(--md-sys-color-on-primary-container)'
+                              : 'var(--md-sys-color-on-surface-variant)',
+                          }}
+                        >
+                          <div style={{ fontSize: '0.7rem', fontWeight: 700 }}>{day.label}</div>
+                          <MaterialIcon
+                            name={day.active ? 'check_circle' : 'circle'}
+                            size={18}
+                            filled={day.active}
+                            style={{ color: day.active ? 'var(--md-sys-color-primary)' : 'var(--md-sys-color-outline)', margin: '4px 0' }}
+                          />
+                          <div style={{ fontSize: '0.72rem', fontWeight: 700 }}>{day.questions}</div>
+                        </motion.div>
+                      ))}
                     </div>
                   </div>
 
@@ -1321,7 +1366,7 @@ export function App() {
                               </div>
                             </div>
                             <span className="chip">
-                              <CheckSquareIcon size={13} /> {att.correctCount}/{att.totalQuestions} ({att.accuracy}%)
+                              <MaterialIcon name="task_alt" size={13} /> {att.correctCount}/{att.totalQuestions} ({att.accuracy}%)
                             </span>
                           </div>
                         ))}
@@ -1344,92 +1389,18 @@ export function App() {
                   }}
                 />
               )}
-            </motion.div>
-          </AnimatePresence>
-        )}
-      </main>
 
-      <footer className="footer">
-        <div className="footer-inner">
-          <span>GATVer · GAT Verbal Studio · 14 Modules · 799 Questions</span>
-          <div style={{ display: 'flex', gap: 12 }}>
-            <button
-              className="btn"
-              style={{ padding: '4px 10px', fontSize: '0.8rem' }}
-              onClick={() => setLegalModal('tos')}
-            >
-              Terms of Service
-            </button>
-            <button
-              className="btn"
-              style={{ padding: '4px 10px', fontSize: '0.8rem' }}
-              onClick={() => setLegalModal('privacy')}
-            >
-              Privacy Policy
-            </button>
-          </div>
-        </div>
-      </footer>
-      </div>
-
-      {/* Mobile bottom navigation (M3 expressive pill bar) */}
-      {!activeSession && (
-        <nav className="bottom-nav">
-          {(
-            [
-              ['home', 'Home', <FlameIcon key="i" size={20} />],
-              ['modules', 'Practice', <BookIcon key="i" size={20} />],
-              ['stats', 'Stats', <ChartIcon key="i" size={20} />],
-              ['history', 'History', <HistoryIcon key="i" size={20} />],
-              ['settings', 'More', <SettingsIcon key="i" size={20} />],
-            ] as [string, string, React.ReactNode][]
-          ).map(([id, label, icon]) => (
-            <button
-              key={id}
-              className={`bottom-nav-item ${id === 'settings' ? '' : tab === id ? 'active' : ''}`}
-              onClick={() => {
-                if (id === 'settings') {
-                  setSettingsOpen(true);
-                } else {
-                  setTab(id as TabId);
-                }
-              }}
-            >
-              <motion.span
-                whileTap={{ scale: 0.85 }}
-                style={{ display: 'flex' }}
-              >
-                {icon}
-              </motion.span>
-              {label}
-            </button>
-          ))}
-        </nav>
-      )}
-
-      {settingsOpen && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(13, 21, 22, 0.55)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: 20,
-            zIndex: 60,
-          }}
-          onClick={() => setSettingsOpen(false)}
-        >
-          <div
-            className="card"
-            style={{ maxWidth: 520, width: '100%', maxHeight: '85vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 16 }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h2 style={{ margin: 0 }}>Settings</h2>
-              <button className="btn" onClick={() => setSettingsOpen(false)}>Close</button>
-            </div>
+              {tab === 'settings' && (
+                <div
+                  className="card"
+                  style={{ display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 760, margin: '0 auto', width: '100%' }}
+                >
+                  <div>
+                    <h2 style={{ margin: 0 }}>Settings</h2>
+                    <p style={{ margin: '4px 0 0', color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.88rem' }}>
+                      Appearance, profile, AI keys, cloud sync, and backups. Everything stays on this device unless you enable sync.
+                    </p>
+                  </div>
 
             <div>
               <strong style={{ display: 'block', marginBottom: 6 }}>Appearance</strong>
@@ -1592,7 +1563,7 @@ export function App() {
               </div>
               {backendEnabled(settings) && (
                 <div style={{ fontSize: '0.82rem', marginTop: 6, color: 'var(--md-sys-color-success)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <CloudIcon size={13} /> Sync + analytics active for device {deviceUid().slice(0, 8)}…
+                  <MaterialIcon name="sync" size={13} /> Sync + analytics active for device {deviceUid().slice(0, 8)}…
                 </div>
               )}
             </div>
@@ -1636,8 +1607,135 @@ export function App() {
                 </div>
               )}
             </div>
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        )}
+      </main>
+
+      <footer className="footer">
+        <div className="footer-inner">
+          <span>GATVer · GAT Verbal Studio · 14 Modules · 799 Questions</span>
+          <div style={{ display: 'flex', gap: 12 }}>
+            <button
+              className="btn"
+              style={{ padding: '4px 10px', fontSize: '0.8rem' }}
+              onClick={() => setLegalModal('tos')}
+            >
+              Terms of Service
+            </button>
+            <button
+              className="btn"
+              style={{ padding: '4px 10px', fontSize: '0.8rem' }}
+              onClick={() => setLegalModal('privacy')}
+            >
+              Privacy Policy
+            </button>
           </div>
         </div>
+      </footer>
+      </div>
+
+      {/* Mobile bottom navigation (M3 expressive pill bar) */}
+      {!activeSession && (
+        <>
+          <nav className="bottom-nav">
+            {(
+              [
+                ['modules', 'Practice', 'menu_book'],
+                ['stats', 'Stats', 'bar_chart'],
+                ['history', 'History', 'history_edu'],
+                ['settings', 'Settings', 'settings'],
+              ] as [TabId, string, string][]
+            ).map(([id, label, icon]) => {
+              const active = tab === id;
+              return (
+                <button
+                  key={id}
+                  className={`bottom-nav-item ${active ? 'active' : ''}`}
+                  onClick={() => setTab(id)}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  <span style={{ position: 'relative', display: 'inline-flex' }}>
+                    {active && (
+                      <motion.span
+                        layoutId="bottomnav-pill"
+                        className="bottom-nav-pill"
+                        transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+                      />
+                    )}
+                    <motion.span whileTap={{ scale: 0.85 }} style={{ display: 'flex', position: 'relative', zIndex: 1 }}>
+                      <MaterialIcon name={icon} size={20} filled={active} />
+                    </motion.span>
+                  </span>
+                  {label}
+                </button>
+              );
+            })}
+            <button
+              className={`bottom-nav-item ${moreIsActive ? 'active' : ''}`}
+              onClick={() => setShowMoreSheet(true)}
+              aria-haspopup="dialog"
+              aria-expanded={showMoreSheet}
+            >
+              <span style={{ position: 'relative', display: 'inline-flex' }}>
+                {moreIsActive && (
+                  <motion.span
+                    layoutId="bottomnav-pill"
+                    className="bottom-nav-pill"
+                    transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+                  />
+                )}
+                <motion.span whileTap={{ scale: 0.85 }} style={{ display: 'flex', position: 'relative', zIndex: 1 }}>
+                  <MaterialIcon name={moreIsActive ? 'menu_open' : 'menu'} size={20} filled={moreIsActive} />
+                </motion.span>
+              </span>
+              More
+            </button>
+          </nav>
+
+          {/* Mobile "More" bottom sheet */}
+          {showMoreSheet && (
+            <div
+              className="bottom-sheet-backdrop"
+              onClick={() => setShowMoreSheet(false)}
+            >
+              <motion.div
+                className="bottom-sheet"
+                initial={{ y: '100%' }}
+                animate={{ y: 0 }}
+                transition={{ type: 'spring', stiffness: 380, damping: 34 }}
+                onClick={(e) => e.stopPropagation()}
+                role="dialog"
+                aria-modal="true"
+                aria-label="More destinations"
+              >
+                <div className="bottom-sheet-handle" />
+                {NAV_ITEMS.filter((i) => !PRIMARY_TABS.includes(i.id)).map((item) => {
+                  const active = tab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      className={`bottom-sheet-item ${active ? 'active' : ''}`}
+                      onClick={() => {
+                        setTab(item.id);
+                        setShowMoreSheet(false);
+                      }}
+                      aria-current={active ? 'page' : undefined}
+                    >
+                      <MaterialIcon name={item.icon} size={22} filled={active} />
+                      <span>
+                        {item.label}
+                        {item.id === 'mistakes' ? ` (${mistakeList.length})` : ''}
+                      </span>
+                    </button>
+                  );
+                })}
+              </motion.div>
+            </div>
+          )}
+        </>
       )}
 
       {legalModal && (
