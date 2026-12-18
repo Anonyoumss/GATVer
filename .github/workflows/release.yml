@@ -1,4 +1,4 @@
-name: Release AppImage
+name: Release AppImage + Android APK
 
 on:
   push:
@@ -19,8 +19,25 @@ jobs:
           node-version: 22
           cache: npm
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
       - run: npm ci
       - run: npm run package:appimage
+
+      - name: Build Android APK
+        run: |
+          npm run build
+          npx cap sync android
+          cd android
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Collect APK
+        run: |
+          mkdir -p release
+          cp android/app/build/outputs/apk/debug/app-debug.apk release/GATVer-debug.apk
 
       - name: Read version
         id: ver
@@ -31,7 +48,7 @@ jobs:
         with:
           tag: ${{ steps.ver.outputs.tag }}
           name: GATVer ${{ steps.ver.outputs.tag }}
-          artifacts: release/*.AppImage
+          artifacts: release/*
           makeLatest: true
           allowUpdates: true
           generateReleaseNotes: true

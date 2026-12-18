@@ -113,6 +113,48 @@ export function generateStudyPlan(
 
 import { callAi } from './ai';
 
+/**
+ * Robustly extracts a JSON array from an LLM response. Models sometimes wrap
+ * output in prose/markdown or truncate it mid-string — try progressively
+ * friendlier parses before giving up.
+ */
+function extractJsonArray(raw: string): unknown[] | null {
+  let text = raw.replace(/```(?:json)?/gi, '').trim();
+
+  // Fast path: the whole thing is valid JSON.
+  try {
+    const direct = JSON.parse(text);
+    if (Array.isArray(direct)) return direct;
+  } catch {
+    /* fall through */
+  }
+
+  // Slice from the first '[' to the last ']' — handles leading/trailing prose
+  // and truncated trailing objects.
+  const start = text.indexOf('[');
+  const end = text.lastIndexOf(']');
+  if (start !== -1 && end > start) {
+    const slice = text.slice(start, end + 1);
+    try {
+      const arr = JSON.parse(slice);
+      if (Array.isArray(arr)) return arr;
+    } catch {
+      /* try repairing truncation below */
+    }
+    // Repair a truncated tail: cut at the last complete object boundary.
+    const lastBrace = slice.lastIndexOf('}');
+    if (lastBrace > start) {
+      try {
+        const arr = JSON.parse(`${slice.slice(0, lastBrace + 1)}]`);
+        if (Array.isArray(arr)) return arr;
+      } catch {
+        /* give up */
+      }
+    }
+  }
+  return null;
+}
+
 export async function generateAiStudyPlan(
   provider: 'gemini' | 'openai',
   model: string,
@@ -137,16 +179,15 @@ export async function generateAiStudyPlan(
 
   const rawText = await callAi(provider, model, apiKey, prompt);
 
-  const cleaned = rawText.replace(/```json|```/g, '').trim();
-  const parsed = JSON.parse(cleaned) as Array<{
+  const parsed = extractJsonArray(rawText) as Array<{
     dayIndex: number;
     title: string;
     kind: 'module' | 'part24' | 'mock48' | 'mistakes';
     targetId: string;
     estimatedMinutes: number;
-  }>;
+  }> | null;
 
-  if (!Array.isArray(parsed) || parsed.length === 0) {
+  if (!parsed || parsed.length === 0) {
     return basePlan;
   }
 

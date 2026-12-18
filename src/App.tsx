@@ -36,23 +36,39 @@ import {
   loadAttempts,
   loadMistakes,
   loadPausedQuiz,
+  loadPausedQuizzes,
   loadPlan,
   loadProfile,
   loadSettings,
+  removePausedQuiz,
   saveAttempts,
   saveMistakes,
   savePausedQuiz,
+  savePausedQuizzes,
   savePlan,
   saveProfile,
   saveSettings,
+  upsertPausedQuiz,
   type ExportBundle,
 } from './utils/storage';
+import {
+  backendEnabled,
+  deviceUid,
+  flushQueue,
+  pullAll,
+  syncAttempt,
+  syncMistakes,
+  syncPlan,
+  syncProfile,
+  track,
+} from './utils/backend';
 import {
   autoCheckPlanTasks,
   generateAiStudyPlan,
   generateStudyPlan,
 } from './utils/studyPlan';
 import { QuizRunner, type QuizComparison } from './components/QuizRunner';
+import { LandingPage } from './components/LandingPage';
 import { HistoryPanel } from './components/HistoryPanel';
 import { BarChart, DonutChart, HBars, TrendChart } from './components/StatsCharts';
 import { ProgressRing } from './components/ProgressRing';
@@ -64,6 +80,7 @@ import {
   ChartIcon,
   CheckSquareIcon,
   ClockIcon,
+  CloudIcon,
   FlameIcon,
   HistoryIcon,
   LayersIcon,
@@ -72,16 +89,16 @@ import {
   TargetIcon,
 } from './components/Icons';
 
-type TabId = 'modules' | 'parts' | 'mocks' | 'mistakes' | 'plan' | 'stats' | 'history';
+type TabId = 'home' | 'modules' | 'parts' | 'mocks' | 'mistakes' | 'plan' | 'stats' | 'history';
 
 export function App() {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [tab, setTab] = useState<TabId>('modules');
+  const [tab, setTab] = useState<TabId>('home');
   const [timedMode, setTimedMode] = useState(true);
   const [activeSession, setActiveSession] = useState<QuizSession | null>(null);
   const [resumeState, setResumeState] = useState<PausedQuizState | null>(null);
-  const [pausedQuiz, setPausedQuiz] = useState<PausedQuizState | null>(null);
+  const [pausedList, setPausedList] = useState<PausedQuizState[]>([]);
 
   const [attempts, setAttempts] = useState<QuizAttempt[]>([]);
   const [mistakes, setMistakes] = useState<Record<string, MistakeRecord>>({});
@@ -100,6 +117,8 @@ export function App() {
 
   const [mistakeModuleFilter, setMistakeModuleFilter] = useState<string>('all');
   const [mistakeCountFilter, setMistakeCountFilter] = useState<'all' | 'once' | 'repeat'>('all');
+  const [statsPeriod, setStatsPeriod] = useState<'all' | 'day' | 'week' | 'month'>('all');
+  const [statsView, setStatsView] = useState<'trend' | 'bars' | 'donut'>('trend');
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [legalModal, setLegalModal] = useState<'tos' | 'privacy' | null>(null);
@@ -142,26 +161,100 @@ export function App() {
     setAttempts(loadAttempts());
     setMistakes(loadMistakes());
     setPlan(loadPlan());
-    setPausedQuiz(loadPausedQuiz());
+    setPausedList(loadPausedQuizzes());
     const t = window.setTimeout(() => setLoading(false), 200);
     return () => window.clearTimeout(t);
   }, []);
 
+  // Backend: flush queued analytics + pull remote sync once on mount.
+  const syncedRef = useRef(false);
+  useEffect(() => {
+    if (syncedRef.current) return;
+    syncedRef.current = true;
+    track(settings, 'app_open');
+    void flushQueue(settings);
+    if (!backendEnabled(settings)) return;
+    void pullAll(settings).then((snap) => {
+      if (!snap) return;
+      if (snap.attempts.length > 0) {
+        setAttempts((prev) => {
+          const seen = new Set(prev.map((a) => a.id));
+          const merged = [...prev, ...snap.attempts.filter((a) => !seen.has(a.id))];
+          merged.sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+          saveAttempts(merged);
+          return merged;
+        });
+      }
+      setMistakes((prev) => {
+        const next = { ...prev };
+        let changed = false;
+        for (const [qid, m] of Object.entries(snap.mistakes)) {
+          const cur = next[qid];
+          if (!cur || m.missCount > cur.missCount ||
+              (m.missCount === cur.missCount && m.lastMissedAt > cur.lastMissedAt)) {
+            next[qid] = m;
+            changed = true;
+          }
+        }
+        if (changed) saveMistakes(next);
+        return changed ? next : prev;
+      });
+      setPlan((prev) => {
+        if (!snap.plan) return prev;
+        if (!prev || (snap.plan.createdAt ?? '') > (prev.createdAt ?? '')) {
+          savePlan(snap.plan);
+          return snap.plan;
+        }
+        return prev;
+      });
+      setProfile((prev) => {
+        if (!snap.profile || prev) return prev;
+        saveProfile(snap.profile);
+        return snap.profile;
+      });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (activeSession) {
+      track(settings, 'quiz_start', { kind: activeSession.kind, title: activeSession.title });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeSession]);
+
   function handlePauseQuiz(state: PausedQuizState) {
-    savePausedQuiz(state);
-    setPausedQuiz(state);
+    const list = upsertPausedQuiz(state);
+    setPausedList(list);
     setActiveSession(null);
     setResumeState(null);
   }
 
+  function handleResumePaused(p: PausedQuizState) {
+    setResumeState(p);
+    setActiveSession(p.session);
+  }
+
+  function handleDiscardPaused(sessionId: string) {
+    setPausedList(removePausedQuiz(sessionId));
+  }
+
   function handleQuizFinish(attempt: QuizAttempt) {
-    savePausedQuiz(null);
-    setPausedQuiz(null);
+    if (activeSession) {
+      setPausedList(removePausedQuiz(activeSession.id));
+    }
     setResumeState(null);
 
     const nextAttempts = [attempt, ...attempts];
     setAttempts(nextAttempts);
     saveAttempts(nextAttempts);
+    syncAttempt(settings, attempt);
+    track(settings, 'quiz_finish', {
+      kind: attempt.kind,
+      accuracy: attempt.accuracy,
+      total: attempt.totalQuestions,
+      correct: attempt.correctCount,
+    });
 
     const nextMistakes = { ...mistakes };
     const sessionQuestions = activeSession?.questions ?? [];
@@ -179,6 +272,7 @@ export function App() {
     }
     setMistakes(nextMistakes);
     saveMistakes(nextMistakes);
+    syncMistakes(settings, nextMistakes);
 
     if (profile) {
       const todayISO = new Date().toISOString().slice(0, 10);
@@ -193,12 +287,14 @@ export function App() {
       };
       setProfile(nextProf);
       saveProfile(nextProf);
+      syncProfile(settings, nextProf);
     }
 
     const nextPlan = autoCheckPlanTasks(plan, attempt);
     if (nextPlan) {
       setPlan(nextPlan);
       savePlan(nextPlan);
+      syncPlan(settings, nextPlan);
     }
   }
 
@@ -229,6 +325,7 @@ export function App() {
     };
     setPlan(nextPlan);
     savePlan(nextPlan);
+    syncPlan(settings, nextPlan);
   }
 
   async function handleGenerateAiPlan() {
@@ -250,6 +347,8 @@ export function App() {
       );
       setPlan(next);
       savePlan(next);
+      syncPlan(settings, next);
+      track(settings, 'ai_plan');
     } catch (err) {
       setAiError(err instanceof Error ? err.message : 'AI plan generation failed.');
     } finally {
@@ -323,6 +422,7 @@ export function App() {
     a.download = `gatver-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    track(settings, 'export');
   }
 
   function handleImportJson(e: React.ChangeEvent<HTMLInputElement>) {
@@ -337,6 +437,8 @@ export function App() {
         setAttempts(loadAttempts());
         setMistakes(loadMistakes());
         setPlan(loadPlan());
+        setPausedList(loadPausedQuizzes());
+        track(settings, 'import');
       } catch {
         alert('Invalid backup JSON file.');
       }
@@ -372,10 +474,17 @@ export function App() {
     return counts;
   }, [attempts]);
 
+  const periodAttempts = useMemo(() => {
+    if (statsPeriod === 'all') return attempts;
+    const days = statsPeriod === 'day' ? 1 : statsPeriod === 'week' ? 7 : 30;
+    const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+    return attempts.filter((a) => new Date(a.completedAt).getTime() >= cutoff);
+  }, [attempts, statsPeriod]);
+
   const statsSummary = useMemo(() => {
-    const totalQuestions = attempts.reduce((acc, a) => acc + a.totalQuestions, 0);
-    const totalCorrect = attempts.reduce((acc, a) => acc + a.correctCount, 0);
-    const totalSeconds = attempts.reduce((acc, a) => acc + a.durationSeconds, 0);
+    const totalQuestions = periodAttempts.reduce((acc, a) => acc + a.totalQuestions, 0);
+    const totalCorrect = periodAttempts.reduce((acc, a) => acc + a.correctCount, 0);
+    const totalSeconds = periodAttempts.reduce((acc, a) => acc + a.durationSeconds, 0);
     const avgAccuracy =
       totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
     return {
@@ -384,7 +493,7 @@ export function App() {
       totalSeconds,
       avgAccuracy,
     };
-  }, [attempts]);
+  }, [periodAttempts]);
 
   const formatDuration = (sec: number) => {
     const h = Math.floor(sec / 3600);
@@ -395,15 +504,21 @@ export function App() {
   };
 
   const moduleStats = useMemo(
-    () => computeModuleStats(attempts, mistakes),
-    [attempts, mistakes]
+    () => computeModuleStats(periodAttempts, mistakes),
+    [periodAttempts, mistakes]
   );
   const typeStats = useMemo(
-    () => computeTypeStats(attempts, mistakes),
-    [attempts, mistakes]
+    () => computeTypeStats(periodAttempts, mistakes),
+    [periodAttempts, mistakes]
   );
-  const topicStats = useMemo(() => computeTopicStats(attempts), [attempts]);
-  const trendData = useMemo(() => computeTrend(attempts), [attempts]);
+  const topicStats = useMemo(() => computeTopicStats(periodAttempts), [periodAttempts]);
+  const trendData = useMemo(() => computeTrend(periodAttempts), [periodAttempts]);
+
+  const periodCorrectIncorrect = useMemo(() => {
+    const correct = periodAttempts.reduce((s, a) => s + a.correctCount, 0);
+    const total = periodAttempts.reduce((s, a) => s + a.totalQuestions, 0);
+    return { correct, incorrect: Math.max(0, total - correct) };
+  }, [periodAttempts]);
 
   const masterySummary = useMemo(() => {
     return {
@@ -481,6 +596,12 @@ export function App() {
           {!activeSession && (
             <nav className="nav-tabs">
               <button
+                className={`nav-tab ${tab === 'home' ? 'active' : ''}`}
+                onClick={() => setTab('home')}
+              >
+                <FlameIcon /> Home
+              </button>
+              <button
                 className={`nav-tab ${tab === 'modules' ? 'active' : ''}`}
                 onClick={() => setTab('modules')}
               >
@@ -548,48 +669,66 @@ export function App() {
 
       <div className="main-area">
       <main className="container">
-        {!activeSession && pausedQuiz && (
-          <div
+        {!activeSession && pausedList.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
             className="card"
-            style={{
-              marginBottom: 16,
-              display: 'flex',
-              flexWrap: 'wrap',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 12,
-              backgroundColor: 'var(--md-sys-color-primary-container)',
-              color: 'var(--md-sys-color-on-primary-container)',
-            }}
+            style={{ marginBottom: 16 }}
           >
-            <div>
-              <strong>Paused Quiz: {pausedQuiz.session.title}</strong>
-              <div style={{ fontSize: '0.85rem' }}>
-                Question {pausedQuiz.currentIdx + 1} of {pausedQuiz.session.questions.length} ·{' '}
-                {Object.keys(pausedQuiz.answers).length} answered
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button
-                className="btn btn-primary"
-                onClick={() => {
-                  setResumeState(pausedQuiz);
-                  setActiveSession(pausedQuiz.session);
-                }}
-              >
-                <PlayIcon /> Continue Where You Left Off
-              </button>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
+              <h3 style={{ margin: 0 }}>Test Log — Paused Tests ({pausedList.length})</h3>
               <button
                 className="btn"
                 onClick={() => {
-                  savePausedQuiz(null);
-                  setPausedQuiz(null);
+                  const blob = new Blob([JSON.stringify(pausedList, null, 2)], { type: 'application/json' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `gatver-paused-tests-${new Date().toISOString().slice(0, 10)}.json`;
+                  a.click();
+                  URL.revokeObjectURL(url);
                 }}
+                data-tip="Download paused tests as JSON"
               >
-                Discard
+                Export
               </button>
             </div>
-          </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {pausedList.map((p) => (
+                <div
+                  key={p.session.id}
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 10,
+                    padding: '10px 14px',
+                    borderRadius: 14,
+                    backgroundColor: 'var(--md-sys-color-secondary-container)',
+                    color: 'var(--md-sys-color-on-secondary-container)',
+                  }}
+                >
+                  <div>
+                    <strong>{p.session.title}</strong>
+                    <div style={{ fontSize: '0.82rem' }}>
+                      Paused {new Date(p.pausedAt).toLocaleString()} · Question {p.currentIdx + 1} of{' '}
+                      {p.session.questions.length} · {Object.keys(p.answers).length} answered
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button className="btn btn-primary" onClick={() => handleResumePaused(p)}>
+                      <PlayIcon size={13} /> Resume
+                    </button>
+                    <button className="btn" onClick={() => handleDiscardPaused(p.session.id)}>
+                      Discard
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
         )}
 
         {activeSession ? (
@@ -614,6 +753,16 @@ export function App() {
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.18 }}
             >
+              {tab === 'home' && (
+                <LandingPage
+                  attempts={attempts}
+                  mistakesCount={mistakeList.length}
+                  profile={profile}
+                  onStart={() => setTab('modules')}
+                  onGoStats={() => setTab('stats')}
+                />
+              )}
+
               {tab === 'modules' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                   <motion.div
@@ -646,7 +795,7 @@ export function App() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.25 }}
                         className="card"
-                        style={{ display: 'flex', flexDirection: 'column', gap: 12, borderLeft: stat && stat.status !== 'unseen' ? `4px solid ${statusColor(stat.status)}` : undefined }}
+                        style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
                           <div>
@@ -879,6 +1028,7 @@ export function App() {
                           );
                           setPlan(next);
                           savePlan(next);
+                          syncPlan(settings, next);
                         }}
                       >
                         Generate Spaced Plan
@@ -1021,10 +1171,68 @@ export function App() {
                     </div>
                   </div>
 
+                  <div className="card" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                    <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
+                      <div>
+                        <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--md-sys-color-on-surface-variant)', marginBottom: 4 }}>Period</div>
+                        <div className="segmented">
+                          {(['day', 'week', 'month', 'all'] as const).map((p) => (
+                            <button key={p} className={statsPeriod === p ? 'active' : ''} onClick={() => setStatsPeriod(p)}>
+                              {p === 'all' ? 'All Time' : p[0].toUpperCase() + p.slice(1)}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div>
+                        <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--md-sys-color-on-surface-variant)', marginBottom: 4 }}>Chart View</div>
+                        <div className="segmented">
+                          {(['trend', 'bars', 'donut'] as const).map((v) => (
+                            <button key={v} className={statsView === v ? 'active' : ''} onClick={() => setStatsView(v)}>
+                              {v === 'trend' ? 'Trend' : v === 'bars' ? 'Bars' : 'Donut'}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                    <div style={{ fontSize: '0.82rem', color: 'var(--md-sys-color-on-surface-variant)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <span className={`pulse-dot`} style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: backendEnabled(settings) ? 'var(--md-sys-color-success)' : 'var(--md-sys-color-outline)' }} />
+                      {backendEnabled(settings) ? 'Cloud sync + analytics ON' : 'Local only — add Supabase keys in Settings to sync across devices'}
+                      <button
+                        className="btn"
+                        style={{ padding: '4px 10px', fontSize: '0.75rem' }}
+                        data-tip="Your anonymous device ID — same ID syncs your data across devices"
+                        onClick={() => {
+                          void navigator.clipboard?.writeText(deviceUid());
+                        }}
+                      >
+                        ID: {deviceUid().slice(0, 8)}…
+                      </button>
+                    </div>
+                  </div>
+
                   <div className="grid-2">
                     <div className="card">
-                      <h3 style={{ marginTop: 0 }}>Accuracy Trend</h3>
-                      <TrendChart data={trendData} />
+                      <h3 style={{ marginTop: 0 }}>
+                        {statsView === 'trend' ? 'Accuracy Trend' : statsView === 'bars' ? 'Accuracy per Session' : 'Correct vs Incorrect'}
+                      </h3>
+                      {statsView === 'trend' && <TrendChart data={trendData} />}
+                      {statsView === 'bars' && (
+                        <BarChart
+                          data={periodAttempts.slice(0, 14).reverse().map((a) => ({
+                            label: a.title.length > 14 ? `${a.title.slice(0, 14)}…` : a.title,
+                            value: a.accuracy,
+                            hint: `${a.title}: ${a.accuracy}%`,
+                          }))}
+                        />
+                      )}
+                      {statsView === 'donut' && (
+                        <DonutChart
+                          data={[
+                            { label: 'Correct', value: periodCorrectIncorrect.correct, color: 'var(--md-sys-color-success)' },
+                            { label: 'Incorrect', value: periodCorrectIncorrect.incorrect, color: 'var(--md-sys-color-error)' },
+                          ]}
+                        />
+                      )}
                     </div>
                     <div className="card">
                       <h3 style={{ marginTop: 0 }}>Performance by Question Type</h3>
@@ -1164,6 +1372,41 @@ export function App() {
       </footer>
       </div>
 
+      {/* Mobile bottom navigation (M3 expressive pill bar) */}
+      {!activeSession && (
+        <nav className="bottom-nav">
+          {(
+            [
+              ['home', 'Home', <FlameIcon key="i" size={20} />],
+              ['modules', 'Practice', <BookIcon key="i" size={20} />],
+              ['stats', 'Stats', <ChartIcon key="i" size={20} />],
+              ['history', 'History', <HistoryIcon key="i" size={20} />],
+              ['settings', 'More', <SettingsIcon key="i" size={20} />],
+            ] as [string, string, React.ReactNode][]
+          ).map(([id, label, icon]) => (
+            <button
+              key={id}
+              className={`bottom-nav-item ${id === 'settings' ? '' : tab === id ? 'active' : ''}`}
+              onClick={() => {
+                if (id === 'settings') {
+                  setSettingsOpen(true);
+                } else {
+                  setTab(id as TabId);
+                }
+              }}
+            >
+              <motion.span
+                whileTap={{ scale: 0.85 }}
+                style={{ display: 'flex' }}
+              >
+                {icon}
+              </motion.span>
+              {label}
+            </button>
+          ))}
+        </nav>
+      )}
+
       {settingsOpen && (
         <div
           style={{
@@ -1230,6 +1473,26 @@ export function App() {
                     {label}
                   </button>
                 ))}
+              </div>
+            </div>
+
+            <div>
+              <strong style={{ display: 'block', marginBottom: 6 }}>Profile</strong>
+              <input
+                type="text"
+                placeholder="Display name (optional — never required)"
+                value={profile.displayName ?? ''}
+                onChange={(e) => {
+                  if (!profile) return;
+                  const next = { ...profile, displayName: e.target.value || undefined };
+                  setProfile(next);
+                  saveProfile(next);
+                  syncProfile(settings, next);
+                }}
+                style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
+              />
+              <div style={{ fontSize: '0.78rem', marginTop: 6, color: 'var(--md-sys-color-on-surface-variant)' }}>
+                Anonymous device ID: <code>{deviceUid()}</code> — this is how your progress follows you across devices. No login required.
               </div>
             </div>
 
@@ -1302,6 +1565,36 @@ export function App() {
               <p style={{ margin: '8px 0 0', fontSize: '0.8rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
                 Free-tier quota is per model — if one model is rate-limited, switch models above.
               </p>
+            </div>
+
+            <div>
+              <strong style={{ display: 'block', marginBottom: 6 }}>
+                Cloud Sync &amp; Analytics (Supabase — Optional)
+              </strong>
+              <p style={{ margin: '0 0 8px', color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.88rem' }}>
+                Paste your Supabase project URL and <strong>anon</strong> key (safe to expose — row security protects your data) to sync progress across devices and anonymously track visits/questions. Run <code>backend/schema.sql</code> once in the Supabase SQL editor. Leave empty for local-only.
+              </p>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <input
+                  type="text"
+                  placeholder="https://xxxx.supabase.co"
+                  value={settings.supabaseUrl ?? ''}
+                  onChange={(e) => setSettings((s) => ({ ...s, supabaseUrl: e.target.value }))}
+                  style={{ flex: 1, minWidth: 200, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
+                />
+                <input
+                  type="password"
+                  placeholder="anon public key"
+                  value={settings.supabaseAnonKey ?? ''}
+                  onChange={(e) => setSettings((s) => ({ ...s, supabaseAnonKey: e.target.value }))}
+                  style={{ flex: 1, minWidth: 200, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
+                />
+              </div>
+              {backendEnabled(settings) && (
+                <div style={{ fontSize: '0.82rem', marginTop: 6, color: 'var(--md-sys-color-success)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <CloudIcon size={13} /> Sync + analytics active for device {deviceUid().slice(0, 8)}…
+                </div>
+              )}
             </div>
 
             <div>

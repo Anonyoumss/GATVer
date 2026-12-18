@@ -129,6 +129,7 @@ export interface UserProfile {
   createdAt: string;
   streakDays: number;
   lastActiveDate: string | null;
+  displayName?: string;
 }
 
 export type ThemeMode = 'system' | 'light' | 'dark';
@@ -142,4 +143,6 @@ export interface AppSettings {
   aiApiKey: string;
   githubToken: string;
   githubGistId: string;
+  supabaseUrl?: string;
+  supabaseAnonKey?: string;
 }

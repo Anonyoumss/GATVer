@@ -14,17 +14,19 @@ const KEYS = {
   mistakes: 'gatver_mistakes_v1',
   plan: 'gatver_plan_v1',
   paused: 'gatver_paused_quiz_v1',
+  pausedList: 'gatver_paused_quizzes_v2',
   settings: 'gatver_settings_v1',
   deviceId: 'gatver_device_id_v1',
 };
 
 export interface ExportBundle {
-  version: 1;
+  version: 2;
   exportedAt: string;
   profile: UserProfile | null;
   attempts: QuizAttempt[];
   mistakes: Record<string, MistakeRecord>;
   plan: StudyPlan | null;
+  pausedQuizzes?: PausedQuizState[];
 }
 
 /** Stable anonymous device id used as the cloud-sync key. */
@@ -48,6 +50,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   aiApiKey: import.meta.env.VITE_GEMINI_API_KEY ?? '',
   githubToken: '',
   githubGistId: '',
+  supabaseUrl: import.meta.env.VITE_SUPABASE_URL ?? '',
+  supabaseAnonKey: import.meta.env.VITE_SUPABASE_ANON_KEY ?? '',
 };
 
 export function loadSettings(): AppSettings {
@@ -83,11 +87,44 @@ export function loadPausedQuiz(): PausedQuizState | null {
 }
 
 export function savePausedQuiz(state: PausedQuizState | null): void {
+  // Legacy single-slot key — kept in sync for backwards compatibility.
   if (!state) {
     localStorage.removeItem(KEYS.paused);
   } else {
     localStorage.setItem(KEYS.paused, JSON.stringify(state));
   }
+}
+
+/** Multiple simultaneous paused quizzes (test log). */
+export function loadPausedQuizzes(): PausedQuizState[] {
+  try {
+    const raw = localStorage.getItem(KEYS.pausedList);
+    if (raw) return JSON.parse(raw) as PausedQuizState[];
+    // Migrate the legacy single slot.
+    const legacy = loadPausedQuiz();
+    return legacy ? [legacy] : [];
+  } catch {
+    return [];
+  }
+}
+
+export function savePausedQuizzes(list: PausedQuizState[]): void {
+  localStorage.setItem(KEYS.pausedList, JSON.stringify(list));
+  // Keep the legacy single slot pointing at the most recent pause.
+  savePausedQuiz(list[0] ?? null);
+}
+
+export function upsertPausedQuiz(state: PausedQuizState): PausedQuizState[] {
+  const list = loadPausedQuizzes().filter((p) => p.session.id !== state.session.id);
+  list.unshift(state);
+  savePausedQuizzes(list);
+  return list;
+}
+
+export function removePausedQuiz(sessionId: string): PausedQuizState[] {
+  const list = loadPausedQuizzes().filter((p) => p.session.id !== sessionId);
+  savePausedQuizzes(list);
+  return list;
 }
 
 export function loadProfile(): UserProfile | null {
@@ -144,12 +181,13 @@ export function savePlan(plan: StudyPlan): void {
 
 export function exportAllData(): ExportBundle {
   return {
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     profile: loadProfile(),
     attempts: loadAttempts(),
     mistakes: loadMistakes(),
     plan: loadPlan(),
+    pausedQuizzes: loadPausedQuizzes(),
   };
 }
 
@@ -158,4 +196,5 @@ export function importAllData(bundle: ExportBundle): void {
   if (Array.isArray(bundle.attempts)) saveAttempts(bundle.attempts);
   if (bundle.mistakes) saveMistakes(bundle.mistakes);
   if (bundle.plan) savePlan(bundle.plan);
+  if (Array.isArray(bundle.pausedQuizzes)) savePausedQuizzes(bundle.pausedQuizzes);
 }

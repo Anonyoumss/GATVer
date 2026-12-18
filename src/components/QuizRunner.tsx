@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import type { AppSettings, PausedQuizState, QuizAttempt, QuizSession } from '../types/gat';
 import { TYPE_LABELS } from '../utils/quizGenerator';
 import { getRandomMotivation } from '../data/motivation';
-import { getQuestionHint } from '../utils/ai';
+import { getQuestionHint, callAi } from '../utils/ai';
 import { ProgressRing } from './ProgressRing';
 import { ClockIcon, PauseIcon, PlayIcon } from './Icons';
 
@@ -50,6 +50,9 @@ export function QuizRunner({
   const [submittedAttempt, setSubmittedAttempt] = useState<QuizAttempt | null>(null);
   const [hintText, setHintText] = useState<string | null>(null);
   const [hintLoading, setHintLoading] = useState(false);
+  const [revealed, setRevealed] = useState<Record<string, boolean>>({});
+  const [explainText, setExplainText] = useState<string | null>(null);
+  const [explainLoading, setExplainLoading] = useState(false);
 
   const lastActivityRef = useRef<number>(Date.now());
 
@@ -117,7 +120,31 @@ export function QuizRunner({
 
   useEffect(() => {
     setHintText(null);
+    setExplainText(null);
   }, [currentIdx]);
+
+  const isRevealed = currentQ ? Boolean(revealed[currentQ.id]) : false;
+
+  function handleReveal() {
+    if (!currentQ || submittedAttempt || isPaused) return;
+    setRevealed((prev) => ({ ...prev, [currentQ.id]: true }));
+    // Auto-select the correct answer so the user sees the full state.
+    setAnswers((prev) => ({ ...prev, [currentQ.id]: currentQ.correctLabel }));
+  }
+
+  async function handleExplain() {
+    if (!currentQ) return;
+    setExplainLoading(true);
+    try {
+      const prompt = `You are a GAT Verbal tutor. Explain in 2-4 short sentences WHY "${currentQ.correctLabel}) ${currentQ.choices.find(c=>c.label===currentQ.correctLabel)?.text ?? ''}" is the correct answer to this question. Question: ${currentQ.promptText}\nChoices:\n${currentQ.choices.map((c) => `${c.label}) ${c.text}`).join('\n')}`;
+      const text = await callAi(settings.aiProvider, settings.aiModel, settings.aiApiKey, prompt);
+      setExplainText(text);
+    } catch (err) {
+      setExplainText(err instanceof Error ? err.message : 'Could not fetch explanation.');
+    } finally {
+      setExplainLoading(false);
+    }
+  }
 
   async function handleGetHint() {
     if (!currentQ) return;
@@ -563,57 +590,106 @@ export function QuizRunner({
             dangerouslySetInnerHTML={{ __html: currentQ.promptHtml || currentQ.promptText }}
           />
 
+          {isRevealed && (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="card"
+              style={{
+                padding: '12px 14px',
+                marginBottom: 14,
+                backgroundColor: 'var(--md-sys-color-success-container)',
+                color: 'var(--md-sys-color-on-success-container)',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <strong>
+                  Answer revealed: {currentQ.correctLabel}){' '}
+                  {currentQ.choices.find((c) => c.label === currentQ.correctLabel)?.text}
+                </strong>
+                <button className="btn btn-tonal" onClick={handleExplain} disabled={explainLoading} data-tip="Ask AI why this is correct">
+                  {explainLoading ? 'Thinking…' : 'AI Explain'}
+                </button>
+              </div>
+              {currentQ.answerSource === 'inferred_fallback' && (
+                <div style={{ fontSize: '0.78rem', marginTop: 4, opacity: 0.8 }}>(Auto-verified key)</div>
+              )}
+              {explainText && (
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ marginTop: 8, fontSize: '0.88rem' }}>
+                  {explainText}
+                </motion.div>
+              )}
+            </motion.div>
+          )}
+
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {currentQ.choices.map((ch) => {
               const selected = answers[currentQ.id] === ch.label;
+              const isCorrectChoice = ch.label === currentQ.correctLabel;
+              const showCorrect = isRevealed && isCorrectChoice;
+              const showWrong = isRevealed && selected && !isCorrectChoice;
               return (
-                <button
+                <motion.button
                   key={ch.label}
-                  onClick={() => handleSelect(ch.label)}
+                  whileTap={{ scale: 0.99 }}
+                  onClick={() => !isRevealed && handleSelect(ch.label)}
                   style={{
                     textAlign: 'left',
                     padding: '12px 14px',
-                    borderRadius: 10,
-                    border: selected
-                      ? '2px solid var(--md-sys-color-primary)'
-                      : '1px solid var(--md-sys-color-outline)',
-                    backgroundColor: selected
+                    borderRadius: 14,
+                    border: 'none',
+                    backgroundColor: showCorrect
+                      ? 'var(--md-sys-color-success-container)'
+                      : showWrong
+                      ? 'var(--md-sys-color-error-container)'
+                      : selected
                       ? 'var(--md-sys-color-primary-container)'
-                      : 'var(--md-sys-color-surface-card)',
+                      : 'var(--md-sys-color-surface-container-high)',
                     color: 'var(--md-sys-color-on-surface)',
-                    cursor: 'pointer',
+                    cursor: isRevealed ? 'default' : 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     gap: 12,
                     fontSize: '0.96rem',
+                    boxShadow: selected && !isRevealed ? '0 0 0 2px var(--md-sys-color-primary)' : 'none',
                   }}
                 >
                   <span
                     style={{
-                      width: 28,
-                      height: 28,
-                      borderRadius: 8,
+                      width: 30,
+                      height: 30,
+                      borderRadius: 10,
                       display: 'inline-flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       fontWeight: 700,
-                      backgroundColor: selected
+                      flexShrink: 0,
+                      backgroundColor: showCorrect
+                        ? 'var(--md-sys-color-success)'
+                        : showWrong
+                        ? 'var(--md-sys-color-error)'
+                        : selected
                         ? 'var(--md-sys-color-primary)'
-                        : 'var(--md-sys-color-surface)',
-                      color: selected
-                        ? 'var(--md-sys-color-on-primary)'
+                        : 'var(--md-sys-color-surface-card)',
+                      color: showCorrect || showWrong || selected
+                        ? '#fff'
                         : 'var(--md-sys-color-on-surface)',
                     }}
                   >
                     {ch.label}
                   </span>
                   <span>{ch.text}</span>
-                </button>
+                  {showCorrect && (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ marginLeft: 'auto' }}>
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  )}
+                </motion.button>
               );
             })}
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 20 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 20, gap: 8, flexWrap: 'wrap' }}>
             <button
               className="btn"
               disabled={currentIdx === 0}
@@ -621,15 +697,26 @@ export function QuizRunner({
             >
               Previous
             </button>
-            <button
-              className="btn btn-primary"
-              disabled={currentIdx === session.questions.length - 1}
-              onClick={() =>
-                setCurrentIdx((i) => Math.min(session.questions.length - 1, i + 1))
-              }
-            >
-              Next
-            </button>
+            <div style={{ display: 'flex', gap: 8 }}>
+              {!isRevealed && (
+                <button
+                  className="btn btn-tonal"
+                  onClick={handleReveal}
+                  data-tip="Show the correct answer now"
+                >
+                  Reveal Answer
+                </button>
+              )}
+              <button
+                className="btn btn-primary"
+                disabled={currentIdx === session.questions.length - 1}
+                onClick={() =>
+                  setCurrentIdx((i) => Math.min(session.questions.length - 1, i + 1))
+                }
+              >
+                Next
+              </button>
+            </div>
           </div>
         </div>
       </div>
