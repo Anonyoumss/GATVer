@@ -72,9 +72,11 @@ npm run dev
 
 ## Offline use
 
-Open the deployed site once while online so the browser can cache the app, then use your browser's **Install app** or **Add to Home Screen** option. The app shell, question bank, quizzes, bundled fonts, and locally stored progress are available offline; AI hints/plans and GitHub sync still require internet. The [Releases page](https://github.com/Anonyoumss/GATVer/releases) also provides a downloadable production web bundle. This is a browser-installed PWA rather than a Linux AppImage.
+Open the deployed site once while online so the browser can cache the app, then use your browser's **Install app** or **Add to Home Screen** option. The app shell, question bank, quizzes, bundled fonts, and locally stored progress are available offline; AI hints/plans and GitHub sync still require internet. Linux users can instead build and run the standalone AppImage.
 
 To sync progress across browsers, enter a GitHub token with Gist access in Settings and select **Sync Gist** once to create the private backup. Later, the app uploads local changes when connectivity returns (or when the app is opened online). Sync is a one-way upload from this device; it does not merge changes made on another device. Keep using Export JSON for an additional backup.
+
+To build a Linux desktop AppImage, manually run the **Build Linux AppImage** workflow from the repository's Actions tab. Download the `GATVer-AppImage` artifact from that workflow run. The same package can be built locally with `npm ci` followed by `npm run package:appimage`.
 
 To rebuild the question bank from the source HTML:
 

@@ -5,7 +5,7 @@ import '@fontsource-variable/plus-jakarta-sans';
 import './index.css';
 import App from './App.tsx';
 
-if ('serviceWorker' in navigator) {
+if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     const appBaseUrl = new URL('./', document.baseURI);
     navigator.serviceWorker
