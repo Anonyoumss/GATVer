@@ -23,14 +23,6 @@ import {
   TYPE_LABELS,
 } from './utils/quizGenerator';
 import {
-  cloudEnabled,
-  pullAll,
-  pushAttempt,
-  pushMistakes,
-  pushPlan,
-  pushProfile,
-} from './utils/cloud';
-import {
   computeModuleStats,
   computeTopicStats,
   computeTrend,
@@ -72,7 +64,6 @@ import {
   ChartIcon,
   CheckSquareIcon,
   ClockIcon,
-  CloudIcon,
   FlameIcon,
   HistoryIcon,
   LayersIcon,
@@ -86,7 +77,6 @@ type TabId = 'modules' | 'parts' | 'mocks' | 'mistakes' | 'plan' | 'stats' | 'hi
 export function App() {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [nameInput, setNameInput] = useState('');
   const [tab, setTab] = useState<TabId>('modules');
   const [timedMode, setTimedMode] = useState(true);
   const [activeSession, setActiveSession] = useState<QuizSession | null>(null);
@@ -116,8 +106,6 @@ export function App() {
   const [gistStatus, setGistStatus] = useState<string | null>(null);
   const [aiTestStatus, setAiTestStatus] = useState<string | null>(null);
   const [aiTesting, setAiTesting] = useState(false);
-  const [cloudStatus, setCloudStatus] = useState<string | null>(null);
-  const cloudPulledRef = useRef(false);
 
   useEffect(() => {
     const resolveTheme = () => {
@@ -143,7 +131,14 @@ export function App() {
   }, [settings]);
 
   useEffect(() => {
-    setProfile(loadProfile());
+    const existing = loadProfile();
+    const next: UserProfile = existing ?? {
+      createdAt: new Date().toISOString(),
+      streakDays: 0,
+      lastActiveDate: null,
+    };
+    if (!existing) saveProfile(next);
+    setProfile(next);
     setAttempts(loadAttempts());
     setMistakes(loadMistakes());
     setPlan(loadPlan());
@@ -151,75 +146,6 @@ export function App() {
     const t = window.setTimeout(() => setLoading(false), 200);
     return () => window.clearTimeout(t);
   }, []);
-
-  // Initial cloud pull: merge remote PocketBase data into local state (local wins on conflicts).
-  useEffect(() => {
-    if (cloudPulledRef.current || !cloudEnabled(settings)) return;
-    cloudPulledRef.current = true;
-    void pullAll(settings).then((snap) => {
-      if (!snap) {
-        setCloudStatus('Cloud unreachable — staying on local data.');
-        return;
-      }
-      setCloudStatus('Cloud sync active.');
-
-      if (snap.attempts.length > 0) {
-        setAttempts((prev) => {
-          const seen = new Set(prev.map((a) => a.id));
-          const merged = [...prev, ...snap.attempts.filter((a) => !seen.has(a.id))];
-          merged.sort((a, b) => b.completedAt.localeCompare(a.completedAt));
-          saveAttempts(merged);
-          return merged;
-        });
-      }
-      setMistakes((prev) => {
-        const next = { ...prev };
-        let changed = false;
-        for (const [qid, m] of Object.entries(snap.mistakes)) {
-          const cur = next[qid];
-          if (!cur || m.missCount > cur.missCount ||
-              (m.missCount === cur.missCount && m.lastMissedAt > cur.lastMissedAt)) {
-            next[qid] = m;
-            changed = true;
-          }
-        }
-        if (changed) saveMistakes(next);
-        return changed ? next : prev;
-      });
-      setPlan((prev) => {
-        if (!snap.plan) return prev;
-        if (!prev || snap.plan.createdAt > prev.createdAt) {
-          savePlan(snap.plan);
-          return snap.plan;
-        }
-        return prev;
-      });
-      setProfile((prev) => {
-        if (!snap.profile) return prev;
-        if (!prev) {
-          saveProfile(snap.profile);
-          return snap.profile;
-        }
-        return prev;
-      });
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  function handleSignIn(e: React.FormEvent) {
-    e.preventDefault();
-    const trimmed = nameInput.trim();
-    if (!trimmed) return;
-    const next: UserProfile = {
-      name: trimmed,
-      createdAt: new Date().toISOString(),
-      streakDays: 0,
-      lastActiveDate: null,
-    };
-    saveProfile(next);
-    setProfile(next);
-    pushProfile(settings, next);
-  }
 
   function handlePauseQuiz(state: PausedQuizState) {
     savePausedQuiz(state);
@@ -236,7 +162,6 @@ export function App() {
     const nextAttempts = [attempt, ...attempts];
     setAttempts(nextAttempts);
     saveAttempts(nextAttempts);
-    pushAttempt(settings, attempt);
 
     const nextMistakes = { ...mistakes };
     const sessionQuestions = activeSession?.questions ?? [];
@@ -254,7 +179,6 @@ export function App() {
     }
     setMistakes(nextMistakes);
     saveMistakes(nextMistakes);
-    pushMistakes(settings, nextMistakes);
 
     if (profile) {
       const todayISO = new Date().toISOString().slice(0, 10);
@@ -269,14 +193,12 @@ export function App() {
       };
       setProfile(nextProf);
       saveProfile(nextProf);
-      pushProfile(settings, nextProf);
     }
 
     const nextPlan = autoCheckPlanTasks(plan, attempt);
     if (nextPlan) {
       setPlan(nextPlan);
       savePlan(nextPlan);
-      pushPlan(settings, nextPlan);
     }
   }
 
@@ -307,7 +229,6 @@ export function App() {
     };
     setPlan(nextPlan);
     savePlan(nextPlan);
-    pushPlan(settings, nextPlan);
   }
 
   async function handleGenerateAiPlan() {
@@ -329,7 +250,6 @@ export function App() {
       );
       setPlan(next);
       savePlan(next);
-      pushPlan(settings, next);
     } catch (err) {
       setAiError(err instanceof Error ? err.message : 'AI plan generation failed.');
     } finally {
@@ -345,7 +265,7 @@ export function App() {
     setGistStatus('Syncing...');
     const payload = exportAllData();
     const files = {
-      'gather-backup.json': {
+      'gatver-backup.json': {
         content: JSON.stringify(payload, null, 2),
       },
     };
@@ -361,7 +281,7 @@ export function App() {
           Authorization: `Bearer ${settings.githubToken.trim()}`,
         },
         body: JSON.stringify({
-          description: 'Gather GAT Verbal Studio Backup',
+          description: 'GATVer Backup',
           public: false,
           files,
         }),
@@ -400,7 +320,7 @@ export function App() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `gather-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `gatver-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -417,13 +337,6 @@ export function App() {
         setAttempts(loadAttempts());
         setMistakes(loadMistakes());
         setPlan(loadPlan());
-        const imported = loadAttempts();
-        for (const a of imported) pushAttempt(settings, a);
-        pushMistakes(settings, loadMistakes());
-        const importedPlan = loadPlan();
-        if (importedPlan) pushPlan(settings, importedPlan);
-        const importedProfile = loadProfile();
-        if (importedProfile) pushProfile(settings, importedProfile);
       } catch {
         alert('Invalid backup JSON file.');
       }
@@ -537,41 +450,14 @@ export function App() {
 
   if (!profile) {
     return (
-      <div className="app-shell" style={{ justifyContent: 'center', alignItems: 'center', padding: 20 }}>
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="card"
-          style={{ maxWidth: 440, width: '100%' }}
-        >
-          <span className="chip">Gather · GAT Verbal</span>
-          <h1 style={{ margin: '10px 0 6px', fontSize: '1.6rem' }}>
-            Enter your name to begin
-          </h1>
-          <p style={{ color: 'var(--md-sys-color-on-surface-variant)', marginTop: 0 }}>
-            Your quiz history, mistake notebook, and adaptive study plan are saved locally with optional GitHub Gist sync.
-          </p>
-          <form onSubmit={handleSignIn} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <input
-              type="text"
-              placeholder="Your name"
-              value={nameInput}
-              onChange={(e) => setNameInput(e.target.value)}
-              required
-              style={{
-                padding: '11px 14px',
-                borderRadius: 10,
-                border: '1px solid var(--md-sys-color-outline)',
-                backgroundColor: 'var(--md-sys-color-background)',
-                color: 'var(--md-sys-color-on-surface)',
-                fontSize: '1rem',
-              }}
-            />
-            <button type="submit" className="btn btn-primary">
-              <PlayIcon /> Start Studying
-            </button>
-          </form>
-        </motion.div>
+      <div className="app-shell">
+        <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="skeleton" style={{ height: 64, width: '100%' }} />
+          <div className="grid-2">
+            <div className="skeleton" style={{ height: 160 }} />
+            <div className="skeleton" style={{ height: 160 }} />
+          </div>
+        </div>
       </div>
     );
   }
@@ -589,7 +475,7 @@ export function App() {
             </span>
           </div>
           <div style={{ fontSize: '0.85rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
-            Signed in as <strong>{profile.name}</strong>
+            Streak: <strong>{profile.streakDays} days</strong>
           </div>
 
           {!activeSession && (
@@ -993,7 +879,6 @@ export function App() {
                           );
                           setPlan(next);
                           savePlan(next);
-                          pushPlan(settings, next);
                         }}
                       >
                         Generate Spaced Plan
@@ -1421,30 +1306,7 @@ export function App() {
 
             <div>
               <strong style={{ display: 'block', marginBottom: 6 }}>
-                PocketBase Cloud Sync (Optional)
-              </strong>
-              <p style={{ margin: '0 0 8px', color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.88rem' }}>
-                Point this at a PocketBase server (see <code>backend/</code>) to sync attempts, mistakes, plans and profile across devices. Leave empty for local-only + Gist backup.
-              </p>
-              <input
-                type="text"
-                placeholder="http://localhost:8090"
-                value={settings.pocketbaseUrl ?? ''}
-                onChange={(e) =>
-                  setSettings((s) => ({ ...s, pocketbaseUrl: e.target.value }))
-                }
-                style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
-              />
-              {cloudEnabled(settings) && (
-                <div style={{ fontSize: '0.82rem', marginTop: 6, color: 'var(--md-sys-color-on-surface-variant)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <CloudIcon size={13} /> {cloudStatus ?? 'Cloud sync configured — syncing on finish…'}
-                </div>
-              )}
-            </div>
-
-            <div>
-              <strong style={{ display: 'block', marginBottom: 6 }}>
-                Cross-Browser Backup &amp; GitHub Gist Sync
+                Backup &amp; Sync
               </strong>
               <p style={{ margin: '0 0 8px', color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.88rem' }}>
                 Your progress is saved on this device while offline. After you create a private Gist with Sync Gist, changes upload automatically when your connection returns.
@@ -1509,8 +1371,8 @@ export function App() {
             </h3>
             <p style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
               {legalModal === 'tos'
-                ? 'Gather is an educational practice tool. All quiz content is provided for personal study and exam preparation.'
-                : 'All profile names, quiz attempts, mistake logs, API keys, and study plans are stored locally in your browser localStorage. No data is transmitted to any external server unless you explicitly trigger AI plan generation or GitHub Gist sync.'}
+                ? 'GATVer is an educational practice tool. All quiz content is provided for personal study and exam preparation.'
+                : 'All progress — streak, quiz attempts, mistake logs, study plans, and settings — is stored locally in your browser localStorage as a single exportable file. No data is transmitted to any external server unless you explicitly trigger AI features or GitHub Gist sync.'}
             </p>
             <button className="btn btn-primary" onClick={() => setLegalModal(null)}>
               Close

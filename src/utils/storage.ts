@@ -48,7 +48,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   aiApiKey: import.meta.env.VITE_GEMINI_API_KEY ?? '',
   githubToken: '',
   githubGistId: '',
-  pocketbaseUrl: import.meta.env.VITE_POCKETBASE_URL ?? '',
 };
 
 export function loadSettings(): AppSettings {

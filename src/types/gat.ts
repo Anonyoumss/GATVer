@@ -126,7 +126,6 @@ export interface StudyPlan {
 }
 
 export interface UserProfile {
-  name: string;
   createdAt: string;
   streakDays: number;
   lastActiveDate: string | null;
@@ -143,5 +142,4 @@ export interface AppSettings {
   aiApiKey: string;
   githubToken: string;
   githubGistId: string;
-  pocketbaseUrl?: string;
 }

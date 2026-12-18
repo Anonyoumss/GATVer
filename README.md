@@ -2,13 +2,12 @@
 
 # GATVer — GAT Verbal Studio
 
-**An offline-first GAT Verbal prep platform: 14 modules (799 questions), official ETEC 24-question sections, 17 full mock tests, an AI tutor, deep statistics, and a mistake notebook — with optional PocketBase cloud sync.**
+**An offline-first GAT Verbal prep platform: 14 modules (799 questions), official ETEC 24-question sections, 17 full mock tests, an AI tutor, deep statistics, and a mistake notebook — 100% offline with single-file backup.**
 
 [![Deploy](https://github.com/Anonyoumss/GATVer/actions/workflows/deploy.yml/badge.svg)](https://github.com/Anonyoumss/GATVer/actions/workflows/deploy.yml)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vite.dev)
-[![PocketBase](https://img.shields.io/badge/Backend-PocketBase-B8E994)](https://pocketbase.io)
 
 **[Live app](https://anonyoumss.github.io/GATVer/)**
 
@@ -42,7 +41,6 @@ GATVer turns your GAT Verbal question bank into a realistic exam simulator and a
 - **Module Mastery**: At-a-glance status on every module (Mastered ≥85%, Good, Needs Review, Retake Advised <70%) so you instantly know what to redo.
 - **AI Tutor (Gemini / OpenAI)**: Per-question hints during quizzes and AI-generated study plans. Model picker covers Gemini 2.5 Flash → Gemini 4 Hydrogen, with a built-in connection tester. Keys are stored locally only.
 - **Adaptive Study Plan & Streaks**: Day-by-day schedule from your exam date covering all 14 modules (3 passes each), 14 parts, and 17 mock tests, with automatic task check-off — or let AI tailor it to your weak spots.
-- **PocketBase Cloud Sync**: Optional self-hosted backend syncs attempts, mistakes, plans, and profile across devices (`backend/` + one env var).
 - **Portable Persistence**: Name-only profile stored in `localStorage` with one-click JSON Export/Import backup and optional GitHub Gist sync.
 - **Offline-ready installable app**: The complete quiz app is cached after the first visit. Quiz data and progress remain available offline; AI hints/plans and cloud sync require internet.
 - **Bundled typography**: Roboto Flex and Plus Jakarta Sans ship with the app, so fonts don't need a network request.
@@ -56,7 +54,6 @@ flowchart LR
     JSON --> Engine["Quiz Engine (Modules / 24-Q Parts / 48-Q Mocks)"]
     Engine --> Store["localStorage (Profile, Attempts, Mistakes, Plan)"]
     Store --> Stats["Statistics & Previous Tests"]
-    Store --> Cloud["PocketBase sync (optional)"]
     Store --> Backup["JSON Export / GitHub Gist"]
 ```
 
@@ -64,7 +61,6 @@ flowchart LR
 
 - **Frontend**: React 19, TypeScript 5, Vite 6
 - **Desktop**: Electron (AppImage builds)
-- **Backend (optional)**: PocketBase — single binary, zero-config collections for attempts/mistakes/plans/profile
 - **AI**: Google Gemini (`generativelanguage` v1beta) or OpenAI, key stored in localStorage
 - **Animation**: `motion` (`motion/react`) for layout transitions and animated SVG charts, `animejs` for SVG progress rings
 - **Design**: Material 3 Expressive typography & layout hierarchy
@@ -82,16 +78,6 @@ Environment variables (all optional — see `.env.example`):
 | Variable | Purpose |
 |---|---|
 | `VITE_GEMINI_API_KEY` | Preconfigure a Gemini key (Settings still wins if you paste one) |
-| `VITE_POCKETBASE_URL` | Enable cloud sync, e.g. `http://localhost:8090` |
-
-## PocketBase backend (optional)
-
-```bash
-bash backend/scripts/setup-backend.sh
-cd backend/pocketbase && ./pocketbase serve --http=0.0.0.0:8090
-```
-
-Then set `VITE_POCKETBASE_URL=http://localhost:8090` in `.env.local` and rebuild. The app syncs automatically — attempts, the mistake notebook, study plans, and your profile are mirrored per anonymous device ID. To host remotely, run the same binary on any VPS/free tier (Render, Fly.io, Railway) and point the env var at it. PocketBase admin UI is at `http://<host>:8090/_/`.
 
 ## Offline use
 
@@ -122,11 +108,10 @@ Contributions welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) first — 
 ## Honest limits
 
 - Primary storage is `localStorage`; clearing browser data without a JSON backup or cloud sync will reset progress.
-- Cloud sync requires you to run PocketBase somewhere reachable; there is no hosted backend included.
 - Gist sync uploads this device's data and does not download or merge remote edits.
 - AI features need your own API key and consume that provider's quota; free tiers are per-model and rate-limited.
 - Questions without an explicit `review-box` key in the source HTML are marked with an auto-verified key indicator in post-quiz review.
 
 ## Credits & licenses
 
-Built with React, TypeScript, Vite, Electron, PocketBase, `motion`, and `animejs`.
+Built with React, TypeScript, Vite, Electron, `motion`, and `animejs`.

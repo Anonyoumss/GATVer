@@ -6,7 +6,7 @@ Thanks for helping improve GATVer! This document covers the basics.
 
 - **No guessing.** If a requirement, curriculum fact, or design decision is ambiguous, ask before implementing.
 - **No secrets in the repo.** API keys belong in `.env.local` (gitignored) or the in-app Settings field (localStorage). Never commit `.env*` files or tokens.
-- Keep the app offline-first: localStorage is the source of truth; cloud/Gist sync is best-effort.
+- Keep the app offline-first: localStorage is the single source of truth; Gist sync and JSON export are best-effort backups.
 
 ## Development setup
 
@@ -26,12 +26,10 @@ src/
   utils/
     quizGenerator.ts       # builds QuizSessions from gatBank.json
     stats.ts               # aggregations for charts & mastery status
-    cloud.ts               # PocketBase sync client
     ai.ts                  # Gemini/OpenAI calls + model lists
     storage.ts             # localStorage persistence
   data/gatBank.json        # the question bank (generated)
 scripts/parse_gat.py       # regenerates gatBank.json from source HTML
-backend/                   # optional PocketBase provisioning
 ```
 
 ## Question bank
