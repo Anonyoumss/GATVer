@@ -18,7 +18,7 @@ import java.net.URLEncoder
 
 private val json = Json { ignoreUnknownKeys = true }
 
-private const val DEFAULT_GEMINI = "gemini-4-hydrogen"
+private const val DEFAULT_GEMINI = "gemini-3.1-flash-lite"
 private const val DEFAULT_OPENAI = "gpt-4o-mini"
 
 private fun post(url: String, body: String, headers: Map<String, String> = emptyMap()): Pair<Int, String> {

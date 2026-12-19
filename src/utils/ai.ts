@@ -2,24 +2,13 @@ import type { Question } from '../types/gat';
 
 /** Chat-capable Gemini models verified against generativelanguage v1beta listModels. */
 export const GEMINI_MODELS: { id: string; label: string }[] = [
-  { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (latest)' },
-  { id: 'gemini-4-helium', label: 'Gemini 4 Helium' },
-  { id: 'gemini-4-neon', label: 'Gemini 4 Neon' },
-  { id: 'gemini-4-argon', label: 'Gemini 4 Argon (deprecated→Carbon)' },
-  { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon' },
-  { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash' },
-  { id: 'gemini-3.7-flash', label: 'Gemini 3.7 Flash' },
-  { id: 'gemini-3.6-flash', label: 'Gemini 3.6 Flash' },
-  { id: 'gemini-3.5-flash', label: 'Gemini 3.5 Flash' },
-  { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite' },
   { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash-Lite' },
+  { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite' },
+  { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash' },
   { id: 'gemini-3.1-pro-preview', label: 'Gemini 3.1 Pro (preview)' },
   { id: 'gemini-3-flash-preview', label: 'Gemini 3 Flash (preview)' },
-  { id: 'gemini-pro-latest', label: 'Gemini Pro (latest alias)' },
   { id: 'gemini-flash-latest', label: 'Gemini Flash (latest alias)' },
-  { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro' },
-  { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
-  { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash-Lite' },
+  { id: 'gemini-pro-latest', label: 'Gemini Pro (latest alias)' },
 ];
 
 export const OPENAI_MODELS: { id: string; label: string }[] = [
@@ -27,7 +16,7 @@ export const OPENAI_MODELS: { id: string; label: string }[] = [
   { id: 'gpt-4o-mini', label: 'GPT-4o mini' },
 ];
 
-export const DEFAULT_GEMINI_MODEL = 'gemini-4-hydrogen';
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.1-flash-lite';
 export const DEFAULT_OPENAI_MODEL = 'gpt-4o-mini';
 
 function friendlyAiError(provider: string, status: number, body: string): string {

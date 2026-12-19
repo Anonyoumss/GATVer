@@ -29,9 +29,9 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 
 private val GEMINI_MODELS = listOf(
-    "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3-flash-preview",
-    "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-4-neon", "gemini-4-carbon",
-    "gemini-4-argon (deprecated)", "gemini-2.5-flash", "gemini-2.5-pro", "gemini-1.5-flash",
+    "gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-flash",
+    "gemini-3.1-pro-preview", "gemini-3-flash-preview",
+    "gemini-flash-latest", "gemini-pro-latest",
 )
 private val OPENAI_MODELS = listOf("gpt-4o-mini", "gpt-4o", "gpt-4.1-mini", "o4-mini")
 

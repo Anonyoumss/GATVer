@@ -467,9 +467,7 @@ private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, to
                     }
                 }, enabled = !qs.hintLoading) {
                     if (qs.hintLoading) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                    else MaterialIcon(Icons.byName("lightbulb") ?: 0, sizeSp = 18, tint = MaterialTheme.colorScheme.tertiary)
-                    Spacer(Modifier.width(6.dp))
-                    Text("Hint")
+                    else MaterialIcon(Icons.byName("lightbulb") ?: 0, sizeSp = 20, tint = MaterialTheme.colorScheme.tertiary)
                 }
                 if (qs.revealed) {
                     OutlinedButton(onClick = {
@@ -484,9 +482,7 @@ private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, to
                         }
                     }, enabled = !qs.explainLoading) {
                         if (qs.explainLoading) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                        else MaterialIcon(Icons.byName("auto_awesome") ?: 0, sizeSp = 18, tint = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.width(6.dp))
-                        Text("AI Explain")
+                        else MaterialIcon(Icons.byName("auto_awesome") ?: 0, sizeSp = 20, tint = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
