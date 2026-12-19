@@ -417,6 +417,7 @@ export function QuizRunner({
                     {q.answerSource === 'inferred_fallback' && (
                       <span style={{ marginLeft: 8, opacity: 0.75 }}>(Auto-verified key)</span>
                     )}
+                    {q.note && <div style={{ marginTop: 4, fontSize: '0.8rem', opacity: 0.8 }}>Note: {q.note}</div>}
                   </div>
                 </div>
               );
@@ -657,6 +658,9 @@ export function QuizRunner({
               </div>
               {currentQ.answerSource === 'inferred_fallback' && (
                 <div style={{ fontSize: '0.78rem', marginTop: 4, opacity: 0.8 }}>(Auto-verified key)</div>
+              )}
+              {currentQ.note && (
+                <div style={{ fontSize: '0.8rem', marginTop: 4, opacity: 0.85 }}>Note: {currentQ.note}</div>
               )}
               {explainText && (
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ marginTop: 8, fontSize: '0.88rem' }}>

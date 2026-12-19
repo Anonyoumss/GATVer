@@ -21,7 +21,9 @@ export interface Question {
   promptHtml: string;
   choices: Choice[];
   correctLabel: string;
-  answerSource: 'review-box' | 'inferred_fallback' | null;
+  answerSource: 'review-box' | 'inferred_fallback' | 'manual_review' | null;
+  note?: string;
+  confidence?: string;
 }
 
 export interface Passage {

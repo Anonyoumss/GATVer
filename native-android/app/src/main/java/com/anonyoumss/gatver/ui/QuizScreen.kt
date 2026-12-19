@@ -491,6 +491,12 @@ private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, to
                 }
             }
 
+            if (qs.revealed && !q.note.isNullOrBlank()) {
+                Spacer(Modifier.height(6.dp))
+                Text("Note: ${q.note}", style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+
             qs.hintText?.let {
                 Spacer(Modifier.height(8.dp))
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
@@ -637,6 +643,11 @@ private fun ResultScreen(app: GatAppState, qs: QuizRuntimeState) {
                             style = MaterialTheme.typography.labelSmall,
                             color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                         )
+                        if (!q.note.isNullOrBlank()) {
+                            Spacer(Modifier.height(2.dp))
+                            Text("Note: ${q.note}", style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
             }

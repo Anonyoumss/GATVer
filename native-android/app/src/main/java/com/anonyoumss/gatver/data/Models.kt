@@ -22,6 +22,8 @@ data class Question(
     val choices: List<Choice> = emptyList(),
     val correctLabel: String = "",
     val answerSource: String? = null,
+    val note: String? = null,
+    val confidence: String? = null,
 )
 
 @Serializable

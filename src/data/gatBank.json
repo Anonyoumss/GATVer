@@ -706,8 +706,8 @@
               "text": "mainland"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ027",
@@ -737,8 +737,8 @@
               "text": "uncertain"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ029",
@@ -768,8 +768,8 @@
               "text": "record"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ031",
@@ -799,8 +799,8 @@
               "text": "onlookers"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ033",
@@ -831,7 +831,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "Contextual error: 'consideration' does not collocate ('instant coverage/updates of what happens' expected); closest fit among choices.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ020",
@@ -954,8 +956,8 @@
               "text": "Participation"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ028",
@@ -985,8 +987,8 @@
               "text": "profoundly"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ030",
@@ -1017,7 +1019,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "'belongings' should be 'actions/behavior'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ032",
@@ -1048,7 +1052,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "'reduce his philosophy' should be 'pursue'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ034",
@@ -1078,8 +1084,10 @@
               "text": "originator"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "note": "'despised' is the misused word — de Bono is acclaimed, not despised.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ035",
@@ -1109,8 +1117,8 @@
               "text": "Colonial settlers."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ037",
@@ -1140,8 +1148,8 @@
               "text": "It was highly respected."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ039",
@@ -1171,8 +1179,9 @@
               "text": "Electricity replaced all manual labor."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ036",
@@ -1202,8 +1211,8 @@
               "text": "Agriculture."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ038",
@@ -1234,7 +1243,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ040",
@@ -1264,8 +1274,9 @@
               "text": "Early."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ041",
@@ -1295,8 +1306,8 @@
               "text": "It was 3."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ043",
@@ -1326,8 +1337,8 @@
               "text": "person."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ045",
@@ -1357,8 +1368,10 @@
               "text": "3 levels."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "Maslow's deficiency needs = bottom four levels of the pyramid.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ042",
@@ -1388,8 +1401,8 @@
               "text": "It only applies to children."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ044",
@@ -1419,8 +1432,9 @@
               "text": "Prevent."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ046",
@@ -1450,8 +1464,8 @@
               "text": "Accounting is the language of everyday life"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ048",
@@ -1481,8 +1495,8 @@
               "text": "Deciding whether to start a business."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ050",
@@ -1512,8 +1526,9 @@
               "text": "Accounting has an important effect on personal and professional life"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ052",
@@ -1543,8 +1558,9 @@
               "text": "situations"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ047",
@@ -1574,8 +1590,8 @@
               "text": "Business owners need an accountant to manage their finances"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ049",
@@ -1605,8 +1621,9 @@
               "text": "They were organized"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ051",
@@ -1636,8 +1653,10 @@
               "text": "Every business needs an accountant"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "note": "No choice states the passage's point verbatim; D ('every business needs an accountant') is the closest supported option.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ053",
@@ -1668,7 +1687,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "'IT' most plausibly refers to entrepreneurship/business in the franchise discussion; ambiguous referent.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ054",
@@ -1699,7 +1720,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "'one' referent unclear; 'Business' best available.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ056",
@@ -1730,7 +1753,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ055",
@@ -1760,8 +1784,8 @@
               "text": "They take risks"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ057",
@@ -1792,7 +1816,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "'In a broader sense' = wider sense.",
+          "confidence": "high"
         }
       ],
       "takeaways": [
@@ -2521,8 +2547,8 @@
               "text": "mercy"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ085",
@@ -2552,8 +2578,8 @@
               "text": "exertion"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ087",
@@ -2583,8 +2609,8 @@
               "text": "trust"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ089",
@@ -2614,8 +2640,8 @@
               "text": "network"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ091",
@@ -2645,8 +2671,10 @@
               "text": "relevant"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "note": "'relevant' is the error — should be 'revive/stimulate'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ076",
@@ -2769,8 +2797,8 @@
               "text": "aimless"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ084",
@@ -2801,7 +2829,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "'maintained their existence' odd; best available.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ086",
@@ -2832,7 +2862,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "Unclear planted error.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ088",
@@ -2862,8 +2894,8 @@
               "text": "airfare"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ090",
@@ -2893,8 +2925,10 @@
               "text": "provide"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "note": "'provide' is the error — should be 'proved'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ092",
@@ -2924,8 +2958,8 @@
               "text": "Student"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ094",
@@ -2955,8 +2989,8 @@
               "text": "Teaching gives opportunities (potential) to learn new things"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ096",
@@ -2986,8 +3020,9 @@
               "text": "teachers usually try hard to be the best"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ098",
@@ -3017,8 +3052,9 @@
               "text": "Developing"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ100",
@@ -3048,8 +3084,10 @@
               "text": "Even teachers with good intentions can end up with bad students/ experience"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "note": "Matches 'bad things happen to good teachers'.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ093",
@@ -3079,8 +3117,8 @@
               "text": "Freedom"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ095",
@@ -3111,7 +3149,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ097",
@@ -3141,8 +3180,10 @@
               "text": "teacher"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "'ones' referent unclear from truncated passage; 'events' best fit.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ099",
@@ -3172,8 +3213,10 @@
               "text": "Typing : email"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "note": "Choices look corrupted (analogy options leaked in); no choice matches p2's real main idea (teaching frustrations).",
+          "confidence": "low"
         },
         {
           "id": "ZZQ101",
@@ -3203,8 +3246,8 @@
               "text": "Biology studies the environment we live in."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ102",
@@ -3234,8 +3277,8 @@
               "text": "Global worming"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ103",
@@ -3265,8 +3308,8 @@
               "text": "Sleeve(button): shirt"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ105",
@@ -3296,8 +3339,8 @@
               "text": "Gold : necklace"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ107",
@@ -3327,8 +3370,10 @@
               "text": "Experience – traveling"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "note": "Other choices are analogy-style distractors; C only coherent answer.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ104",
@@ -3358,8 +3403,8 @@
               "text": "Economies"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ106",
@@ -3390,7 +3435,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "Marketing passage has no 'communication' paragraph; A is the only on-topic choice.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ108",
@@ -3420,8 +3467,9 @@
               "text": "Market oriented has to think of individual customers wants and needs"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ109",
@@ -3452,7 +3500,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ111",
@@ -3483,7 +3532,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ110",
@@ -3513,8 +3563,8 @@
               "text": "Their parents were entrepreneurs (had a business)"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ112",
@@ -3544,8 +3594,8 @@
               "text": "Dr Steven or Sam had a divorce with his wife in Covid"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ113",
@@ -3575,8 +3625,8 @@
               "text": "planning"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         }
       ],
       "takeaways": [
@@ -3773,7 +3823,7 @@
               "text": "Study : pass (Generated)"
             }
           ],
-          "correctLabel": "A",
+          "correctLabel": "B",
           "answerSource": "review-box"
         },
         {
@@ -4300,7 +4350,7 @@
               "text": "( bright – careless )"
             }
           ],
-          "correctLabel": "A",
+          "correctLabel": "B",
           "answerSource": "review-box"
         },
         {
@@ -4332,7 +4382,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "'opinions' should be 'options'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ141",
@@ -4362,8 +4414,8 @@
               "text": "anger"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ143",
@@ -4393,8 +4445,8 @@
               "text": "online"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ145",
@@ -4425,7 +4477,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "'urgently' is the error.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ147",
@@ -4455,8 +4509,10 @@
               "text": "vehicle"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "note": "Unclear which word is the planted error; 'solution' is the weakest collocation.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ134",
@@ -4579,8 +4635,8 @@
               "text": "opinions"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ142",
@@ -4610,8 +4666,8 @@
               "text": "help"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ144",
@@ -4642,7 +4698,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "'factor' should be 'figure'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ146",
@@ -4672,8 +4730,8 @@
               "text": "Graded"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ148",
@@ -4703,8 +4761,10 @@
               "text": "evidence"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "note": "'arrived to it' is ungrammatical — should be 'come to it'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ149",
@@ -4734,8 +4794,8 @@
               "text": "They were restricted in size"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ151",
@@ -4765,8 +4825,8 @@
               "text": "A"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ153",
@@ -4796,8 +4856,9 @@
               "text": "presence"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ150",
@@ -4827,8 +4888,8 @@
               "text": "Climate impact on living things"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ152",
@@ -4858,8 +4919,10 @@
               "text": "Deserts at 30 degrees north replace dry forests."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "Abiotic factors vary by latitude/elevation; B closest.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ154",
@@ -4889,8 +4952,8 @@
               "text": "McDonald"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ156",
@@ -4920,8 +4983,10 @@
               "text": "Car"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "'its set of ethics' → the company's.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ158",
@@ -4952,7 +5017,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ160",
@@ -4982,8 +5048,9 @@
               "text": "Governments need to set rules for business ethics"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ155",
@@ -5013,8 +5080,8 @@
               "text": "Business"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ157",
@@ -5044,8 +5111,9 @@
               "text": "Leaders should give support and teaching to their employees"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ159",
@@ -5075,8 +5143,9 @@
               "text": "The importance of goods and products in providing a service."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ161",
@@ -5107,7 +5176,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ163",
@@ -5137,8 +5207,8 @@
               "text": "Molecules are the basic elements for all living things"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ165",
@@ -5169,7 +5239,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ162",
@@ -5199,8 +5270,8 @@
               "text": "Atom"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ164",
@@ -5230,8 +5301,9 @@
               "text": "Roots : potato"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ166",
@@ -5261,8 +5333,10 @@
               "text": "innovations – interpret"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "note": "Referent unclear; 'elements' best available.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ167",
@@ -5292,8 +5366,8 @@
               "text": "consumes"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ169",
@@ -5323,8 +5397,8 @@
               "text": "Macroeconomics is the core factor involved with other factors on a global level"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ168",
@@ -5354,8 +5428,8 @@
               "text": "Every 6 months"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ170",
@@ -5386,7 +5460,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "med"
         }
       ],
       "takeaways": [
@@ -6084,8 +6159,8 @@
               "text": "prior"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ196",
@@ -6116,7 +6191,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "'equal' should be 'equal measure/equally'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ198",
@@ -6146,8 +6223,8 @@
               "text": "sustainable"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ200",
@@ -6177,8 +6254,8 @@
               "text": "suspicious"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ202",
@@ -6209,7 +6286,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "'education faculty' should be 'educational faculty'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ189",
@@ -6332,8 +6411,8 @@
               "text": "margin"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ197",
@@ -6363,8 +6442,8 @@
               "text": "environment"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ199",
@@ -6394,8 +6473,8 @@
               "text": "longest"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ201",
@@ -6425,8 +6504,8 @@
               "text": "receives"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ203",
@@ -6456,8 +6535,10 @@
               "text": "charge"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "'recipe for supplied' — 'supplied' is the planted error (should be 'disaster').",
+          "confidence": "high"
         },
         {
           "id": "ZZQ204",
@@ -6487,8 +6568,8 @@
               "text": "Assisted the elderly (living)"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ206",
@@ -6518,8 +6599,8 @@
               "text": "Stockholders"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ208",
@@ -6549,8 +6630,9 @@
               "text": "was picked from a report about USA finance"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ210",
@@ -6580,8 +6662,9 @@
               "text": "the governments are similar but work in different way"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ205",
@@ -6611,8 +6694,8 @@
               "text": "The government funds public schools and universities."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ207",
@@ -6643,7 +6726,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ209",
@@ -6674,7 +6758,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ211",
@@ -6704,8 +6789,9 @@
               "text": "the quality of government services are different greatly"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ212",
@@ -6735,8 +6821,8 @@
               "text": "Related to past learning experiences"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ214",
@@ -6766,8 +6852,8 @@
               "text": "obesity : diet"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ213",
@@ -6797,8 +6883,8 @@
               "text": "It's difficult to determine the students' learning theory"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ215",
@@ -6828,8 +6914,10 @@
               "text": "The researchers (or the research team)"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "note": "C and D are near-identical duplicates; both mean 'the researchers'.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ216",
@@ -6860,7 +6948,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "Choices A and C are identical (corrupted); kept A.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ217",
@@ -6890,8 +6980,8 @@
               "text": "(1-2) Times a year"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ219",
@@ -6922,7 +7012,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "Passage context unclear.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ218",
@@ -6952,8 +7044,8 @@
               "text": "The government funds public schools and universities."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ220",
@@ -6984,7 +7076,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "'unsolicited' ≈ unrequested; 'voluntary' closest.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ222",
@@ -7015,7 +7109,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ224",
@@ -7045,8 +7140,9 @@
               "text": "during corona learning has been received differently"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ221",
@@ -7076,8 +7172,8 @@
               "text": "Most of them enjoyed it"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ223",
@@ -7107,8 +7203,9 @@
               "text": "only good"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ225",
@@ -7138,8 +7235,9 @@
               "text": "voluntary"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         }
       ],
       "takeaways": [
@@ -7792,7 +7890,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ251",
@@ -7822,8 +7921,9 @@
               "text": "working, rare"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ253",
@@ -7854,7 +7954,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "Distractors are mostly unrelated fragments; 'history' best fit.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ255",
@@ -7885,7 +7987,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "Sentence garbled; 'life/poverty' only coherent pair.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ257",
@@ -7916,7 +8020,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ259",
@@ -7946,8 +8051,10 @@
               "text": "Money/love"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "note": "'lack of it is the real problem' fits second clause.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ261",
@@ -7977,8 +8084,9 @@
               "text": "A critical/reach"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ263",
@@ -8009,7 +8117,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "No choice fits well; 'wait/success' least bad.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ242",
@@ -8164,7 +8274,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "low"
         },
         {
           "id": "ZZQ252",
@@ -8194,8 +8305,9 @@
               "text": "doubts, negative"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ254",
@@ -8226,7 +8338,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ256",
@@ -8256,8 +8369,9 @@
               "text": "ancient/fast"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ258",
@@ -8288,7 +8402,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ260",
@@ -8318,8 +8433,9 @@
               "text": "sorrow/end"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ262",
@@ -8349,8 +8465,9 @@
               "text": "merely/encourages"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ264",
@@ -8380,8 +8497,9 @@
               "text": "friend: enemy"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ265",
@@ -8411,8 +8529,8 @@
               "text": "British and Russia government"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ267",
@@ -8443,7 +8561,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ269",
@@ -8473,8 +8592,9 @@
               "text": "They lifted the whole ship"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ271",
@@ -8505,7 +8625,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ273",
@@ -8536,7 +8657,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ266",
@@ -8566,8 +8688,8 @@
               "text": "Tall: High"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ268",
@@ -8597,8 +8719,9 @@
               "text": "To Britain"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ270",
@@ -8628,8 +8751,9 @@
               "text": "Animals"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ272",
@@ -8659,8 +8783,10 @@
               "text": "car: fixing"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "Gold was British and Russian; B closest.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ274",
@@ -8690,8 +8816,8 @@
               "text": "Mammal: Camel"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ276",
@@ -8721,8 +8847,8 @@
               "text": "life/poverty"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ278",
@@ -8752,8 +8878,10 @@
               "text": "Broken the streets and water systems"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "note": "Passage gives no frequency; guessed 'once per century'.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ275",
@@ -8783,8 +8911,8 @@
               "text": "Animals"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ277",
@@ -8814,8 +8942,9 @@
               "text": "Tall: High"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ279",
@@ -8845,8 +8974,9 @@
               "text": "friend: enemy"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         }
       ],
       "takeaways": [
@@ -9539,8 +9669,8 @@
               "text": "concreate"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ306",
@@ -9570,8 +9700,8 @@
               "text": "solemnity"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ308",
@@ -9601,8 +9731,10 @@
               "text": "different"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "'homogenous' wrong — explanations differ per reader.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ310",
@@ -9632,8 +9764,8 @@
               "text": "economy"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ312",
@@ -9663,8 +9795,10 @@
               "text": "encouraged"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "note": "'entertained the idea' is idiomatic; unclear which word is planted error.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ297",
@@ -9787,8 +9921,8 @@
               "text": "tranquility"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ305",
@@ -9818,8 +9952,10 @@
               "text": "sailors"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "'ordered his plan to attack' — 'plan' should be troops/men.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ307",
@@ -9849,8 +9985,10 @@
               "text": "bored"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "note": "Stray capital 'A' aside, 'bored' best candidate; weak.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ309",
@@ -9880,8 +10018,10 @@
               "text": "spurn"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "note": "'spurn on her books' should be 'frown upon'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ311",
@@ -9911,8 +10051,10 @@
               "text": "doctors"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "note": "'attributed knowledge' should be 'translated knowledge'.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ313",
@@ -9942,8 +10084,10 @@
               "text": "hypothesis"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "'dazzled by his posture' — should be eloquence/persuasion.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ314",
@@ -9973,8 +10117,8 @@
               "text": "A"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ316",
@@ -10004,8 +10148,8 @@
               "text": "A"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ318",
@@ -10036,7 +10180,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ315",
@@ -10066,8 +10211,10 @@
               "text": "To show that workers were cheap."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "note": "Workers from many nations → finest workers.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ317",
@@ -10097,8 +10244,9 @@
               "text": "Mumtaz Mahal"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ319",
@@ -10128,8 +10276,10 @@
               "text": "1653."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "note": "1632 + ~20 years ≈ 1653.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ320",
@@ -10159,8 +10309,9 @@
               "text": "The pesticides have no effect on bee colonies."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ322",
@@ -10190,8 +10341,10 @@
               "text": "They refer to the pesticides."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "note": "'this' = the pesticide seed-treatment system.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ324",
@@ -10222,7 +10375,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ326",
@@ -10253,7 +10407,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "Fragment question; best available.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ321",
@@ -10283,8 +10439,8 @@
               "text": "Personal opinion."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ323",
@@ -10314,8 +10470,10 @@
               "text": "health of nation."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "note": "Likely meant 'health of bees'; D closest.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ325",
@@ -10345,8 +10503,9 @@
               "text": "like what bees eat determine their body color."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ327",
@@ -10376,8 +10535,8 @@
               "text": "Bartering"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ329",
@@ -10407,8 +10566,8 @@
               "text": "Stamped in a certain weight and a fixed value."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ331",
@@ -10438,8 +10597,9 @@
               "text": "Easy to carry."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ333",
@@ -10470,7 +10630,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ328",
@@ -10500,8 +10661,8 @@
               "text": "Middle Ages"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ330",
@@ -10531,8 +10692,9 @@
               "text": "Fear, Refused"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ332",
@@ -10562,8 +10724,9 @@
               "text": "yawn: tiredness"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "low"
         },
         {
           "id": "ZZQ334",
@@ -10593,8 +10756,9 @@
               "text": "completed, anxiously"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ335",
@@ -10624,8 +10788,8 @@
               "text": "Ferdinand Alexander Porsche"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ337",
@@ -10655,8 +10819,8 @@
               "text": "Boot : Footwear"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ336",
@@ -10687,7 +10851,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ338",
@@ -10717,8 +10882,9 @@
               "text": "He cared for function more than decoration"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         }
       ],
       "takeaways": [
@@ -11473,8 +11639,8 @@
               "text": "reduction"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ366",
@@ -11504,8 +11670,8 @@
               "text": "simply"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ368",
@@ -11535,8 +11701,8 @@
               "text": "bacteria"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ370",
@@ -11566,8 +11732,8 @@
               "text": "destination"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ372",
@@ -11597,8 +11763,10 @@
               "text": "enduring"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "'never-before-used focus' should be 'techniques'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ359",
@@ -11721,8 +11889,8 @@
               "text": "rejected"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ367",
@@ -11752,8 +11920,8 @@
               "text": "surrounding"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ369",
@@ -11783,8 +11951,8 @@
               "text": "vivid"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ371",
@@ -11814,8 +11982,8 @@
               "text": "centuries"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ373",
@@ -11845,8 +12013,10 @@
               "text": "isolated"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "note": "'isolated metropolitan area' is wrong for Tokyo.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ374",
@@ -11876,8 +12046,8 @@
               "text": "Mountainous."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ376",
@@ -11907,8 +12077,8 @@
               "text": "It is a well-spoken language around the Black Sea."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ378",
@@ -11938,8 +12108,9 @@
               "text": "modernize."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ375",
@@ -11969,8 +12140,8 @@
               "text": "B"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ377",
@@ -12000,8 +12171,9 @@
               "text": "A"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ379",
@@ -12031,8 +12203,9 @@
               "text": "World War 2"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ380",
@@ -12062,8 +12235,9 @@
               "text": "Stop the achievement gap between the rich and the poor kids."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ382",
@@ -12093,8 +12267,9 @@
               "text": "Inspire."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ384",
@@ -12124,8 +12299,9 @@
               "text": "Vocabulary skills leads to later success."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ381",
@@ -12155,8 +12331,8 @@
               "text": "A"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ383",
@@ -12186,8 +12362,9 @@
               "text": "Learning gaps can be noticed from a very young age ( preschool )."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ385",
@@ -12218,7 +12395,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "No exact choice; vocabulary-gap study closest to A.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ386",
@@ -12248,8 +12427,8 @@
               "text": "World War 2"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ388",
@@ -12279,8 +12458,8 @@
               "text": "After World War 2 / ( 1951) (you'll get one for them"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ390",
@@ -12311,7 +12490,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ392",
@@ -12341,8 +12521,9 @@
               "text": "World war 1"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ387",
@@ -12372,8 +12553,8 @@
               "text": "The Marine organisms had radioactivity from the ship remains"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ389",
@@ -12403,8 +12584,9 @@
               "text": "repaired"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ391",
@@ -12434,8 +12616,9 @@
               "text": "It was destroyed"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ393",
@@ -12465,8 +12648,10 @@
               "text": "69."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "note": "69 care homes participated.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ395",
@@ -12496,8 +12681,8 @@
               "text": "A"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ394",
@@ -12527,8 +12712,8 @@
               "text": "B"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ396",
@@ -12559,7 +12744,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         }
       ],
       "takeaways": [
@@ -12668,7 +12854,7 @@
               "text": "Coin : Minting"
             }
           ],
-          "correctLabel": "C",
+          "correctLabel": "D",
           "answerSource": "review-box"
         },
         {
@@ -13257,7 +13443,7 @@
               "text": "( sleeping , repair )"
             }
           ],
-          "correctLabel": "A",
+          "correctLabel": "B",
           "answerSource": "review-box"
         },
         {
@@ -13288,7 +13474,7 @@
               "text": "( circle , never )"
             }
           ],
-          "correctLabel": "A",
+          "correctLabel": "C",
           "answerSource": "review-box"
         },
         {
@@ -13350,8 +13536,10 @@
               "text": "speech : bitterness"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "B and C identical; truth/bitterness fits.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ426",
@@ -13382,7 +13570,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "A and D identical.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ428",
@@ -13413,7 +13603,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "A and D identical.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ430",
@@ -13443,8 +13635,10 @@
               "text": "( back, extension )"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "B and D identical.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ432",
@@ -13474,8 +13668,10 @@
               "text": "vertical , mammals"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "note": "A and C identical.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ417",
@@ -13567,7 +13763,7 @@
               "text": "comfort : business"
             }
           ],
-          "correctLabel": "B",
+          "correctLabel": "C",
           "answerSource": "review-box"
         },
         {
@@ -13598,7 +13794,7 @@
               "text": "fall, out"
             }
           ],
-          "correctLabel": "B",
+          "correctLabel": "C",
           "answerSource": "review-box"
         },
         {
@@ -13629,8 +13825,10 @@
               "text": "equipment, business"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "note": "C and D identical.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ427",
@@ -13660,8 +13858,10 @@
               "text": "( letter, erase )"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "B and C identical.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ429",
@@ -13691,8 +13891,10 @@
               "text": "( fall, out )"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "B and D identical.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ431",
@@ -13723,7 +13925,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "A and D identical.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ433",
@@ -13753,8 +13957,8 @@
               "text": "Stars can be classified based on colors and size"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ435",
@@ -13784,8 +13988,8 @@
               "text": "fall, out"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ434",
@@ -13815,8 +14019,8 @@
               "text": "fall, out"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ436",
@@ -13846,8 +14050,10 @@
               "text": "The camera"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "note": "'it' = the camera.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ437",
@@ -13877,8 +14083,8 @@
               "text": "Sin : Vice"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ439",
@@ -13908,8 +14114,8 @@
               "text": "Because they had no problems"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ441",
@@ -13939,8 +14145,9 @@
               "text": "Because people are realizing the limitations of science."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ438",
@@ -13971,7 +14178,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ440",
@@ -14001,8 +14209,9 @@
               "text": "Necklace: Diamond"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ442",
@@ -14033,7 +14242,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "Few practitioners DO regard therapies as substitutes — matches 'few' clause.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ444",
@@ -14063,8 +14274,8 @@
               "text": "Stars can be classified based on colors and size"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ446",
@@ -14094,8 +14305,9 @@
               "text": "Stars can be classified based on colors and size"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ448",
@@ -14125,8 +14337,9 @@
               "text": "vertical , mammals"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ443",
@@ -14156,8 +14369,8 @@
               "text": "Are banned by the WHO."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ445",
@@ -14187,8 +14400,9 @@
               "text": "Attending, Duration"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ447",
@@ -14218,8 +14432,9 @@
               "text": "comfort , health"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ449",
@@ -14249,8 +14464,9 @@
               "text": "Herbal Medicine."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ450",
@@ -14280,8 +14496,8 @@
               "text": "Writers sometimes don't finish their work"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ451",
@@ -14311,8 +14527,8 @@
               "text": "Writing is a simple task"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ452",
@@ -14342,8 +14558,8 @@
               "text": "Rice: Wheat"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ453",
@@ -14373,8 +14589,8 @@
               "text": "Sword : Saber"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         }
       ],
       "takeaways": [
@@ -15036,8 +15252,8 @@
               "text": "delivery"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ478",
@@ -15067,8 +15283,8 @@
               "text": "sunshine"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ480",
@@ -15098,8 +15314,8 @@
               "text": "broadcast"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ482",
@@ -15129,8 +15345,8 @@
               "text": "reveal"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ484",
@@ -15160,8 +15376,10 @@
               "text": "chairs"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "note": "Unclear planted error; 'crafted' weakest.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ471",
@@ -15285,7 +15503,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "'fortunately' should be 'fundamentally'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ479",
@@ -15316,7 +15536,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "'accidentally globalized' odd but kept.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ481",
@@ -15346,8 +15568,8 @@
               "text": "masts"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ483",
@@ -15378,7 +15600,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "'in conclusion' should be 'in contrast'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ485",
@@ -15409,7 +15633,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "'rejected by 8ft wall' should be 'enclosed/surrounded'.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ486",
@@ -15439,8 +15665,9 @@
               "text": "Idea"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ488",
@@ -15470,8 +15697,8 @@
               "text": "Drink."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ490",
@@ -15501,8 +15728,9 @@
               "text": "Before they were using it for treatment."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ487",
@@ -15532,8 +15760,8 @@
               "text": "A"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ489",
@@ -15564,7 +15792,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ491",
@@ -15594,8 +15823,8 @@
               "text": "They didn't have the ability to move in ways other than the basic routine"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ493",
@@ -15626,7 +15855,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ495",
@@ -15656,8 +15886,9 @@
               "text": "1902"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ492",
@@ -15688,7 +15919,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ494",
@@ -15719,7 +15951,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ496",
@@ -15749,8 +15982,9 @@
               "text": "the specials forces"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ497",
@@ -15780,8 +16014,8 @@
               "text": "being in the zone"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ499",
@@ -15811,8 +16045,8 @@
               "text": "Flow can be seen positively, hyper can be seen negatively"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ501",
@@ -15842,8 +16076,9 @@
               "text": "Nut : Shell"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ503",
@@ -15874,7 +16109,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ498",
@@ -15904,8 +16140,8 @@
               "text": "Because OT rejects flow"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ500",
@@ -15935,8 +16171,9 @@
               "text": "being carried away"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ502",
@@ -15967,7 +16204,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ504",
@@ -15998,7 +16236,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "No clean choice; 'Idea' least bad.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ505",
@@ -16028,8 +16268,8 @@
               "text": "The steam powered approved in 1830."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ507",
@@ -16059,8 +16299,9 @@
               "text": "Pool : Swim"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ506",
@@ -16090,8 +16331,8 @@
               "text": "Definition: Dictionary"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ508",
@@ -16121,8 +16362,9 @@
               "text": "The importance of nature."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         }
       ],
       "takeaways": [
@@ -16930,7 +17172,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ539",
@@ -16960,8 +17203,9 @@
               "text": "absent/lack"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ541",
@@ -16991,8 +17235,9 @@
               "text": "Culture, Challenges"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ543",
@@ -17022,8 +17267,9 @@
               "text": "Because of the militant groups"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ545",
@@ -17053,8 +17299,9 @@
               "text": "Brain : Ideas"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ530",
@@ -17208,8 +17455,10 @@
               "text": "country: cities"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "'bundle up in clothes' fits winter.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ540",
@@ -17240,7 +17489,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ542",
@@ -17271,7 +17521,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ544",
@@ -17301,8 +17552,9 @@
               "text": "Vacation, Happy"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ546",
@@ -17332,8 +17584,9 @@
               "text": "Wound: Stitches"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ547",
@@ -17363,8 +17616,8 @@
               "text": "absent/lack"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ549",
@@ -17394,8 +17647,8 @@
               "text": "to build hotels"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ551",
@@ -17425,8 +17678,9 @@
               "text": "in London"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ553",
@@ -17456,8 +17710,9 @@
               "text": "She regrets going there"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ548",
@@ -17487,8 +17742,8 @@
               "text": "It wasn't exciting enough"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ550",
@@ -17518,8 +17773,9 @@
               "text": "Not a lot of people go to football matches like before"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ552",
@@ -17549,8 +17805,9 @@
               "text": "Because it's not secure"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ554",
@@ -17580,8 +17837,9 @@
               "text": "hard : difficult"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ555",
@@ -17611,8 +17869,8 @@
               "text": "usual/sharp"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ557",
@@ -17642,8 +17900,8 @@
               "text": "Wet: Moist"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ559",
@@ -17673,8 +17931,9 @@
               "text": "Exciting"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ561",
@@ -17705,7 +17964,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ556",
@@ -17735,8 +17995,8 @@
               "text": "sit in the front row"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ558",
@@ -17766,8 +18026,9 @@
               "text": "business/born"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ560",
@@ -17797,8 +18058,9 @@
               "text": "didn't score a single goal"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ562",
@@ -17828,8 +18090,9 @@
               "text": "Make the field secure"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "med"
         }
       ],
       "takeaways": [
@@ -18517,8 +18780,8 @@
               "text": "environmental"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ588",
@@ -18549,7 +18812,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "'impulse' should be 'impact'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ590",
@@ -18579,8 +18844,8 @@
               "text": "Whereas"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ592",
@@ -18610,8 +18875,8 @@
               "text": "clues"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ594",
@@ -18641,8 +18906,10 @@
               "text": "levels"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "Sentence garbled; 'patterns' weakest collocation.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ581",
@@ -18765,8 +19032,8 @@
               "text": "money"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ589",
@@ -18796,8 +19063,8 @@
               "text": "work"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ591",
@@ -18827,8 +19094,8 @@
               "text": "recognizing"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ593",
@@ -18858,8 +19125,8 @@
               "text": "different"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ595",
@@ -18889,8 +19156,10 @@
               "text": "knew"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "note": "'couldn't consider' should be 'concentrate'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ596",
@@ -18920,8 +19189,8 @@
               "text": "The diversity of currencies"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ598",
@@ -18952,7 +19221,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ600",
@@ -18983,7 +19253,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ597",
@@ -19013,8 +19284,8 @@
               "text": "Conventional"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ599",
@@ -19045,7 +19316,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ601",
@@ -19076,7 +19348,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ603",
@@ -19106,8 +19379,8 @@
               "text": "sympathetic"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ605",
@@ -19137,8 +19410,10 @@
               "text": "very expensive."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "note": "Sleep-deprivation cost; 'very expensive' best available.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ607",
@@ -19168,8 +19443,9 @@
               "text": "Rarely : Frequently"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ609",
@@ -19199,8 +19475,9 @@
               "text": "Medical doctor"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ611",
@@ -19231,7 +19508,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ602",
@@ -19261,8 +19539,8 @@
               "text": "Help is near"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ604",
@@ -19292,8 +19570,9 @@
               "text": "Has increased substantially over the years"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ606",
@@ -19324,7 +19603,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ608",
@@ -19354,8 +19634,9 @@
               "text": "Runway : Land"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ610",
@@ -19385,8 +19666,9 @@
               "text": "Jayne risks being late to work to allow her daughter to sleep"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ612",
@@ -19416,8 +19698,9 @@
               "text": "Garment : Wear"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ613",
@@ -19447,8 +19730,8 @@
               "text": "dominated her mother's life/ Jayne life"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ615",
@@ -19479,7 +19762,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ617",
@@ -19509,8 +19793,10 @@
               "text": "Monetary Systems"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "note": "Referent unclear from truncated passage.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ614",
@@ -19541,7 +19827,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ616",
@@ -19571,8 +19858,10 @@
               "text": "Cotton : Shirt"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "Best available for psychology-books passage.",
+          "confidence": "low"
         }
       ],
       "takeaways": [
@@ -19686,7 +19975,7 @@
               "text": "- Pearls: Shelling"
             }
           ],
-          "correctLabel": "A",
+          "correctLabel": "D",
           "answerSource": "review-box"
         },
         {
@@ -20151,7 +20440,7 @@
               "text": "Archaeologists : conditions"
             }
           ],
-          "correctLabel": "A",
+          "correctLabel": "B",
           "answerSource": "review-box"
         },
         {
@@ -20213,7 +20502,7 @@
               "text": "expressed : suited"
             }
           ],
-          "correctLabel": "A",
+          "correctLabel": "B",
           "answerSource": "review-box"
         },
         {
@@ -20275,8 +20564,8 @@
               "text": "threat"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ644",
@@ -20306,8 +20595,10 @@
               "text": "following"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "'weaknesses' is the error — should be 'jargon'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ646",
@@ -20338,7 +20629,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "'erratically' wrong — sound travels predictably.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ648",
@@ -20368,8 +20661,8 @@
               "text": "stifled"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ650",
@@ -20399,8 +20692,10 @@
               "text": "flexible"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "Unclear; 'patterns' weakest.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ635",
@@ -20430,7 +20725,7 @@
               "text": "The coming market of multinational"
             }
           ],
-          "correctLabel": "A",
+          "correctLabel": "B",
           "answerSource": "review-box"
         },
         {
@@ -20492,7 +20787,7 @@
               "text": "training, determined"
             }
           ],
-          "correctLabel": "C",
+          "correctLabel": "D",
           "answerSource": "review-box"
         },
         {
@@ -20523,7 +20818,7 @@
               "text": "Computers : Dedication"
             }
           ],
-          "correctLabel": "A",
+          "correctLabel": "B",
           "answerSource": "review-box"
         },
         {
@@ -20554,8 +20849,8 @@
               "text": "organisms"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ645",
@@ -20585,8 +20880,8 @@
               "text": "chief"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ647",
@@ -20616,8 +20911,8 @@
               "text": "longer"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ649",
@@ -20647,8 +20942,8 @@
               "text": "Greeks"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ651",
@@ -20678,8 +20973,10 @@
               "text": "cursory"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "note": "Unclear; 'cursory' (hasty) vs century of investigation is odd.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ652",
@@ -20709,8 +21006,8 @@
               "text": "Space Museum"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ654",
@@ -20740,8 +21037,8 @@
               "text": "Whisper Quietly"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ656",
@@ -20771,8 +21068,9 @@
               "text": "- Turtle: Shell"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ653",
@@ -20802,8 +21100,8 @@
               "text": "Landers"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ655",
@@ -20833,8 +21131,9 @@
               "text": "A museum"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ657",
@@ -20864,8 +21163,8 @@
               "text": "Sleeping in caves"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ658",
@@ -20896,7 +21195,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "Passage context unclear (echolocation?).",
+          "confidence": "low"
         },
         {
           "id": "ZZQ659",
@@ -20926,8 +21227,8 @@
               "text": "The kids who did not eat the marshmallow at once."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ660",
@@ -20957,8 +21258,8 @@
               "text": "Discrimination, because they were forbidden from speaking their own language."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ661",
@@ -20989,7 +21290,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ663",
@@ -21019,8 +21321,8 @@
               "text": "Foreign investments in the US"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ662",
@@ -21050,8 +21352,8 @@
               "text": "bulge"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ664",
@@ -21081,8 +21383,9 @@
               "text": "It increased by 9.1%"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ665",
@@ -21113,7 +21416,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "Unclear which passage this belongs to.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ666",
@@ -21143,8 +21448,8 @@
               "text": "hesitant, suited"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ667",
@@ -21175,7 +21480,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ669",
@@ -21205,8 +21511,8 @@
               "text": "Notched"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ671",
@@ -21236,8 +21542,9 @@
               "text": "illusion"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ673",
@@ -21267,8 +21574,9 @@
               "text": "completely unrestricted."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ668",
@@ -21298,8 +21606,8 @@
               "text": "Language has no relation to herding."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ670",
@@ -21329,8 +21637,10 @@
               "text": "becoming one with the herd."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "note": "Best available; passage stresses herd-life bond.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ672",
@@ -21360,8 +21670,10 @@
               "text": "His office job."
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "B and C near-duplicates.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ674",
@@ -21391,8 +21703,9 @@
               "text": "Discrimination"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         }
       ],
       "takeaways": [
@@ -22179,7 +22492,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ704",
@@ -22209,8 +22523,9 @@
               "text": "Gasp: Surprise"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ706",
@@ -22241,7 +22556,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "No clean fit; 'versed' least bad.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ708",
@@ -22271,8 +22588,8 @@
               "text": "qualified"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ710",
@@ -22302,8 +22619,8 @@
               "text": "required"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ712",
@@ -22333,8 +22650,8 @@
               "text": "probably"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ714",
@@ -22364,8 +22681,8 @@
               "text": "exertion"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ695",
@@ -22519,8 +22836,9 @@
               "text": "Traditional Cowboys"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ705",
@@ -22550,8 +22868,9 @@
               "text": "lose, minor"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ707",
@@ -22581,8 +22900,8 @@
               "text": "extension"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ709",
@@ -22613,7 +22932,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "'solution' weakest; consistent with similar item.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ711",
@@ -22644,7 +22965,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "'supplied' should be 'disaster'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ713",
@@ -22675,7 +22998,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "'environment' should be 'Earth'.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ715",
@@ -22705,8 +23030,10 @@
               "text": "additional"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "note": "'a additional' should be 'a difference/makes a difference'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ716",
@@ -22736,8 +23063,8 @@
               "text": "As old as American cowboys"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ718",
@@ -22767,8 +23094,8 @@
               "text": "manager"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ720",
@@ -22798,8 +23125,10 @@
               "text": "Transmitted, infected"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "note": "'their herding skills' = the vaqueros'.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ722",
@@ -22829,8 +23158,9 @@
               "text": "It has become widely recognized in mainland America"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ724",
@@ -22860,8 +23190,9 @@
               "text": "C"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ726",
@@ -22891,8 +23222,9 @@
               "text": "Cowboys"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ717",
@@ -22922,8 +23254,8 @@
               "text": "Cowboy heritage"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ719",
@@ -22953,8 +23285,9 @@
               "text": "Teacher"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ721",
@@ -22984,8 +23317,9 @@
               "text": "it wasn't enough for a cowboy to live off"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ723",
@@ -23015,8 +23349,10 @@
               "text": "Improved"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "'thrive' = flourish; 'Increased' closest.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ725",
@@ -23046,8 +23382,9 @@
               "text": "Cowboy heritage"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ727",
@@ -23077,8 +23414,9 @@
               "text": "As old as American cowboys"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "low"
         },
         {
           "id": "ZZQ728",
@@ -23108,8 +23446,8 @@
               "text": "numerous"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ730",
@@ -23139,8 +23477,8 @@
               "text": "inexplicable"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ729",
@@ -23170,8 +23508,8 @@
               "text": "looking up to parents"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ731",
@@ -23201,8 +23539,9 @@
               "text": "discussions, comfortable"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ732",
@@ -23232,8 +23571,8 @@
               "text": "Increased"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ734",
@@ -23263,8 +23602,8 @@
               "text": "Cause"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ736",
@@ -23294,8 +23633,9 @@
               "text": "Dr Richard was the first person to do the study"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ738",
@@ -23325,8 +23665,9 @@
               "text": "In the early stages of life"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ733",
@@ -23356,8 +23697,8 @@
               "text": "B"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ735",
@@ -23387,8 +23728,9 @@
               "text": "C"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ737",
@@ -23418,8 +23760,9 @@
               "text": "Stop using antibacterial soap"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "low"
         },
         {
           "id": "ZZQ739",
@@ -23450,7 +23793,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "'They' = the researchers; 'Research' closest.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ740",
@@ -23480,8 +23825,8 @@
               "text": "one of the reasons"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ742",
@@ -23511,8 +23856,8 @@
               "text": "coral"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ741",
@@ -23542,8 +23887,8 @@
               "text": "starfish"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         }
       ],
       "takeaways": [
@@ -24226,8 +24571,9 @@
               "text": "Car / night"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ769",
@@ -24257,8 +24603,9 @@
               "text": "longevity / gives"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ771",
@@ -24288,8 +24635,9 @@
               "text": "Science / breath"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ773",
@@ -24319,8 +24667,9 @@
               "text": "Memories / Peace"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ760",
@@ -24474,8 +24823,9 @@
               "text": "present / full"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ770",
@@ -24505,8 +24855,9 @@
               "text": "letter : character"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ772",
@@ -24537,7 +24888,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ774",
@@ -24567,8 +24919,9 @@
               "text": "Ends/resolution"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ775",
@@ -24599,7 +24952,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ777",
@@ -24629,8 +24983,8 @@
               "text": "Season: Year"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ779",
@@ -24660,8 +25014,10 @@
               "text": "Notebook / time"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "No choice matches (trash dumping/acid rain); least bad.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ781",
@@ -24691,8 +25047,10 @@
               "text": "global warming"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "note": "'jeopardy' = risk/danger; B closest in context.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ783",
@@ -24722,8 +25080,10 @@
               "text": "mostly scientific"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "note": "Truncated passage; medical advance → healthier people best guess.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ785",
@@ -24753,8 +25113,9 @@
               "text": "Science / breath"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ787",
@@ -24785,7 +25146,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ776",
@@ -24816,7 +25178,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ778",
@@ -24847,7 +25210,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ780",
@@ -24878,7 +25242,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ782",
@@ -24908,8 +25273,9 @@
               "text": "absent / lack"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ784",
@@ -24940,7 +25306,9 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "note": "Uncertain; seawater is salty.",
+          "confidence": "low"
         },
         {
           "id": "ZZQ786",
@@ -24970,8 +25338,9 @@
               "text": "Decrease of freshwater"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ788",
@@ -25001,8 +25370,8 @@
               "text": "mostly mathematical"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ790",
@@ -25032,8 +25401,8 @@
               "text": "Decrease of freshwater"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "B",
+          "answerSource": "review-box"
         },
         {
           "id": "ZZQ792",
@@ -25063,8 +25432,9 @@
               "text": "They were too fast"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ794",
@@ -25094,8 +25464,9 @@
               "text": "absent / lack"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ796",
@@ -25125,8 +25496,9 @@
               "text": "Arab dhows and their contributions to trade"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "D",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ798",
@@ -25156,8 +25528,9 @@
               "text": "Risky"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ789",
@@ -25188,7 +25561,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ791",
@@ -25218,8 +25592,10 @@
               "text": "He took ideas from the Arabs"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "note": "Lateen sails let ships sail against the wind.",
+          "confidence": "med"
         },
         {
           "id": "ZZQ793",
@@ -25249,8 +25625,9 @@
               "text": "Salty water"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ795",
@@ -25280,8 +25657,9 @@
               "text": "Because of its maneuvering"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "confidence": "high"
         },
         {
           "id": "ZZQ797",
@@ -25312,7 +25690,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "answerSource": "manual_review",
+          "confidence": "med"
         },
         {
           "id": "ZZQ799",
@@ -25342,8 +25721,10 @@
               "text": "Austerity / Prosperity"
             }
           ],
-          "correctLabel": "A",
-          "answerSource": "inferred_fallback"
+          "correctLabel": "C",
+          "answerSource": "manual_review",
+          "note": "'It' = the dhow (a vessel); closest choice.",
+          "confidence": "low"
         }
       ],
       "takeaways": [
