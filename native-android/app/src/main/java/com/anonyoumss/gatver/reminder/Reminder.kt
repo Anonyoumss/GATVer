@@ -77,32 +77,37 @@ object Reminder {
         )
     }
 
-    /** Pick the most relevant reminder for the user's current state. */
+    /** Pick a random relevant reminder for the user's current state. */
     fun messageFor(store: Store): Pair<String, String> {
         val today = LocalDate.now().toString()
         val paused = store.pausedQuizzes.size
         if (paused > 0) {
+            // A paused test always wins — it is the most actionable reminder.
             return "Paused test waiting" to
                 "You have $paused paused test${if (paused == 1) "" else "s"} unfinished. " +
                 "Your future depends on this — this is your only chance. Resume it now."
         }
+        val candidates = mutableListOf<Pair<String, String>>()
         val profile = store.profile
         val attemptedToday = store.attempts.any { it.completedAt.take(10) == today }
         if (profile != null && profile.streakDays > 0 && !attemptedToday) {
-            return "Keep your ${profile.streakDays}-day streak alive" to
+            candidates += "Keep your ${profile.streakDays}-day streak alive" to
                 "One quiz today extends your streak to ${profile.streakDays + 1} days. Do not break the chain."
         }
         val plan = store.plan
         if (plan != null) {
             val dueToday = plan.tasks.count { !it.completed && it.dateISO.take(10) <= today }
             if (dueToday > 0) {
-                return "Your study plan is waiting" to
+                candidates += "Your study plan is waiting" to
                     "$dueToday task${if (dueToday == 1) "" else "s"} due or overdue. " +
                     "Your exam date is ${plan.examDate} — every rep counts."
             }
         }
         val dayOfYear = LocalDate.now().dayOfYear
-        return "GATVer" to MOTIVATION[dayOfYear % MOTIVATION.size]
+        candidates += "GATVer" to MOTIVATION[dayOfYear % MOTIVATION.size]
+        candidates += "GATVer" to MOTIVATION[(dayOfYear * 7 + 3) % MOTIVATION.size]
+
+        return candidates.random()
     }
 
     fun post(context: Context, store: Store) {

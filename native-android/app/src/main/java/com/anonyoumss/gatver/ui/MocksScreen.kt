@@ -12,12 +12,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.anonyoumss.gatver.data.*
 import com.anonyoumss.gatver.quiz.buildMock48
 
 /** Full 48-question mock exams. */
 @Composable
 fun MocksScreen(app: GatAppState) {
     val timed = app.settings.timedMode
+    val scores = remember(app.attempts) {
+        app.attempts.filter { it.kind == QuizModeKind.mock48 && it.mockIndex != null }
+            .groupBy { it.mockIndex!! }
+            .mapValues { (_, list) ->
+                Pair(list.first().accuracy, list.maxOf { it.accuracy })
+            }
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -48,9 +56,15 @@ fun MocksScreen(app: GatAppState) {
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text("Mock Exam ${i + 1}", fontWeight = FontWeight.SemiBold)
-                        Text("48 questions · ${if (timed) "48 min" else "Untimed"}",
+                        val sc = scores[i]
+                        Text(
+                            buildString {
+                                append("48 questions · ${if (timed) "48 min" else "Untimed"}")
+                                if (sc != null) append(" · Best ${sc.second}% · Last ${sc.first}%")
+                            },
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                     MaterialIcon(Icons.byName("play_arrow") ?: 0,
                         tint = MaterialTheme.colorScheme.primary, sizeSp = 20)

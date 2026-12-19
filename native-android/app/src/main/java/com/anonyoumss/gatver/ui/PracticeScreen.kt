@@ -27,6 +27,7 @@ private val typeIcons = mapOf(
 
 @Composable
 fun PracticeScreen(app: GatAppState) {
+    var showStreakInfo by remember { mutableStateOf(false) }
     val stats = remember(app.attempts, app.mistakes) {
         computeModuleStats(app.attempts, app.mistakes)
     }
@@ -52,7 +53,7 @@ fun PracticeScreen(app: GatAppState) {
                 app.profile?.let { p ->
                     if (p.streakDays > 0) {
                         AssistChip(
-                            onClick = {},
+                            onClick = { showStreakInfo = true },
                             label = { Text("${p.streakDays} day streak") },
                             leadingIcon = { MaterialIcon(Icons.byName("local_fire_department") ?: 0, sizeSp = 18, tint = MaterialTheme.colorScheme.primary) },
                         )
@@ -80,6 +81,8 @@ fun PracticeScreen(app: GatAppState) {
                 }
             }
         }
+
+        item { TodayTasksCard(app) }
 
         if (app.pausedQuizzes.isNotEmpty()) {
             item {
@@ -113,6 +116,63 @@ fun PracticeScreen(app: GatAppState) {
             val st = statById[mod.id]
             ModuleCard(app, mod, st)
         }
+    }
+
+    if (showStreakInfo) {
+        val dates = Streak.allActiveDates(app.profile, app.attempts)
+        val longest = maxOf(app.profile?.longestStreak ?: 0, Streak.longestStreak(dates))
+        val cur = Streak.currentStreak(dates)
+        AlertDialog(
+            onDismissRequest = { showStreakInfo = false },
+            confirmButton = { TextButton(onClick = { showStreakInfo = false }) { Text("Close") } },
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    MaterialIcon(Icons.byName("local_fire_department") ?: 0,
+                        tint = MaterialTheme.colorScheme.primary, sizeSp = 24)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Your Streak")
+                }
+            },
+            text = {
+                Column {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        StreakStat("Current", "$cur d", Modifier.weight(1f))
+                        StreakStat("Longest", "$longest d", Modifier.weight(1f))
+                        StreakStat("Active days", "${dates.size}", Modifier.weight(1f))
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    Text("LAST 30 DAYS", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(8.dp))
+                    val today = java.time.LocalDate.now()
+                    Column {
+                        (4 downTo 0).forEach { week ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                (0 until 7).forEach { dow ->
+                                    val day = today.minusDays(((week * 7) + (6 - dow)).toLong())
+                                    val active = day.toString() in dates
+                                    Box(
+                                        Modifier.size(30.dp).clip(RoundedCornerShape(7.dp))
+                                            .background(
+                                                if (active) MaterialTheme.colorScheme.primary
+                                                else MaterialTheme.colorScheme.surfaceContainerHigh),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        if (active) MaterialIcon(Icons.byName("check") ?: 0,
+                                            sizeSp = 14, tint = MaterialTheme.colorScheme.onPrimary)
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(6.dp))
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Text("Finish any quiz on a day to keep the chain alive.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+        )
     }
 }
 
@@ -194,5 +254,20 @@ private fun ModuleCard(app: GatAppState, mod: GatModule, st: ModuleStat?) {
                 }
             }
         }
+    }
+
+}
+
+@Composable
+private fun StreakStat(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier.clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text(label, style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

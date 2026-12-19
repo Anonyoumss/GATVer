@@ -1,7 +1,11 @@
 package com.anonyoumss.gatver.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -18,6 +22,8 @@ import com.anonyoumss.gatver.quiz.buildMistakeQuiz
 fun MistakesScreen(app: GatAppState) {
     var moduleFilter by remember { mutableStateOf<String?>(null) }
     var repeatOnly by remember { mutableStateOf(false) }
+    var checked by remember { mutableStateOf(setOf<String>()) }
+    var picks by remember { mutableStateOf(mapOf<String, String>()) }
 
     val filtered = remember(app.mistakes, moduleFilter, repeatOnly) {
         app.mistakes.values.filter { m ->
@@ -66,6 +72,19 @@ fun MistakesScreen(app: GatAppState) {
 
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = {
+                        if (checked.isNotEmpty()) {
+                            app.startQuiz(buildMistakeQuiz(checked.toList(), timed, false))
+                        }
+                    },
+                    enabled = checked.isNotEmpty(),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    MaterialIcon(Icons.byName("playlist_add") ?: 0, sizeSp = 18)
+                    Spacer(Modifier.width(6.dp))
+                    Text("Selected (${checked.size})")
+                }
                 Button(
                     onClick = { if (filteredIds.isNotEmpty()) app.startQuiz(buildMistakeQuiz(filteredIds, timed, repeatOnly)) },
                     enabled = filteredIds.isNotEmpty(),
@@ -73,13 +92,14 @@ fun MistakesScreen(app: GatAppState) {
                 ) {
                     MaterialIcon(Icons.byName("school") ?: 0, sizeSp = 18)
                     Spacer(Modifier.width(6.dp))
-                    Text("Quiz ${filteredIds.size} mistakes")
+                    Text("Filtered (${filteredIds.size})")
                 }
-                if (repeatIds.isNotEmpty()) {
-                    OutlinedButton(onClick = {
-                        app.startQuiz(buildMistakeQuiz(repeatIds, timed, true))
-                    }) { Text("Repeat only") }
-                }
+            }
+            if (repeatIds.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = {
+                    app.startQuiz(buildMistakeQuiz(repeatIds, timed, true))
+                }) { Text("Repeat mistakes only (${repeatIds.size})") }
             }
         }
 
@@ -95,12 +115,19 @@ fun MistakesScreen(app: GatAppState) {
         items(filtered, key = { it.questionId }) { m ->
             val q = Bank.questionsById[m.questionId] ?: return@items
             val mod = Bank.moduleById(q.moduleId)
+            val pick = picks[m.questionId]
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(Modifier.padding(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = m.questionId in checked,
+                            onCheckedChange = { on ->
+                                checked = if (on) checked + m.questionId else checked - m.questionId
+                            },
+                        )
                         AssistChip(
                             onClick = {},
                             label = { Text("Missed ${m.missCount}x", style = MaterialTheme.typography.labelSmall) },
@@ -116,19 +143,58 @@ fun MistakesScreen(app: GatAppState) {
                             "${mod?.let { "M${it.number}" } ?: ""} · ${Bank.typeLabel(q.type)}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.weight(1f),
                         )
+                        if (pick != null) {
+                            Text(
+                                if (pick == q.correctLabel) "Correct!" else "Wrong (ans ${q.correctLabel})",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (pick == q.correctLabel) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.error,
+                            )
+                        }
                     }
-                    Spacer(Modifier.height(6.dp))
                     androidx.compose.material3.Text(
                         htmlToAnnotated(q.promptText.take(200)),
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 3, overflow = TextOverflow.Ellipsis,
                     )
-                    Text(
-                        "You picked: ${m.lastSelectedLabel} · Correct: ${q.correctLabel}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.error,
-                    )
+                    Spacer(Modifier.height(8.dp))
+                    q.choices.forEach { ch ->
+                        val revealed = pick != null
+                        val isCorrect = ch.label == q.correctLabel
+                        val isPicked = pick == ch.label
+                        val bg = when {
+                            revealed && isCorrect -> MaterialTheme.colorScheme.primaryContainer
+                            revealed && isPicked -> MaterialTheme.colorScheme.errorContainer
+                            isPicked -> MaterialTheme.colorScheme.secondaryContainer
+                            else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                        }
+                        Row(
+                            Modifier.fillMaxWidth()
+                                .padding(vertical = 2.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(bg)
+                                .clickable(enabled = !revealed) {
+                                    picks = picks + (m.questionId to ch.label)
+                                }
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(ch.label, fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.labelMedium,
+                                modifier = Modifier.width(24.dp))
+                            Text(ch.text, style = MaterialTheme.typography.bodySmall,
+                                maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                    if (pick == null) {
+                        Text(
+                            "Last time you picked ${m.lastSelectedLabel}. Answer to reveal.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }

@@ -171,7 +171,7 @@ fun PlanScreen(app: GatAppState) {
 }
 
 @Composable
-private fun PlanTaskCard(app: GatAppState, t: StudyTask) {
+internal fun PlanTaskCard(app: GatAppState, t: StudyTask) {
     Card(
         colors = CardDefaults.cardColors(
             containerColor = if (t.completed) MaterialTheme.colorScheme.surfaceContainer
@@ -211,6 +211,67 @@ private fun PlanTaskCard(app: GatAppState, t: StudyTask) {
                     }
                 }
             }) { Text("Start") }
+        }
+    }
+}
+
+/** Compact "what do I do today" card shown on the Practice home screen. */
+@Composable
+fun TodayTasksCard(app: GatAppState) {
+    val plan = app.plan
+    if (plan == null) {
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+            Row(
+                Modifier.fillMaxWidth().padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MaterialIcon(Icons.byName("event_note") ?: 0, sizeSp = 22,
+                    tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("No study plan yet", fontWeight = FontWeight.SemiBold)
+                    Text("Generate one to see today's tasks",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                TextButton(onClick = { app.screen = Screen.Plan }) { Text("Plan") }
+            }
+        }
+        return
+    }
+    val today = LocalDate.now().toString()
+    val todayTasks = plan.tasks.filter { it.dateISO.take(10) == today }
+    val due = plan.tasks.filter { !it.completed && it.dateISO.take(10) <= today }
+    val doneToday = todayTasks.count { it.completed }
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Column(Modifier.padding(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                MaterialIcon(Icons.byName("today") ?: 0, sizeSp = 22,
+                    tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(10.dp))
+                Text("Today's Tasks", fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f))
+                Text("$doneToday/${todayTasks.size}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.height(8.dp))
+            if (due.isEmpty()) {
+                Text(
+                    if (todayTasks.isEmpty()) "Nothing scheduled today — check the Study Plan."
+                    else "All caught up for today. Nice work.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                due.take(4).forEach { PlanTaskCard(app, it) }
+                if (due.size > 4) {
+                    TextButton(onClick = { app.screen = Screen.Plan }) {
+                        Text("…and ${due.size - 4} more in Study Plan")
+                    }
+                }
+            }
         }
     }
 }

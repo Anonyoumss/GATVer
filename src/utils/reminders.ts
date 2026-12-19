@@ -24,7 +24,9 @@ const MOTIVATION = [
  */
 export function reminderFor(input: ReminderInput): [string, string] | null {
   const today = new Date().toISOString().slice(0, 10);
+  const candidates: [string, string][] = [];
 
+  // A paused test always wins — it is the most actionable reminder.
   if (input.pausedQuizzes.length > 0) {
     const n = input.pausedQuizzes.length;
     return [
@@ -36,26 +38,29 @@ export function reminderFor(input: ReminderInput): [string, string] | null {
   const p = input.profile;
   const attemptedToday = input.attempts.some((a) => a.completedAt.slice(0, 10) === today);
   if (p && p.streakDays > 0 && !attemptedToday) {
-    return [
+    candidates.push([
       `Keep your ${p.streakDays}-day streak alive`,
       `One quiz today extends your streak to ${p.streakDays + 1} days. Do not break the chain.`,
-    ];
+    ]);
   }
 
   if (input.plan) {
     const due = input.plan.tasks.filter((t) => !t.completed && t.dateISO.slice(0, 10) <= today);
     if (due.length > 0) {
-      return [
+      candidates.push([
         'Your study plan is waiting',
         `${due.length} task${due.length === 1 ? '' : 's'} due or overdue. Your exam date is ${input.plan.examDate} — every rep counts.`,
-      ];
+      ]);
     }
   }
 
   const dayOfYear = Math.floor(
     (Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000
   );
-  return ['GATVer', MOTIVATION[dayOfYear % MOTIVATION.length]];
+  candidates.push(['GATVer', MOTIVATION[dayOfYear % MOTIVATION.length]]);
+  candidates.push(['GATVer', MOTIVATION[(dayOfYear * 7 + 3) % MOTIVATION.length]]);
+
+  return candidates[Math.floor(Math.random() * candidates.length)];
 }
 
 let lastFiredKey = '';

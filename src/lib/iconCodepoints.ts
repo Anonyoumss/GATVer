@@ -26,6 +26,8 @@ export const ICON_CODEPOINTS: Record<string, number> = {
   "download": 0xe171,
   "drag_indicator": 0xe945,
   "edit": 0xe150,
+  "edit_note": 0xe745,
+  "ink_eraser": 0xe6d0,
   "edit_calendar": 0xe742,
   "error": 0xe000,
   "event": 0xe24f,

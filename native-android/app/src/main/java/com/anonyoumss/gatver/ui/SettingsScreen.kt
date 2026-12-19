@@ -2,6 +2,7 @@ package com.anonyoumss.gatver.ui
 
 import android.content.Context
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -55,6 +56,9 @@ fun SettingsScreen(app: GatAppState) {
     var syncMsg by remember { mutableStateOf<String?>(null) }
     var syncLoading by remember { mutableStateOf(false) }
     var notifDenied by remember { mutableStateOf(false) }
+
+    // System back inside a settings sub-page returns to the menu.
+    BackHandler(enabled = section != null) { section = null }
 
     fun persist() { app.saveSettings(settings) }
 

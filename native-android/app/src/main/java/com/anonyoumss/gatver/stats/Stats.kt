@@ -137,3 +137,36 @@ fun formatDuration(sec: Int): String {
     val s = sec % 60
     return if (h > 0) "%dh %02dm".format(h, m) else "%dm %02ds".format(m, s)
 }
+
+data class ReadinessResult(
+    val score: Int,
+    val label: String,
+    val weakest: List<ModuleStat>,
+    val attemptedModules: Int,
+    val totalModules: Int,
+)
+
+/** Exam readiness — mirrors computeReadiness in src/utils/stats.ts. */
+fun computeReadiness(moduleStats: List<ModuleStat>): ReadinessResult {
+    val attempted = moduleStats.filter { it.attempts > 0 }
+    val total = moduleStats.size.coerceAtLeast(1)
+    if (attempted.isEmpty()) {
+        return ReadinessResult(0, "Not started", emptyList(), 0, total)
+    }
+    val scored = attempted.map { m ->
+        val acc = m.lastAccuracy ?: m.bestAccuracy ?: 0
+        val penalty = minOf(25.0, (m.mistakes.toDouble() / maxOf(m.questionsAnswered, 1)) * 100 * 0.5)
+        m to maxOf(0.0, acc - penalty)
+    }
+    val mean = scored.sumOf { it.second } / scored.size
+    val coverage = attempted.size.toDouble() / total
+    val score = Math.round(mean * (0.35 + 0.65 * coverage)).toInt()
+    val weakest = scored.sortedBy { it.second }.take(3).map { it.first }
+    val label = when {
+        score >= 75 -> "On track"
+        score >= 50 -> "Building"
+        score >= 25 -> "Needs work"
+        else -> "Behind"
+    }
+    return ReadinessResult(score, label, weakest, attempted.size, total)
+}

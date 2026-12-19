@@ -13,12 +13,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.anonyoumss.gatver.data.*
 import com.anonyoumss.gatver.quiz.buildPart24
 
 /** Official 24-question ETEC verbal sections. */
 @Composable
 fun SectionsScreen(app: GatAppState) {
     val timed = app.settings.timedMode
+    // attempts are newest-first → first match per index is the latest score
+    val scores = remember(app.attempts) {
+        app.attempts.filter { it.kind == QuizModeKind.part24 && it.partIndex != null }
+            .groupBy { it.partIndex!! }
+            .mapValues { (_, list) ->
+                Triple(list.first().accuracy, list.maxOf { it.accuracy }, list.size)
+            }
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -49,9 +58,15 @@ fun SectionsScreen(app: GatAppState) {
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text("Verbal Part ${i + 1}", fontWeight = FontWeight.SemiBold)
-                        Text("24 questions · ${if (timed) "24 min" else "Untimed"}",
+                        val sc = scores[i]
+                        Text(
+                            buildString {
+                                append("24 questions · ${if (timed) "24 min" else "Untimed"}")
+                                if (sc != null) append(" · Best ${sc.second}% · Last ${sc.first}%")
+                            },
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                     MaterialIcon(Icons.byName("play_arrow") ?: 0,
                         tint = MaterialTheme.colorScheme.primary, sizeSp = 20)

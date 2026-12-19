@@ -25,6 +25,7 @@ import {
 } from './utils/quizGenerator';
 import {
   computeModuleStats,
+  computeReadiness,
   computeTopicStats,
   computeTrend,
   computeTypeStats,
@@ -70,6 +71,7 @@ import {
 } from './utils/studyPlan';
 import { QuizRunner, type QuizComparison } from './components/QuizRunner';
 import { maybeNotify } from './utils/reminders';
+import { allActiveDates, currentStreak, longestStreak, recordActiveDay } from './utils/streak';
 import { MaterialIcon } from './components/common/MaterialIcon';
 import { HistoryPanel } from './components/HistoryPanel';
 import { BarChart, DonutChart, HBars, TrendChart } from './components/StatsCharts';
@@ -115,11 +117,25 @@ export function App() {
 
   const [mistakeModuleFilter, setMistakeModuleFilter] = useState<string>('all');
   const [mistakeCountFilter, setMistakeCountFilter] = useState<'all' | 'once' | 'repeat'>('all');
+  const [mistakePicks, setMistakePicks] = useState<Record<string, string>>({});
+  const [mistakeChecked, setMistakeChecked] = useState<Set<string>>(new Set());
   const [statsPeriod, setStatsPeriod] = useState<'all' | 'day' | 'week' | 'month'>('all');
   const [statsView, setStatsView] = useState<'trend' | 'bars' | 'donut'>('trend');
 
   const [showMoreSheet, setShowMoreSheet] = useState(false);
+  const [showStreakInfo, setShowStreakInfo] = useState(false);
   const [settingsSection, setSettingsSection] = useState<string | null>(null);
+  // Desktop (sidebar layout) shows every settings section on one page.
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 861px)').matches
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 861px)');
+    const fn = () => setIsDesktop(mq.matches);
+    mq.addEventListener('change', fn);
+    return () => mq.removeEventListener('change', fn);
+  }, []);
+  const settingsAll = isDesktop && settingsSection === null;
   const [legalModal, setLegalModal] = useState<'tos' | 'privacy' | null>(null);
   const [gistStatus, setGistStatus] = useState<string | null>(null);
   const [aiTestStatus, setAiTestStatus] = useState<string | null>(null);
@@ -163,6 +179,23 @@ export function App() {
     setPausedList(loadPausedQuizzes());
     const t = window.setTimeout(() => setLoading(false), 200);
     return () => window.clearTimeout(t);
+  }, []);
+
+  // PWA install prompt capture
+  const [installEvt, setInstallEvt] = useState<{ prompt: () => Promise<void>; userChoice: Promise<unknown> } | null>(null);
+  const [installDismissed, setInstallDismissed] = useState(false);
+  useEffect(() => {
+    const onPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallEvt(e as unknown as { prompt: () => Promise<void>; userChoice: Promise<unknown> });
+    };
+    const onInstalled = () => setInstallEvt(null);
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onPrompt);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
   }, []);
 
   // Reset settings sub-page when switching tabs.
@@ -289,16 +322,7 @@ export function App() {
     syncMistakes(settings, nextMistakes);
 
     if (profile) {
-      const todayISO = new Date().toISOString().slice(0, 10);
-      let streak = profile.streakDays;
-      if (profile.lastActiveDate !== todayISO) {
-        streak += 1;
-      }
-      const nextProf: UserProfile = {
-        ...profile,
-        streakDays: streak,
-        lastActiveDate: todayISO,
-      };
+      const nextProf = recordActiveDay(profile);
       setProfile(nextProf);
       saveProfile(nextProf);
       syncProfile(settings, nextProf);
@@ -543,6 +567,7 @@ export function App() {
   );
   const topicStats = useMemo(() => computeTopicStats(periodAttempts), [periodAttempts]);
   const trendData = useMemo(() => computeTrend(periodAttempts), [periodAttempts]);
+  const readiness = useMemo(() => computeReadiness(moduleStats), [moduleStats]);
 
   const periodCorrectIncorrect = useMemo(() => {
     const correct = periodAttempts.reduce((s, a) => s + a.correctCount, 0);
@@ -558,6 +583,21 @@ export function App() {
       unseen: moduleStats.filter((s) => s.status === 'unseen').length,
     };
   }, [moduleStats]);
+
+  // Best/last scores per part24 and mock48 for card badges (attempts are newest-first).
+  const partMockScores = useMemo(() => {
+    const parts = new Map<number, { best: number; last: number; count: number }>();
+    const mocks = new Map<number, { best: number; last: number; count: number }>();
+    for (const a of attempts) {
+      const target = a.kind === 'part24' ? parts : a.kind === 'mock48' ? mocks : null;
+      const idx = a.kind === 'part24' ? a.partIndex : a.mockIndex;
+      if (!target || idx == null) continue;
+      const cur = target.get(idx);
+      if (!cur) target.set(idx, { best: a.accuracy, last: a.accuracy, count: 1 });
+      else target.set(idx, { best: Math.max(cur.best, a.accuracy), last: cur.last, count: cur.count + 1 });
+    }
+    return { parts, mocks };
+  }, [attempts]);
 
   const sessionComparison = useMemo((): QuizComparison | null => {
     if (!activeSession) return null;
@@ -618,12 +658,25 @@ export function App() {
             <span className="display-font" style={{ fontWeight: 800, fontSize: '1.25rem' }}>
               GATVer
             </span>
-            <span className="chip chip-primary" style={{ color: 'var(--md-sys-color-primary)' }}>
+            <button
+              className="chip chip-primary"
+              onClick={() => setShowStreakInfo(true)}
+              style={{ border: 'none', cursor: 'pointer', color: 'var(--md-sys-color-primary)' }}
+              data-tip="View streak details"
+            >
               <MaterialIcon name="local_fire_department" size={14} filled /> {profile.streakDays}d
-            </span>
+            </button>
           </div>
           <div style={{ fontSize: '0.85rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
             Streak: <strong>{profile.streakDays} days</strong>
+            {' · '}
+            <button
+              className="btn btn-ghost"
+              style={{ padding: 0, fontSize: 'inherit', color: 'var(--md-sys-color-primary)' }}
+              onClick={() => setShowStreakInfo(true)}
+            >
+              details
+            </button>
           </div>
 
           {!activeSession && (
@@ -789,6 +842,91 @@ export function App() {
             >
               {tab === 'modules' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                  {installEvt && !installDismissed && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="card"
+                      style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px' }}
+                    >
+                      <MaterialIcon name="download" size={26} />
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <strong>Install GATVer</strong>
+                        <div style={{ fontSize: '0.82rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                          Add it to your home screen for one-tap access — works offline.
+                        </div>
+                      </div>
+                      <button
+                        className="btn btn-primary"
+                        onClick={async () => {
+                          await installEvt.prompt();
+                          setInstallEvt(null);
+                        }}
+                      >
+                        Install
+                      </button>
+                      <button
+                        className="btn"
+                        aria-label="Dismiss install prompt"
+                        onClick={() => setInstallDismissed(true)}
+                      >
+                        <MaterialIcon name="close" size={16} />
+                      </button>
+                    </motion.div>
+                  )}
+                  {plan && (() => {
+                    const todayISO = new Date().toISOString().slice(0, 10);
+                    const todayTasks = plan.tasks.filter((t) => t.dateISO.slice(0, 10) === todayISO);
+                    const due = plan.tasks.filter((t) => !t.completed && t.dateISO.slice(0, 10) <= todayISO);
+                    const doneToday = todayTasks.filter((t) => t.completed).length;
+                    return (
+                      <motion.div
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="card"
+                        style={{ padding: '14px 16px' }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                          <MaterialIcon name="today" size={22} />
+                          <strong style={{ flex: 1 }}>Today's Tasks</strong>
+                          <span className="chip" style={{ color: 'var(--md-sys-color-primary)' }}>
+                            {doneToday}/{todayTasks.length}
+                          </span>
+                        </div>
+                        {due.length === 0 ? (
+                          <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                            {todayTasks.length === 0
+                              ? 'Nothing scheduled today — check the Study Plan.'
+                              : 'All caught up for today. Nice work.'}
+                          </p>
+                        ) : (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                            {due.slice(0, 4).map((t) => (
+                              <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                <input
+                                  type="checkbox"
+                                  checked={t.completed}
+                                  onChange={() => handleToggleTask(t.id)}
+                                  aria-label={`Toggle ${t.title}`}
+                                />
+                                <span style={{ flex: 1, fontSize: '0.88rem', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                  {t.title}
+                                </span>
+                                <button className="btn btn-tonal" style={{ padding: '4px 10px', fontSize: '0.78rem' }} onClick={() => handleStartPlanTask(t)}>
+                                  Start
+                                </button>
+                              </div>
+                            ))}
+                            {due.length > 4 && (
+                              <button className="btn btn-ghost" style={{ alignSelf: 'flex-start', padding: '4px 8px', fontSize: '0.8rem' }} onClick={() => setTab('plan')}>
+                                …and {due.length - 4} more in Study Plan
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </motion.div>
+                    );
+                  })()}
                   <motion.div
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -888,6 +1026,11 @@ export function App() {
                         <h3 style={{ margin: '8px 0 4px' }}>GAT Verbal Section {i + 1}</h3>
                         <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
                           24 questions · Grouped passages · {timedMode ? '24 min' : 'Untimed'}
+                          {partMockScores.parts.get(i) && (
+                            <span style={{ color: 'var(--md-sys-color-primary)', fontWeight: 600 }}>
+                              {' '}· Best {partMockScores.parts.get(i)!.best}% · Last {partMockScores.parts.get(i)!.last}%
+                            </span>
+                          )}
                         </p>
                       </div>
                       <button
@@ -910,6 +1053,11 @@ export function App() {
                         <h3 style={{ margin: '8px 0 4px' }}>Mock Exam {i + 1}</h3>
                         <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
                           48 questions · Grouped passages · {timedMode ? '48 min' : 'Untimed'}
+                          {partMockScores.mocks.get(i) && (
+                            <span style={{ color: 'var(--md-sys-color-primary)', fontWeight: 600 }}>
+                              {' '}· Best {partMockScores.mocks.get(i)!.best}% · Last {partMockScores.mocks.get(i)!.last}%
+                            </span>
+                          )}
                         </p>
                       </div>
                       <button
@@ -957,6 +1105,17 @@ export function App() {
                         <option value="repeat">Repeat Mistakes (2+)</option>
                       </select>
                       <button
+                        className="btn btn-tonal"
+                        disabled={mistakeChecked.size === 0}
+                        onClick={() =>
+                          setActiveSession(
+                            buildMistakeQuiz([...mistakeChecked], timedMode, false)
+                          )
+                        }
+                      >
+                        <MaterialIcon name="playlist_add" size={14} filled /> Quiz Selected ({mistakeChecked.size})
+                      </button>
+                      <button
                         className="btn btn-primary"
                         disabled={filteredMistakes.length === 0}
                         onClick={() =>
@@ -985,24 +1144,104 @@ export function App() {
                       {filteredMistakes.map((m) => {
                         const q = questionsById[m.questionId];
                         if (!q) return null;
+                        const pick = mistakePicks[m.questionId];
+                        const checked = mistakeChecked.has(m.questionId);
                         return (
                           <div key={m.questionId} className="card">
-                            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
-                              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 8, alignItems: 'center' }}>
+                              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() =>
+                                    setMistakeChecked((prev) => {
+                                      const next = new Set(prev);
+                                      if (next.has(m.questionId)) next.delete(m.questionId);
+                                      else next.add(m.questionId);
+                                      return next;
+                                    })
+                                  }
+                                  aria-label={`Select ${m.questionId} for quiz`}
+                                />
                                 <span className={m.missCount >= 2 ? 'chip chip-danger' : 'chip'}>
                                   Missed {m.missCount}x
                                 </span>
                                 <span className="chip">{TYPE_LABELS[q.type]}</span>
                                 <span className="chip">Module {q.moduleNumber}</span>
+                                {pick && (
+                                  <span className={pick === q.correctLabel ? 'chip' : 'chip chip-danger'}>
+                                    {pick === q.correctLabel ? 'Correct!' : `Wrong (ans: ${q.correctLabel})`}
+                                  </span>
+                                )}
                               </div>
                               <span style={{ fontSize: '0.82rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
-                                Correct: {q.correctLabel}
+                                Last pick: {m.lastSelectedLabel}
                               </span>
                             </div>
                             <div
                               className="q-prompt"
                               dangerouslySetInnerHTML={{ __html: q.promptHtml || q.promptText }}
                             />
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
+                              {q.choices.map((ch) => {
+                                const isCorrect = ch.label === q.correctLabel;
+                                const isPicked = pick === ch.label;
+                                const revealed = pick !== undefined;
+                                return (
+                                  <button
+                                    key={ch.label}
+                                    onClick={() =>
+                                      setMistakePicks((prev) =>
+                                        prev[m.questionId] ? prev : { ...prev, [m.questionId]: ch.label }
+                                      )
+                                    }
+                                    disabled={revealed}
+                                    style={{
+                                      textAlign: 'left',
+                                      padding: '10px 12px',
+                                      borderRadius: 12,
+                                      border: 'none',
+                                      backgroundColor: revealed && isCorrect
+                                        ? 'var(--md-sys-color-success-container)'
+                                        : revealed && isPicked
+                                        ? 'var(--md-sys-color-error-container)'
+                                        : isPicked
+                                        ? 'var(--md-sys-color-primary-container)'
+                                        : 'var(--md-sys-color-surface-container-high)',
+                                      color: 'var(--md-sys-color-on-surface)',
+                                      cursor: revealed ? 'default' : 'pointer',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      gap: 10,
+                                      fontSize: '0.9rem',
+                                    }}
+                                  >
+                                    <span
+                                      style={{
+                                        width: 26,
+                                        height: 26,
+                                        borderRadius: 8,
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        fontWeight: 700,
+                                        fontSize: '0.8rem',
+                                        background: 'var(--md-sys-color-surface-container-highest)',
+                                        flexShrink: 0,
+                                      }}
+                                    >
+                                      {ch.label}
+                                    </span>
+                                    <span>{ch.text}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            {pick === undefined && (
+                              <p style={{ margin: '8px 0 0', fontSize: '0.78rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                                Answer it yourself first — the correct choice is revealed after you pick.
+                              </p>
+                            )}
                           </div>
                         );
                       })}
@@ -1168,6 +1407,44 @@ export function App() {
 
               {tab === 'stats' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="card"
+                    style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 18, padding: '16px 20px' }}
+                  >
+                    <div style={{ position: 'relative', width: 84, height: 84, flexShrink: 0 }}>
+                      <svg viewBox="0 0 84 84" width="84" height="84">
+                        <circle cx="42" cy="42" r="34" fill="none" stroke="var(--md-sys-color-surface-container-high)" strokeWidth="9" />
+                        <circle
+                          cx="42" cy="42" r="34" fill="none"
+                          stroke={readiness.score >= 75 ? 'var(--md-sys-color-primary)' : readiness.score >= 50 ? 'var(--md-sys-color-tertiary, #7a5800)' : 'var(--md-sys-color-error)'}
+                          strokeWidth="9" strokeLinecap="round"
+                          strokeDasharray={`${(readiness.score / 100) * 213.6} 213.6`}
+                          transform="rotate(-90 42 42)"
+                        />
+                      </svg>
+                      <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                        <strong style={{ fontSize: '1.25rem' }}>{readiness.score}</strong>
+                      </div>
+                    </div>
+                    <div style={{ flex: 1, minWidth: 200 }}>
+                      <h3 style={{ margin: '0 0 4px' }}>Exam Readiness</h3>
+                      <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                        {readiness.label} · based on {readiness.attemptedModules}/{readiness.totalModules} modules attempted,
+                        weighted by your logged mistakes per topic.
+                      </p>
+                      {readiness.weakest.length > 0 && (
+                        <div style={{ marginTop: 8, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                          {readiness.weakest.map((w) => (
+                            <span key={w.moduleId} className="chip" style={{ fontSize: '0.75rem' }}>
+                              Focus: M{w.moduleNumber} {w.title.length > 22 ? `${w.title.slice(0, 22)}…` : w.title}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
                   <div className="grid-4">
                     <div className="card">
                       <span className="chip">Questions Answered</span>
@@ -1410,7 +1687,7 @@ export function App() {
 
               {tab === 'settings' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                  {settingsSection === null ? (
+                  {settingsSection === null && !settingsAll ? (
                     <div className="card settings-menu">
                       <div style={{ padding: '10px 14px 6px' }}>
                         <h2 style={{ margin: 0 }}>Settings</h2>
@@ -1451,6 +1728,7 @@ export function App() {
                       className="card"
                       style={{ display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 760, margin: '0 auto', width: '100%' }}
                     >
+                      {!settingsAll && (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <button className="btn btn-ghost" onClick={() => setSettingsSection(null)} style={{ padding: '6px 10px' }}>
                           <MaterialIcon name="arrow_back" size={16} /> Back
@@ -1466,8 +1744,10 @@ export function App() {
                           {settingsSection === 'about' && 'About'}
                         </h2>
                       </div>
+                      )}
 
-                      {settingsSection === 'appearance' && (
+                      {settingsAll && <h3 style={{ margin: '14px 0 0', paddingTop: 14, borderTop: '1px solid var(--md-sys-color-outline-variant)' }}>Appearance</h3>}
+                      {(settingsSection === 'appearance' || settingsAll) && (
                         <>
                           <div>
                             <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
@@ -1516,7 +1796,8 @@ export function App() {
                         </>
                       )}
 
-                      {settingsSection === 'quiz' && (
+                      {settingsAll && <h3 style={{ margin: '14px 0 0', paddingTop: 14, borderTop: '1px solid var(--md-sys-color-outline-variant)' }}>Quiz Defaults</h3>}
+                      {(settingsSection === 'quiz' || settingsAll) && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                           <MaterialIcon name="timer" size={20} />
                           <div style={{ flex: 1 }}>
@@ -1534,7 +1815,8 @@ export function App() {
                         </div>
                       )}
 
-                      {settingsSection === 'profile' && (
+                      {settingsAll && <h3 style={{ margin: '14px 0 0', paddingTop: 14, borderTop: '1px solid var(--md-sys-color-outline-variant)' }}>Profile</h3>}
+                      {(settingsSection === 'profile' || settingsAll) && (
                         <div>
                           <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                             <MaterialIcon name="edit" size={16} />Profile
@@ -1558,7 +1840,8 @@ export function App() {
                         </div>
                       )}
 
-                      {settingsSection === 'ai' && (
+                      {settingsAll && <h3 style={{ margin: '14px 0 0', paddingTop: 14, borderTop: '1px solid var(--md-sys-color-outline-variant)' }}>AI Features</h3>}
+                      {(settingsSection === 'ai' || settingsAll) && (
                         <div>
                           <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                             <MaterialIcon name="auto_awesome" size={16} />AI Study Plan &amp; Hint Key (Saved Locally Only)
@@ -1631,7 +1914,8 @@ export function App() {
                         </div>
                       )}
 
-                      {settingsSection === 'reminders' && (
+                      {settingsAll && <h3 style={{ margin: '14px 0 0', paddingTop: 14, borderTop: '1px solid var(--md-sys-color-outline-variant)' }}>Reminders</h3>}
+                      {(settingsSection === 'reminders' || settingsAll) && (
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                             <MaterialIcon name="notifications" size={22} />
@@ -1667,7 +1951,8 @@ export function App() {
                         </div>
                       )}
 
-                      {settingsSection === 'backup' && (
+                      {settingsAll && <h3 style={{ margin: '14px 0 0', paddingTop: 14, borderTop: '1px solid var(--md-sys-color-outline-variant)' }}>Backup & Sync</h3>}
+                      {(settingsSection === 'backup' || settingsAll) && (
                         <div>
                           <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                             <MaterialIcon name="download" size={16} />Backup &amp; Sync
@@ -1709,7 +1994,8 @@ export function App() {
                         </div>
                       )}
 
-                      {settingsSection === 'sync' && (
+                      {settingsAll && <h3 style={{ margin: '14px 0 0', paddingTop: 14, borderTop: '1px solid var(--md-sys-color-outline-variant)' }}>Cloud Sync</h3>}
+                      {(settingsSection === 'sync' || settingsAll) && (
                         <div>
                           <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                             <MaterialIcon name="sync" size={16} />Cloud Sync &amp; Analytics (Supabase — Optional)
@@ -1741,7 +2027,8 @@ export function App() {
                         </div>
                       )}
 
-                      {settingsSection === 'about' && (
+                      {settingsAll && <h3 style={{ margin: '14px 0 0', paddingTop: 14, borderTop: '1px solid var(--md-sys-color-outline-variant)' }}>About</h3>}
+                      {(settingsSection === 'about' || settingsAll) && (
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '12px 0', width: '100%' }}>
                           <span className="display-font" style={{ fontWeight: 800, fontSize: '2rem' }}>GATVer</span>
                           <span style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>v1.3.2 · GAT Verbal Studio</span>
@@ -1795,6 +2082,81 @@ export function App() {
         </div>
       </footer>
       </div>
+
+      {/* Streak detail dialog */}
+      {showStreakInfo && (() => {
+        const dates = allActiveDates(profile, attempts);
+        const longest = Math.max(profile?.longestStreak ?? 0, longestStreak(dates));
+        const cur = currentStreak(dates);
+        // last 30 days grid
+        const cells: { iso: string; active: boolean; future: boolean }[] = [];
+        for (let i = 29; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          cells.push({ iso, active: dates.has(iso), future: false });
+        }
+        return (
+          <div
+            style={{
+              position: 'fixed', inset: 0, zIndex: 60,
+              backgroundColor: 'rgba(0,0,0,0.45)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16,
+            }}
+            onClick={() => setShowStreakInfo(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+              className="card"
+              style={{ width: '100%', maxWidth: 420, padding: 20 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+                <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <MaterialIcon name="local_fire_department" size={22} filled /> Your Streak
+                </h3>
+                <button className="btn btn-ghost" onClick={() => setShowStreakInfo(false)} aria-label="Close">
+                  <MaterialIcon name="close" size={18} />
+                </button>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginBottom: 16 }}>
+                {[
+                  ['Current', `${cur}d`],
+                  ['Longest', `${longest}d`],
+                  ['Active days', `${dates.size}`],
+                ].map(([label, value]) => (
+                  <div key={label} style={{ textAlign: 'center', padding: '10px 6px', borderRadius: 12, backgroundColor: 'var(--md-sys-color-surface-container)' }}>
+                    <div style={{ fontSize: '1.3rem', fontWeight: 800 }}>{value}</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--md-sys-color-on-surface-variant)' }}>{label}</div>
+                  </div>
+                ))}
+              </div>
+              <div style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--md-sys-color-on-surface-variant)', marginBottom: 8 }}>
+                LAST 30 DAYS
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(10, 1fr)', gap: 6 }}>
+                {cells.map((c) => (
+                  <div
+                    key={c.iso}
+                    title={c.iso}
+                    style={{
+                      aspectRatio: '1', borderRadius: 6,
+                      backgroundColor: c.active
+                        ? 'var(--md-sys-color-primary)'
+                        : 'var(--md-sys-color-surface-container-high)',
+                    }}
+                  />
+                ))}
+              </div>
+              <p style={{ margin: '14px 0 0', fontSize: '0.82rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                Finish any quiz on a day to keep the chain alive.
+              </p>
+            </motion.div>
+          </div>
+        );
+      })()}
 
       {/* Mobile bottom navigation (M3 expressive pill bar) */}
       {!activeSession && (

@@ -67,6 +67,7 @@ fun StatsScreen(app: GatAppState) {
     }
 
     val moduleStats = remember(app.attempts, app.mistakes) { computeModuleStats(app.attempts, app.mistakes) }
+    val readiness = remember(moduleStats) { computeReadiness(moduleStats) }
     val typeStats = remember(app.attempts, app.mistakes) { computeTypeStats(app.attempts, app.mistakes) }
     val trend = remember(filteredAttempts) { computeTrend(filteredAttempts.take(20)) }
 
@@ -123,9 +124,43 @@ fun StatsScreen(app: GatAppState) {
             }
         }
 
-        // 7-day activity strip
         item {
             RevealItem(2) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Column(Modifier.padding(14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Exam Readiness", style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Text("${readiness.score}", style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text("${readiness.label} · ${readiness.attemptedModules}/${readiness.totalModules} modules attempted",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (readiness.weakest.isNotEmpty()) {
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            readiness.weakest.take(3).forEach { w ->
+                                AssistChip(onClick = {}, label = {
+                                    Text("Focus M${w.moduleNumber}", style = MaterialTheme.typography.labelSmall)
+                                })
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    LinearProgressIndicator(
+                        progress = { readiness.score / 100f },
+                        modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                    )
+                }
+            }
+            }
+        }
+
+        // 7-day activity strip
+        item {
+            RevealItem(3) {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                 Column(Modifier.padding(14.dp)) {
                     Text("Last 7 Days", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
@@ -171,7 +206,7 @@ fun StatsScreen(app: GatAppState) {
         }
 
         item {
-            RevealItem(3) {
+            RevealItem(4) {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(14.dp)) {
                     Text("Accuracy Trend", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
@@ -187,7 +222,7 @@ fun StatsScreen(app: GatAppState) {
         }
 
         item {
-            RevealItem(4) {
+            RevealItem(5) {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(14.dp)) {
                     Text("Per-Module Accuracy", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
@@ -216,7 +251,7 @@ fun StatsScreen(app: GatAppState) {
         }
 
         item {
-            RevealItem(5) {
+            RevealItem(6) {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(14.dp)) {
                     Text("Question Types", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)

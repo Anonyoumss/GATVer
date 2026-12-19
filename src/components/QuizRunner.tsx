@@ -6,6 +6,7 @@ import { getRandomMotivation } from '../data/motivation';
 import { getQuestionHint, callAi } from '../utils/ai';
 import { ProgressRing } from './ProgressRing';
 import { MaterialIcon } from './common/MaterialIcon';
+import Scratchpad from './Scratchpad';
 
 interface QuizRunnerProps {
   session: QuizSession;
@@ -23,7 +24,7 @@ export interface QuizComparison {
   bestAccuracy: number | null;
 }
 
-const IDLE_TIMEOUT_MS = 45_000;
+const IDLE_TIMEOUT_MS = 30_000;
 
 export function QuizRunner({
   session,
@@ -45,6 +46,7 @@ export function QuizRunner({
     initialPausedState?.elapsedSeconds ?? 0
   );
   const [isPaused, setIsPaused] = useState(false);
+  const [scratchOpen, setScratchOpen] = useState(false);
   const [pauseReason, setPauseReason] = useState<'manual' | 'idle' | 'tab'>('manual');
   const [quote, setQuote] = useState(() => getRandomMotivation());
   const [submittedAttempt, setSubmittedAttempt] = useState<QuizAttempt | null>(null);
@@ -55,6 +57,8 @@ export function QuizRunner({
   const [explainLoading, setExplainLoading] = useState(false);
 
   const lastActivityRef = useRef<number>(Date.now());
+  const liveStateRef = useRef({ currentIdx, answers, flagged, elapsedSeconds });
+  liveStateRef.current = { currentIdx, answers, flagged, elapsedSeconds };
 
   const totalSeconds = session.timed
     ? session.questions.length * session.secondsPerQuestion
@@ -75,17 +79,37 @@ export function QuizRunner({
     };
   }, []);
 
-  // Auto-pause when tab becomes hidden
+  // Auto-pause when tab becomes hidden or the window loses focus
   useEffect(() => {
-    const onVisibility = () => {
-      if (document.hidden && !submittedAttempt && !isPaused) {
-        setPauseReason('tab');
-        setQuote(getRandomMotivation());
-        setIsPaused(true);
-      }
+    const autoPause = (reason: 'tab' | 'idle') => {
+      if (submittedAttempt || isPaused) return;
+      setPauseReason(reason);
+      setQuote(getRandomMotivation());
+      setIsPaused(true);
+      // Persist immediately so the test survives an app kill / tab close.
+      const s = liveStateRef.current;
+      onPause({
+        session,
+        currentIdx: s.currentIdx,
+        answers: s.answers,
+        flagged: s.flagged,
+        elapsedSeconds: s.elapsedSeconds,
+        pausedAt: new Date().toISOString(),
+      });
     };
+    const onVisibility = () => {
+      if (document.hidden) autoPause('tab');
+    };
+    const onBlur = () => autoPause('tab');
+    const onPageHide = () => autoPause('tab');
     document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('pagehide', onPageHide);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('pagehide', onPageHide);
+    };
   }, [submittedAttempt, isPaused]);
 
   // Main timer + 45s idle detector
@@ -96,6 +120,15 @@ export function QuizRunner({
         setPauseReason('idle');
         setQuote(getRandomMotivation());
         setIsPaused(true);
+        const s = liveStateRef.current;
+        onPause({
+          session,
+          currentIdx: s.currentIdx,
+          answers: s.answers,
+          flagged: s.flagged,
+          elapsedSeconds: s.elapsedSeconds,
+          pausedAt: new Date().toISOString(),
+        });
         return;
       }
       setElapsedSeconds((prev) => prev + 1);
@@ -500,6 +533,9 @@ export function QuizRunner({
               ? `Left: ${formatTime(remainingSeconds)}`
               : `Active: ${formatTime(elapsedSeconds)}`}
           </span>
+          <button className="btn" onClick={() => setScratchOpen(true)} title="Scratchpad">
+            <MaterialIcon name="edit_note" size={15} /> Pad
+          </button>
           <button
             className="btn"
             onClick={() => {
@@ -531,7 +567,7 @@ export function QuizRunner({
             </span>
             <h3 style={{ marginTop: 4 }}>{passage.title}</h3>
             <div
-              className="passage-body"
+              className={`passage-body${isRevealed ? ' passage-revealed' : ''}`}
               style={{ fontSize: '0.96rem', lineHeight: 1.65 }}
               dangerouslySetInnerHTML={{ __html: passage.bodyHtml }}
             />
@@ -767,6 +803,8 @@ export function QuizRunner({
           })}
         </div>
       </div>
+
+      <Scratchpad open={scratchOpen} onClose={() => setScratchOpen(false)} />
     </motion.div>
   );
 }

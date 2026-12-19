@@ -44,6 +44,8 @@ private val codepoints = mapOf(
     "download" to 57713,
     "drag_indicator" to 59717,
     "edit" to 57680,
+    "edit_note" to 59205,
+    "ink_eraser" to 59088,
     "edit_calendar" to 59202,
     "error" to 57344,
     "event" to 57935,

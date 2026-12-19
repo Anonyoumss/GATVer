@@ -1,5 +1,6 @@
 package com.anonyoumss.gatver.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.shrinkHorizontally
@@ -82,18 +83,9 @@ class GatAppState(val store: Store) {
     }
 
     fun updateStreak() {
-        val today = java.time.LocalDate.now().toString()
         val p = profile ?: UserProfile(createdAt = java.time.Instant.now().toString())
-        val newProfile = if (p.lastActiveDate == today) p
-        else {
-            val yesterday = java.time.LocalDate.now().minusDays(1).toString()
-            p.copy(
-                streakDays = if (p.lastActiveDate == yesterday) p.streakDays + 1 else 1,
-                lastActiveDate = today,
-            )
-        }
-        profile = newProfile
-        store.profile = newProfile
+        profile = com.anonyoumss.gatver.stats.Streak.recordActiveDay(p)
+        store.profile = profile
     }
 
     fun finishQuiz(qs: QuizRuntimeState, timedOut: Boolean = false) {
@@ -192,8 +184,22 @@ fun AppRoot(store: Store) {
         if (settings.remindersEnabled) Reminder.schedule(context) else Reminder.cancel(context)
     }
 
+    // System back: close sheet → exit quiz (saving progress) → return to Practice.
+    BackHandler(enabled = app.moreSheetOpen || app.screen != Screen.Practice) {
+        when {
+            app.moreSheetOpen -> app.moreSheetOpen = false
+            app.screen is Screen.ActiveQuiz -> {
+                val qs = (app.screen as Screen.ActiveQuiz).state
+                app.pauseQuiz(qs)
+                app.screen = Screen.Practice
+            }
+            else -> app.screen = Screen.Practice
+        }
+    }
+
     GatTheme(palette = settings.palette, themeMode = settings.theme) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Box(Modifier.fillMaxSize()) {
             Scaffold(
                 bottomBar = {
                     if (app.screen !is Screen.ActiveQuiz) FloatingNav(app)
@@ -212,6 +218,10 @@ fun AppRoot(store: Store) {
                         is Screen.ActiveQuiz -> QuizScreen(app, s.state)
                     }
                 }
+            }
+            if (app.moreSheetOpen && app.screen !is Screen.ActiveQuiz) {
+                MoreSheet(app)
+            }
             }
         }
     }
@@ -240,8 +250,7 @@ private val MORE_DESTS = listOf(
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun FloatingNav(app: GatAppState) {
-    var sheetOpen by remember { mutableStateOf(false) }
-    var settings by remember { mutableStateOf(app.settings) }
+    val sheetOpen = app.moreSheetOpen
     val moreActive = MORE_DESTS.any { app.screen == it.screen }
 
     Box(
@@ -281,7 +290,7 @@ private fun FloatingNav(app: GatAppState) {
                             if (selected) MaterialTheme.colorScheme.secondaryContainer
                             else Color.Transparent
                         )
-                        .clickable { sheetOpen = true }
+                        .clickable { app.moreSheetOpen = true }
                         .height(48.dp)
                         .padding(horizontal = if (selected) 12.dp else 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -312,92 +321,94 @@ private fun FloatingNav(app: GatAppState) {
         }
     }
 
-    if (sheetOpen) {
-        // Lightweight custom sheet — ModalBottomSheet caused frame drops on open.
-        Box(Modifier.fillMaxSize()) {
-            // scrim
-            val scrimAlpha by androidx.compose.animation.core.animateFloatAsState(
-                0.45f,
-                animationSpec = androidx.compose.animation.core.tween(220),
-                label = "scrim",
-            )
-            Box(
-                Modifier.fillMaxSize().background(Color.Black.copy(alpha = scrimAlpha))
-                    .clickable { sheetOpen = false },
-            )
-            // sheet card slides up
-            val offsetY = remember { androidx.compose.animation.core.Animatable(1f) }
-            LaunchedEffect(sheetOpen) {
-                if (sheetOpen) offsetY.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 0.85f, stiffness = 400f))
-                else offsetY.animateTo(1f, androidx.compose.animation.core.tween(180))
-            }
-            Surface(
-                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                tonalElevation = 3.dp,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .heightIn(max = 420.dp)
-                    .graphicsLayer { translationY = size.height * offsetY.value },
-            ) {
-            Column(Modifier.padding(horizontal = 20.dp).navigationBarsPadding()) {
-                Text(
-                    "More",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(bottom = 8.dp),
-                )
-                MORE_DESTS.forEach { dest ->
-                    val selected = app.screen == dest.screen
-                    ListItem(
-                        headlineContent = {
-                            Text(dest.label, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
-                        },
-                        leadingContent = {
-                            MaterialIcon(
-                                Icons.byName(dest.icon) ?: 0,
-                                tint = if (selected) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
-                        trailingContent = {
-                            if (selected) MaterialIcon(Icons.byName("check") ?: 0,
-                                tint = MaterialTheme.colorScheme.primary, sizeSp = 20)
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(
-                                if (selected) MaterialTheme.colorScheme.secondaryContainer
-                                else Color.Transparent
-                            )
-                            .clickable { sheetOpen = false; app.screen = dest.screen },
-                    )
-                }
-                HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                // quick timed/untimed toggle
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    MaterialIcon(Icons.byName("timer") ?: 0, sizeSp = 20,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("Timed mode", fontWeight = FontWeight.Medium)
-                        Text("1 min per question", style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Switch(checked = settings.timedMode, onCheckedChange = {
-                        settings = settings.copy(timedMode = it)
-                        app.saveSettings(settings)
-                    })
-                }
-                Spacer(Modifier.height(16.dp))
-            }
+}
+
+/** Full-screen scrim + bottom sheet — rendered as an overlay above the nav bar. */
+@Composable
+private fun MoreSheet(app: GatAppState) {
+    // Lightweight custom sheet — ModalBottomSheet caused frame drops on open.
+    Box(Modifier.fillMaxSize()) {
+        // scrim
+        val scrimAlpha by androidx.compose.animation.core.animateFloatAsState(
+            0.45f,
+            animationSpec = androidx.compose.animation.core.tween(220),
+            label = "scrim",
+        )
+        Box(
+            Modifier.fillMaxSize().background(Color.Black.copy(alpha = scrimAlpha))
+                .clickable { app.moreSheetOpen = false },
+        )
+        // sheet card slides up
+        val offsetY = remember { androidx.compose.animation.core.Animatable(1f) }
+        LaunchedEffect(Unit) {
+            offsetY.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 0.85f, stiffness = 400f))
         }
-    }
+        Surface(
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = 3.dp,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .heightIn(max = 420.dp)
+                .graphicsLayer { translationY = size.height * offsetY.value },
+        ) {
+        Column(Modifier.padding(horizontal = 20.dp).navigationBarsPadding()) {
+            Text(
+                "More",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+            MORE_DESTS.forEach { dest ->
+                val selected = app.screen == dest.screen
+                ListItem(
+                    headlineContent = {
+                        Text(dest.label, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+                    },
+                    leadingContent = {
+                        MaterialIcon(
+                            Icons.byName(dest.icon) ?: 0,
+                            tint = if (selected) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
+                    trailingContent = {
+                        if (selected) MaterialIcon(Icons.byName("check") ?: 0,
+                            tint = MaterialTheme.colorScheme.primary, sizeSp = 20)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(
+                            if (selected) MaterialTheme.colorScheme.secondaryContainer
+                            else Color.Transparent
+                        )
+                        .clickable { app.moreSheetOpen = false; app.screen = dest.screen },
+                )
+            }
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            // quick timed/untimed toggle
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MaterialIcon(Icons.byName("timer") ?: 0, sizeSp = 20,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Timed mode", fontWeight = FontWeight.Medium)
+                    Text("1 min per question", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(
+                    checked = app.settings.timedMode,
+                    onCheckedChange = { app.saveSettings(app.settings.copy(timedMode = it)) },
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+        }
     }
 }
 

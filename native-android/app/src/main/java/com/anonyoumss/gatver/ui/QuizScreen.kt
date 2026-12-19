@@ -24,6 +24,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
@@ -54,6 +55,7 @@ fun QuizScreen(app: GatAppState, qs: QuizRuntimeState) {
     var lastInteraction by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var perQuestionLeft by remember { mutableIntStateOf(session.secondsPerQuestion) }
     var confirmFinish by remember { mutableStateOf(false) }
+    var scratchOpen by remember { mutableStateOf(false) }
 
     // lifecycle auto-pause
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -147,6 +149,9 @@ fun QuizScreen(app: GatAppState, qs: QuizRuntimeState) {
                         MaterialIcon(Icons.byName("check_circle") ?: 0,
                             tint = MaterialTheme.colorScheme.primary)
                     }
+                    IconButton(onClick = { scratchOpen = true }) {
+                        MaterialIcon(Icons.byName("edit_note") ?: 0)
+                    }
                     IconButton(onClick = { app.pauseQuiz(qs) }) {
                         MaterialIcon(Icons.byName("pause") ?: 0)
                     }
@@ -222,6 +227,10 @@ fun QuizScreen(app: GatAppState, qs: QuizRuntimeState) {
             }
         }
 
+        if (scratchOpen) {
+            ScratchpadDialog(onClose = { scratchOpen = false })
+        }
+
         // pause overlay
         if (qs.paused && !qs.finished) {
             PauseOverlay(app, qs)
@@ -256,9 +265,17 @@ private fun store_upsert(app: GatAppState, qs: QuizRuntimeState) {
     ))
 }
 
+private var quoteCursor = 0
+
 @Composable
 private fun PauseOverlay(app: GatAppState, qs: QuizRuntimeState) {
-    val quote = remember { Bank.motivation.randomOrNull() }
+    // Cycle through quotes in intensity order so repeated pauses escalate.
+    val quote = remember {
+        val list = Bank.motivation
+        val q = list.getOrNull(quoteCursor % list.size.coerceAtLeast(1))
+        quoteCursor += 1 + (0..2).random()
+        q
+    }
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background.copy(alpha = 0.97f),
@@ -326,7 +343,11 @@ private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, to
                             style = MaterialTheme.typography.titleSmall)
                         Spacer(Modifier.height(6.dp))
                         androidx.compose.material3.Text(
-                            htmlToAnnotated(passage.bodyHtml),
+                            htmlToAnnotated(
+                                passage.bodyHtml,
+                                highlightRefs = qs.revealed,
+                                highlightColor = MaterialTheme.colorScheme.tertiaryContainer,
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
@@ -623,3 +644,99 @@ private fun ResultScreen(app: GatAppState, qs: QuizRuntimeState) {
     }
 }
 
+
+
+private data class Stroke(
+    val color: Color,
+    val size: Float,
+    val erase: Boolean,
+    val points: List<Offset>,
+)
+
+@Composable
+private fun ScratchpadDialog(onClose: () -> Unit) {
+    val strokes = remember { mutableStateListOf<Stroke>() }
+    var color by remember { mutableStateOf(Color(0xFF7C4DFF)) }
+    var brushSize by remember { mutableStateOf(6f) }
+    var erase by remember { mutableStateOf(false) }
+    var drawing by remember { mutableStateOf(false) }
+    var current by remember { mutableStateOf<List<Offset>>(emptyList()) }
+    val paperColor = MaterialTheme.colorScheme.surfaceContainerLow
+
+    AlertDialog(
+        onDismissRequest = onClose,
+        confirmButton = {
+            TextButton(onClick = {
+                strokes.clear(); current = emptyList()
+            }) { Text("Clear") }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text("Close") } },
+        title = { Text("Scratchpad") },
+        text = {
+            Column {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    listOf(0xFF7C4DFF, 0xFF00B8D4, 0xFFE53935, 0xFF43A047, 0xFFF9A825).forEach { c ->
+                        Box(
+                            Modifier.size(26.dp).clip(CircleShape)
+                                .background(Color(c))
+                                .clickable { color = Color(c); erase = false }
+                                .then(
+                                    if (!erase && color == Color(c))
+                                        Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                                    else Modifier
+                                ),
+                        )
+                    }
+                    Spacer(Modifier.width(4.dp))
+                    Slider(
+                        value = brushSize, onValueChange = { brushSize = it },
+                        valueRange = 2f..20f,
+                        modifier = Modifier.width(90.dp),
+                    )
+                    FilterChip(selected = erase, onClick = { erase = !erase },
+                        label = { Text("Erase", style = MaterialTheme.typography.labelSmall) })
+                }
+                Spacer(Modifier.height(8.dp))
+                androidx.compose.foundation.Canvas(
+                    Modifier.fillMaxWidth().height(320.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .pointerInput(Unit) {
+                            awaitEachGesture {
+                                val down = awaitFirstDown()
+                                drawing = true
+                                current = listOf(down.position)
+                                do {
+                                    val event = awaitPointerEvent()
+                                    val change = event.changes.first()
+                                    if (change.pressed) {
+                                        current = current + change.position
+                                    } else {
+                                        strokes.add(Stroke(color, brushSize, erase, current))
+                                        current = emptyList()
+                                        drawing = false
+                                    }
+                                } while (change.pressed || current.isNotEmpty())
+                            }
+                        },
+                ) {
+                    fun drawStroke(pts: List<Offset>, c: Color, w: Float, er: Boolean) {
+                        if (pts.size < 2) return
+                        val path = androidx.compose.ui.graphics.Path().apply {
+                            moveTo(pts[0].x, pts[0].y)
+                            for (i in 1 until pts.size) lineTo(pts[i].x, pts[i].y)
+                        }
+                        drawPath(
+                            path = path,
+                            color = if (er) paperColor else c,
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = w),
+                        )
+                    }
+                    strokes.forEach { drawStroke(it.points, it.color, it.size, it.erase) }
+                    if (drawing && current.isNotEmpty()) drawStroke(current, color, brushSize, erase)
+                }
+            }
+        },
+    )
+}

@@ -130,6 +130,9 @@ export interface UserProfile {
   streakDays: number;
   lastActiveDate: string | null;
   displayName?: string;
+  /** Every calendar day (YYYY-MM-DD) the user completed at least one question. */
+  activeDates?: string[];
+  longestStreak?: number;
 }
 
 export type ThemeMode = 'system' | 'light' | 'dark';

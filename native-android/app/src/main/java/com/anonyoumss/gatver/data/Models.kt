@@ -132,6 +132,9 @@ data class UserProfile(
     val streakDays: Int = 0,
     val lastActiveDate: String? = null,
     val displayName: String? = null,
+    /** Every calendar day (YYYY-MM-DD) with at least one finished question. */
+    val activeDates: List<String> = emptyList(),
+    val longestStreak: Int = 0,
 )
 
 @Serializable

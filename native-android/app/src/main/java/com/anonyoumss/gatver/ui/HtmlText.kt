@@ -1,5 +1,6 @@
 package com.anonyoumss.gatver.ui
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -13,7 +14,11 @@ import androidx.compose.ui.text.withStyle
  * Handles: <u>/<ins> underline, <strong>/<b>, <em>/<i>, <br>, <p>, <span>, entities.
  * Strips everything else (tags become nothing; content preserved).
  */
-fun htmlToAnnotated(html: String?): AnnotatedString {
+fun htmlToAnnotated(
+    html: String?,
+    highlightRefs: Boolean = false,
+    highlightColor: Color = Color.Unspecified,
+): AnnotatedString {
     val input = html ?: return AnnotatedString("")
     return buildAnnotatedString {
         var i = 0
@@ -25,6 +30,9 @@ fun htmlToAnnotated(html: String?): AnnotatedString {
                     "u", "ins" -> s.merge(SpanStyle(textDecoration = TextDecoration.Underline))
                     "strong", "b" -> s.merge(SpanStyle(fontWeight = FontWeight.Bold))
                     "em", "i" -> s.merge(SpanStyle(fontStyle = FontStyle.Italic))
+                    "refword" -> if (highlightRefs) {
+                        s.merge(SpanStyle(background = highlightColor, fontWeight = FontWeight.Bold))
+                    } else s
                     else -> s
                 }
             }
@@ -50,11 +58,14 @@ fun htmlToAnnotated(html: String?): AnnotatedString {
                     tagName.startsWith("li") -> append("\n")
                 tagName.startsWith("/") -> {
                     val close = tagName.removePrefix("/")
-                    val idx = stack.indexOfLast { it == close }
+                    val idx = stack.indexOfLast { it == close || (close == "span" && it == "refword") }
                     if (idx >= 0) stack.subList(idx, stack.size).clear()
                 }
-                tagName in listOf("u", "ins", "strong", "b", "em", "i", "span", "sub", "sup") -> {
+                tagName in listOf("u", "ins", "strong", "b", "em", "i", "sub", "sup") -> {
                     stack.add(tagName)
+                }
+                tagName == "span" -> {
+                    stack.add(if ("ref-word" in rawTag) "refword" else "span")
                 }
                 else -> { /* ignore unknown tags */ }
             }

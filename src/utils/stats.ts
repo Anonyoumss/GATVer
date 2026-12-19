@@ -155,6 +155,44 @@ export function computeTrend(attempts: QuizAttempt[]): { label: string; accuracy
     }));
 }
 
+export interface ReadinessResult {
+  /** 0-100 exam readiness estimate. */
+  score: number;
+  label: string;
+  /** Modules dragging the score down, weakest first. */
+  weakest: ModuleStat[];
+  attemptedModules: number;
+  totalModules: number;
+}
+
+/**
+ * Exam readiness: per-module score = last accuracy minus a mistake-density
+ * penalty, averaged over attempted modules and scaled by topic coverage.
+ */
+export function computeReadiness(moduleStats: ModuleStat[]): ReadinessResult {
+  const attempted = moduleStats.filter((m) => m.attempts > 0);
+  const total = moduleStats.length || 1;
+  if (attempted.length === 0) {
+    return { score: 0, label: 'Not started', weakest: [], attemptedModules: 0, totalModules: total };
+  }
+  const scored = attempted.map((m) => {
+    const acc = m.lastAccuracy ?? m.bestAccuracy ?? 0;
+    const penalty = Math.min(25, (m.mistakes / Math.max(m.questionsAnswered, 1)) * 100 * 0.5);
+    return { stat: m, value: Math.max(0, acc - penalty) };
+  });
+  const mean = scored.reduce((s, x) => s + x.value, 0) / scored.length;
+  const coverage = attempted.length / total;
+  // Unseen topics cap the ceiling: full marks needs every module attempted.
+  const score = Math.round(mean * (0.35 + 0.65 * coverage));
+  const weakest = scored
+    .slice()
+    .sort((a, b) => a.value - b.value)
+    .slice(0, 3)
+    .map((x) => x.stat);
+  const label = score >= 75 ? 'On track' : score >= 50 ? 'Building' : score >= 25 ? 'Needs work' : 'Behind';
+  return { score, label, weakest, attemptedModules: attempted.length, totalModules: total };
+}
+
 export function statusLabel(status: ModuleStat['status']): string {
   switch (status) {
     case 'mastered': return 'Mastered';
