@@ -10,6 +10,7 @@ import type {
   QuizSession,
   StudyPlan,
   StudyTask,
+  ThemeMode,
   UserProfile,
 } from './types/gat';
 import {
@@ -68,6 +69,7 @@ import {
   generateStudyPlan,
 } from './utils/studyPlan';
 import { QuizRunner, type QuizComparison } from './components/QuizRunner';
+import { maybeNotify } from './utils/reminders';
 import { MaterialIcon } from './components/common/MaterialIcon';
 import { HistoryPanel } from './components/HistoryPanel';
 import { BarChart, DonutChart, HBars, TrendChart } from './components/StatsCharts';
@@ -117,6 +119,7 @@ export function App() {
   const [statsView, setStatsView] = useState<'trend' | 'bars' | 'donut'>('trend');
 
   const [showMoreSheet, setShowMoreSheet] = useState(false);
+  const [settingsSection, setSettingsSection] = useState<string | null>(null);
   const [legalModal, setLegalModal] = useState<'tos' | 'privacy' | null>(null);
   const [gistStatus, setGistStatus] = useState<string | null>(null);
   const [aiTestStatus, setAiTestStatus] = useState<string | null>(null);
@@ -161,6 +164,21 @@ export function App() {
     const t = window.setTimeout(() => setLoading(false), 200);
     return () => window.clearTimeout(t);
   }, []);
+
+  // Reset settings sub-page when switching tabs.
+  useEffect(() => {
+    setSettingsSection(null);
+  }, [tab]);
+
+  // Study reminders: re-check state periodically while the app is open.
+  useEffect(() => {
+    if (!settings.remindersEnabled) return;
+    const fire = () =>
+      maybeNotify(true, { pausedQuizzes: pausedList, attempts, profile, plan });
+    fire();
+    const id = window.setInterval(fire, 30 * 60 * 1000);
+    return () => window.clearInterval(id);
+  }, [settings.remindersEnabled, pausedList, attempts, profile, plan]);
 
   // Backend: flush queued analytics + pull remote sync once on mount.
   const syncedRef = useRef(false);
@@ -561,7 +579,7 @@ export function App() {
     };
   }, [activeSession, attempts]);
 
-  const PRIMARY_TABS: TabId[] = ['modules', 'parts', 'mocks'];
+  const PRIMARY_TABS: TabId[] = ['modules', 'parts', 'mocks', 'mistakes', 'plan'];
   const moreIsActive = NAV_ITEMS.some((i) => !PRIMARY_TABS.includes(i.id) && i.id === tab);
 
   if (loading) {
@@ -1391,222 +1409,363 @@ export function App() {
               )}
 
               {tab === 'settings' && (
-                <div
-                  className="card"
-                  style={{ display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 760, margin: '0 auto', width: '100%' }}
-                >
-                  <div>
-                    <h2 style={{ margin: 0 }}>Settings</h2>
-                    <p style={{ margin: '4px 0 0', color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.88rem' }}>
-                      Appearance, profile, AI keys, cloud sync, and backups. Everything stays on this device unless you enable sync.
-                    </p>
-                  </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                  {settingsSection === null ? (
+                    <div className="card settings-menu">
+                      <div style={{ padding: '10px 14px 6px' }}>
+                        <h2 style={{ margin: 0 }}>Settings</h2>
+                        <p style={{ margin: '4px 0 0', color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.85rem' }}>
+                          Appearance, profile, AI, reminders, sync, and backups.
+                        </p>
+                      </div>
+                      {(
+                        [
+                          ['appearance', 'palette', 'Appearance', 'Theme and color palette'],
+                          ['quiz', 'timer', 'Quiz Defaults', 'Timed or untimed practice'],
+                          ['profile', 'edit', 'Profile', 'Display name and device ID'],
+                          ['ai', 'auto_awesome', 'AI Features', 'Gemini / OpenAI hints and plans'],
+                          ['reminders', 'notifications', 'Reminders', 'Daily motivational study nudge'],
+                          ['backup', 'download', 'Backup & Sync', 'Export, import, GitHub Gist'],
+                          ['sync', 'sync', 'Cloud Sync', 'Supabase cross-device sync'],
+                          ['about', 'info', 'About', 'Version and app info'],
+                        ] as [string, string, string, string][]
+                      ).map(([id, icon, title, sub]) => (
+                        <button
+                          key={id}
+                          className="settings-row"
+                          onClick={() => setSettingsSection(id)}
+                        >
+                          <span className="settings-row-icon">
+                            <MaterialIcon name={icon} size={20} />
+                          </span>
+                          <span className="settings-row-text">
+                            <strong>{title}</strong>
+                            <small>{sub}</small>
+                          </span>
+                          <MaterialIcon name="chevron_right" size={20} />
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div
+                      className="card"
+                      style={{ display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 760, margin: '0 auto', width: '100%' }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <button className="btn btn-ghost" onClick={() => setSettingsSection(null)} style={{ padding: '6px 10px' }}>
+                          <MaterialIcon name="arrow_back" size={16} /> Back
+                        </button>
+                        <h2 style={{ margin: 0 }}>
+                          {settingsSection === 'appearance' && 'Appearance'}
+                          {settingsSection === 'quiz' && 'Quiz Defaults'}
+                          {settingsSection === 'profile' && 'Profile'}
+                          {settingsSection === 'ai' && 'AI Features'}
+                          {settingsSection === 'reminders' && 'Reminders'}
+                          {settingsSection === 'backup' && 'Backup & Sync'}
+                          {settingsSection === 'sync' && 'Cloud Sync'}
+                          {settingsSection === 'about' && 'About'}
+                        </h2>
+                      </div>
 
-            <div>
-              <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}><MaterialIcon name="brightness_auto" size={16} />Appearance</strong>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <button
-                  className={`btn ${settings.theme === 'system' ? 'btn-primary' : ''}`}
-                  onClick={() => setSettings((s) => ({ ...s, theme: 'system' }))}
-                >
-                  Auto (System)
-                </button>
-                <button
-                  className={`btn ${settings.theme === 'light' ? 'btn-primary' : ''}`}
-                  onClick={() => setSettings((s) => ({ ...s, theme: 'light' }))}
-                >
-                  Light Mode
-                </button>
-                <button
-                  className={`btn ${settings.theme === 'dark' ? 'btn-primary' : ''}`}
-                  onClick={() => setSettings((s) => ({ ...s, theme: 'dark' }))}
-                >
-                  Dark Mode
-                </button>
-              </div>
-            </div>
+                      {settingsSection === 'appearance' && (
+                        <>
+                          <div>
+                            <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                              <MaterialIcon name="brightness_auto" size={16} />Theme
+                            </strong>
+                            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                              {(
+                                [
+                                  ['system', 'brightness_auto', 'Auto (System)'],
+                                  ['light', 'light_mode', 'Light'],
+                                  ['dark', 'dark_mode', 'Dark'],
+                                ] as [ThemeMode, string, string][]
+                              ).map(([id, icon, label]) => (
+                                <button
+                                  key={id}
+                                  className={`btn ${settings.theme === id ? 'btn-primary' : ''}`}
+                                  onClick={() => setSettings((s) => ({ ...s, theme: id }))}
+                                >
+                                  <MaterialIcon name={icon} size={15} filled={settings.theme === id} /> {label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          <div>
+                            <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                              <MaterialIcon name="palette" size={16} />Color Palette
+                            </strong>
+                            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                              {(
+                                [
+                                  ['teal', 'Teal / Cyan'],
+                                  ['ocean', 'Deep Ocean'],
+                                  ['slate', 'Forest Slate'],
+                                ] as [ColorPalette, string][]
+                              ).map(([id, label]) => (
+                                <button
+                                  key={id}
+                                  className={`btn ${settings.palette === id ? 'btn-primary' : ''}`}
+                                  onClick={() => setSettings((s) => ({ ...s, palette: id }))}
+                                >
+                                  {label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </>
+                      )}
 
-            <div>
-              <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}><MaterialIcon name="palette" size={16} />Color Palette</strong>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                {(
-                  [
-                    ['teal', 'Teal / Cyan'],
-                    ['ocean', 'Deep Ocean'],
-                    ['slate', 'Forest Slate'],
-                  ] as [ColorPalette, string][]
-                ).map(([id, label]) => (
-                  <button
-                    key={id}
-                    className={`btn ${settings.palette === id ? 'btn-primary' : ''}`}
-                    onClick={() => setSettings((s) => ({ ...s, palette: id }))}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
+                      {settingsSection === 'quiz' && (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                          <MaterialIcon name="timer" size={20} />
+                          <div style={{ flex: 1 }}>
+                            <strong>Timed mode</strong>
+                            <div style={{ fontSize: '0.82rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                              1 minute per question, auto-pause when idle
+                            </div>
+                          </div>
+                          <button
+                            className={`btn ${timedMode ? 'btn-tonal' : ''}`}
+                            onClick={() => setTimedMode((t) => !t)}
+                          >
+                            {timedMode ? 'Timed (1m/Q)' : 'Untimed'}
+                          </button>
+                        </div>
+                      )}
 
-            <div>
-              <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}><MaterialIcon name="edit" size={16} />Profile</strong>
-              <input
-                type="text"
-                placeholder="Display name (optional — never required)"
-                value={profile.displayName ?? ''}
-                onChange={(e) => {
-                  if (!profile) return;
-                  const next = { ...profile, displayName: e.target.value || undefined };
-                  setProfile(next);
-                  saveProfile(next);
-                  syncProfile(settings, next);
-                }}
-                style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
-              />
-              <div style={{ fontSize: '0.78rem', marginTop: 6, color: 'var(--md-sys-color-on-surface-variant)' }}>
-                Anonymous device ID: <code>{deviceUid()}</code> — this is how your progress follows you across devices. No login required.
-              </div>
-            </div>
+                      {settingsSection === 'profile' && (
+                        <div>
+                          <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                            <MaterialIcon name="edit" size={16} />Profile
+                          </strong>
+                          <input
+                            type="text"
+                            placeholder="Display name (optional — never required)"
+                            value={profile.displayName ?? ''}
+                            onChange={(e) => {
+                              if (!profile) return;
+                              const next = { ...profile, displayName: e.target.value || undefined };
+                              setProfile(next);
+                              saveProfile(next);
+                              syncProfile(settings, next);
+                            }}
+                            style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
+                          />
+                          <div style={{ fontSize: '0.78rem', marginTop: 6, color: 'var(--md-sys-color-on-surface-variant)' }}>
+                            Anonymous device ID: <code>{deviceUid()}</code> — this is how your progress follows you across devices. No login required.
+                          </div>
+                        </div>
+                      )}
 
-            <div>
-              <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                <MaterialIcon name="auto_awesome" size={16} />AI Study Plan &amp; Hint Key (Saved Locally Only)
-              </strong>
-              <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
-                <select
-                  value={settings.aiProvider}
-                  onChange={(e) => {
-                    const prov = e.target.value as 'gemini' | 'openai';
-                    setSettings((s) => ({
-                      ...s,
-                      aiProvider: prov,
-                      aiModel: prov === 'gemini' ? DEFAULT_GEMINI_MODEL : DEFAULT_OPENAI_MODEL,
-                    }));
-                  }}
-                  style={{ padding: '8px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
-                >
-                  <option value="gemini">Gemini</option>
-                  <option value="openai">OpenAI</option>
-                </select>
-                <select
-                  value={settings.aiModel}
-                  onChange={(e) =>
-                    setSettings((s) => ({ ...s, aiModel: e.target.value }))
-                  }
-                  style={{ padding: '8px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
-                >
-                  {(settings.aiProvider === 'gemini' ? GEMINI_MODELS : OPENAI_MODELS).map((m) => (
-                    <option key={m.id} value={m.id}>{m.label}</option>
-                  ))}
-                  {!GEMINI_MODELS.concat(OPENAI_MODELS).some((m) => m.id === settings.aiModel) && (
-                    <option value={settings.aiModel}>{settings.aiModel}</option>
+                      {settingsSection === 'ai' && (
+                        <div>
+                          <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                            <MaterialIcon name="auto_awesome" size={16} />AI Study Plan &amp; Hint Key (Saved Locally Only)
+                          </strong>
+                          <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
+                            <select
+                              value={settings.aiProvider}
+                              onChange={(e) => {
+                                const prov = e.target.value as 'gemini' | 'openai';
+                                setSettings((s) => ({
+                                  ...s,
+                                  aiProvider: prov,
+                                  aiModel: prov === 'gemini' ? DEFAULT_GEMINI_MODEL : DEFAULT_OPENAI_MODEL,
+                                }));
+                              }}
+                              style={{ padding: '8px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
+                            >
+                              <option value="gemini">Gemini</option>
+                              <option value="openai">OpenAI</option>
+                            </select>
+                            <select
+                              value={settings.aiModel}
+                              onChange={(e) =>
+                                setSettings((s) => ({ ...s, aiModel: e.target.value }))
+                              }
+                              style={{ padding: '8px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
+                            >
+                              {(settings.aiProvider === 'gemini' ? GEMINI_MODELS : OPENAI_MODELS).map((m) => (
+                                <option key={m.id} value={m.id}>{m.label}</option>
+                              ))}
+                              {!GEMINI_MODELS.concat(OPENAI_MODELS).some((m) => m.id === settings.aiModel) && (
+                                <option value={settings.aiModel}>{settings.aiModel}</option>
+                              )}
+                            </select>
+                            <input
+                              type="password"
+                              placeholder="Paste API key (localStorage only)"
+                              value={settings.aiApiKey}
+                              onChange={(e) =>
+                                setSettings((s) => ({ ...s, aiApiKey: e.target.value }))
+                              }
+                              style={{ flex: 1, minWidth: 180, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
+                            />
+                            <button
+                              className="btn btn-tonal"
+                              disabled={aiTesting}
+                              onClick={async () => {
+                                setAiTesting(true);
+                                setAiTestStatus('Testing…');
+                                const err = await testAiConnection(
+                                  settings.aiProvider,
+                                  settings.aiModel,
+                                  settings.aiApiKey
+                                );
+                                setAiTestStatus(err ?? `Connected · ${settings.aiModel} OK`);
+                                setAiTesting(false);
+                              }}
+                            >
+                              {aiTesting ? 'Testing…' : 'Test Connection'}
+                            </button>
+                          </div>
+                          {aiTestStatus && (
+                            <div style={{ fontSize: '0.82rem', marginTop: 6, color: aiTestStatus.startsWith('Connected') ? 'var(--md-sys-color-success)' : 'var(--md-sys-color-error)' }}>
+                              {aiTestStatus}
+                            </div>
+                          )}
+                          <p style={{ margin: '8px 0 0', fontSize: '0.8rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                            Free-tier quota is per model — if one model is rate-limited, switch models above.
+                          </p>
+                        </div>
+                      )}
+
+                      {settingsSection === 'reminders' && (
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                            <MaterialIcon name="notifications" size={22} />
+                            <div style={{ flex: 1 }}>
+                              <strong>Daily study reminder</strong>
+                              <div style={{ fontSize: '0.82rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                                A motivational nudge while the app is open — paused tests, streaks, and study plans
+                              </div>
+                            </div>
+                            <button
+                              className={`btn ${settings.remindersEnabled ? 'btn-tonal' : ''}`}
+                              onClick={async () => {
+                                if (settings.remindersEnabled) {
+                                  setSettings((s) => ({ ...s, remindersEnabled: false }));
+                                  return;
+                                }
+                                if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+                                  const perm = await Notification.requestPermission();
+                                  if (perm !== 'granted') {
+                                    window.alert('Notifications are blocked. Allow them in your browser site settings to enable reminders.');
+                                    return;
+                                  }
+                                }
+                                setSettings((s) => ({ ...s, remindersEnabled: true }));
+                              }}
+                            >
+                              {settings.remindersEnabled ? 'On' : 'Off'}
+                            </button>
+                          </div>
+                          <p style={{ margin: '10px 0 0', fontSize: '0.8rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                            Browsers only allow notifications from an installed app or open tab — the reminder fires while GATVer is open, and the Android app delivers a real system notification daily at 7 PM.
+                          </p>
+                        </div>
+                      )}
+
+                      {settingsSection === 'backup' && (
+                        <div>
+                          <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                            <MaterialIcon name="download" size={16} />Backup &amp; Sync
+                          </strong>
+                          <p style={{ margin: '0 0 8px', color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.88rem' }}>
+                            Your progress is saved on this device while offline. After you create a private Gist with Sync Gist, changes upload automatically when your connection returns.
+                          </p>
+                          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+                            <button className="btn" onClick={handleExportJson}>Export JSON</button>
+                            <label className="btn">
+                              Import JSON
+                              <input
+                                type="file"
+                                accept="application/json"
+                                onChange={handleImportJson}
+                                style={{ display: 'none' }}
+                              />
+                            </label>
+                          </div>
+                          <div style={{ display: 'flex', gap: 8 }}>
+                            <input
+                              type="password"
+                              placeholder="GitHub Token (gist scope)"
+                              value={settings.githubToken}
+                              onChange={(e) =>
+                                setSettings((s) => ({ ...s, githubToken: e.target.value }))
+                              }
+                              style={{ flex: 1, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
+                            />
+                            <button className="btn btn-tonal" onClick={handleSyncToGist}>
+                              Sync Gist
+                            </button>
+                          </div>
+                          {gistStatus && (
+                            <div style={{ fontSize: '0.82rem', marginTop: 6, color: 'var(--md-sys-color-on-surface-variant)' }}>
+                              {gistStatus}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {settingsSection === 'sync' && (
+                        <div>
+                          <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                            <MaterialIcon name="sync" size={16} />Cloud Sync &amp; Analytics (Supabase — Optional)
+                          </strong>
+                          <p style={{ margin: '0 0 8px', color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.88rem' }}>
+                            Paste your Supabase project URL and <strong>anon</strong> key (safe to expose — row security protects your data) to sync progress across devices and anonymously track visits/questions. Run <code>backend/schema.sql</code> once in the Supabase SQL editor. Leave empty for local-only.
+                          </p>
+                          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                            <input
+                              type="text"
+                              placeholder="https://xxxx.supabase.co"
+                              value={settings.supabaseUrl ?? ''}
+                              onChange={(e) => setSettings((s) => ({ ...s, supabaseUrl: e.target.value }))}
+                              style={{ flex: 1, minWidth: 200, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
+                            />
+                            <input
+                              type="password"
+                              placeholder="anon public key"
+                              value={settings.supabaseAnonKey ?? ''}
+                              onChange={(e) => setSettings((s) => ({ ...s, supabaseAnonKey: e.target.value }))}
+                              style={{ flex: 1, minWidth: 200, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
+                            />
+                          </div>
+                          {backendEnabled(settings) && (
+                            <div style={{ fontSize: '0.82rem', marginTop: 6, color: 'var(--md-sys-color-success)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                              <MaterialIcon name="sync" size={13} /> Sync + analytics active for device {deviceUid().slice(0, 8)}…
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {settingsSection === 'about' && (
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '12px 0', width: '100%' }}>
+                          <span className="display-font" style={{ fontWeight: 800, fontSize: '2rem' }}>GATVer</span>
+                          <span style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>v1.3.2 · GAT Verbal Studio</span>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, width: '100%', marginTop: 12 }}>
+                            <div className="card" style={{ textAlign: 'center', padding: 14 }}>
+                              <div style={{ fontSize: '1.4rem', fontWeight: 800 }}>{gatBank.modules.length} modules</div>
+                              <div style={{ fontSize: '0.78rem', color: 'var(--md-sys-color-on-surface-variant)' }}>{gatBank.modules.reduce((s, m) => s + m.questions.length, 0)} questions</div>
+                            </div>
+                            <div className="card" style={{ textAlign: 'center', padding: 14 }}>
+                              <div style={{ fontSize: '1.4rem', fontWeight: 800 }}>{attempts.length}</div>
+                              <div style={{ fontSize: '0.78rem', color: 'var(--md-sys-color-on-surface-variant)' }}>tests completed</div>
+                            </div>
+                            <div className="card" style={{ textAlign: 'center', padding: 14 }}>
+                              <div style={{ fontSize: '1.4rem', fontWeight: 800 }}>{profile?.streakDays ?? 0}</div>
+                              <div style={{ fontSize: '0.78rem', color: 'var(--md-sys-color-on-surface-variant)' }}>day streak</div>
+                            </div>
+                          </div>
+                          <p style={{ margin: '12px 0 0', fontSize: '0.85rem', color: 'var(--md-sys-color-on-surface-variant)', textAlign: 'center' }}>
+                            100% offline — all progress stays on this device unless you enable sync.
+                          </p>
+                        </div>
+                      )}
+                    </div>
                   )}
-                </select>
-                <input
-                  type="password"
-                  placeholder="Paste API key (localStorage only)"
-                  value={settings.aiApiKey}
-                  onChange={(e) =>
-                    setSettings((s) => ({ ...s, aiApiKey: e.target.value }))
-                  }
-                  style={{ flex: 1, minWidth: 180, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
-                />
-                <button
-                  className="btn btn-tonal"
-                  disabled={aiTesting}
-                  onClick={async () => {
-                    setAiTesting(true);
-                    setAiTestStatus('Testing…');
-                    const err = await testAiConnection(
-                      settings.aiProvider,
-                      settings.aiModel,
-                      settings.aiApiKey
-                    );
-                    setAiTestStatus(err ?? `Connected · ${settings.aiModel} OK`);
-                    setAiTesting(false);
-                  }}
-                >
-                  {aiTesting ? 'Testing…' : 'Test Connection'}
-                </button>
-              </div>
-              {aiTestStatus && (
-                <div style={{ fontSize: '0.82rem', marginTop: 6, color: aiTestStatus.startsWith('Connected') ? 'var(--md-sys-color-success)' : 'var(--md-sys-color-error)' }}>
-                  {aiTestStatus}
-                </div>
-              )}
-              <p style={{ margin: '8px 0 0', fontSize: '0.8rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
-                Free-tier quota is per model — if one model is rate-limited, switch models above.
-              </p>
-            </div>
-
-            <div>
-              <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                <MaterialIcon name="sync" size={16} />Cloud Sync &amp; Analytics (Supabase — Optional)
-              </strong>
-              <p style={{ margin: '0 0 8px', color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.88rem' }}>
-                Paste your Supabase project URL and <strong>anon</strong> key (safe to expose — row security protects your data) to sync progress across devices and anonymously track visits/questions. Run <code>backend/schema.sql</code> once in the Supabase SQL editor. Leave empty for local-only.
-              </p>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <input
-                  type="text"
-                  placeholder="https://xxxx.supabase.co"
-                  value={settings.supabaseUrl ?? ''}
-                  onChange={(e) => setSettings((s) => ({ ...s, supabaseUrl: e.target.value }))}
-                  style={{ flex: 1, minWidth: 200, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
-                />
-                <input
-                  type="password"
-                  placeholder="anon public key"
-                  value={settings.supabaseAnonKey ?? ''}
-                  onChange={(e) => setSettings((s) => ({ ...s, supabaseAnonKey: e.target.value }))}
-                  style={{ flex: 1, minWidth: 200, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
-                />
-              </div>
-              {backendEnabled(settings) && (
-                <div style={{ fontSize: '0.82rem', marginTop: 6, color: 'var(--md-sys-color-success)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <MaterialIcon name="sync" size={13} /> Sync + analytics active for device {deviceUid().slice(0, 8)}…
-                </div>
-              )}
-            </div>
-
-            <div>
-              <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                <MaterialIcon name="download" size={16} />Backup &amp; Sync
-              </strong>
-              <p style={{ margin: '0 0 8px', color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.88rem' }}>
-                Your progress is saved on this device while offline. After you create a private Gist with Sync Gist, changes upload automatically when your connection returns.
-              </p>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-                <button className="btn" onClick={handleExportJson}>Export JSON</button>
-                <label className="btn">
-                  Import JSON
-                  <input
-                    type="file"
-                    accept="application/json"
-                    onChange={handleImportJson}
-                    style={{ display: 'none' }}
-                  />
-                </label>
-              </div>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <input
-                  type="password"
-                  placeholder="GitHub Token (gist scope)"
-                  value={settings.githubToken}
-                  onChange={(e) =>
-                    setSettings((s) => ({ ...s, githubToken: e.target.value }))
-                  }
-                  style={{ flex: 1, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
-                />
-                <button className="btn btn-tonal" onClick={handleSyncToGist}>
-                  Sync Gist
-                </button>
-              </div>
-              {gistStatus && (
-                <div style={{ fontSize: '0.82rem', marginTop: 6, color: 'var(--md-sys-color-on-surface-variant)' }}>
-                  {gistStatus}
-                </div>
-              )}
-            </div>
                 </div>
               )}
             </motion.div>
@@ -1646,6 +1805,8 @@ export function App() {
                 ['modules', 'Practice', 'menu_book'],
                 ['parts', 'Sections', 'list'],
                 ['mocks', 'Mocks', 'sports_score'],
+                ['mistakes', 'Mistakes', 'error'],
+                ['plan', 'Plan', 'checklist'],
               ] as [TabId, string, string][]
             ).map(([id, label, icon]) => {
               const active = tab === id;
@@ -1668,7 +1829,7 @@ export function App() {
                       <MaterialIcon name={icon} size={20} filled={active} />
                     </motion.span>
                   </span>
-                  {label}
+                  <span className="bottom-nav-label">{label}</span>
                 </button>
               );
             })}
@@ -1690,7 +1851,7 @@ export function App() {
                   <MaterialIcon name={moreIsActive ? 'menu_open' : 'menu'} size={20} filled={moreIsActive} />
                 </motion.span>
               </span>
-              More
+              <span className="bottom-nav-label">More</span>
             </button>
           </nav>
 

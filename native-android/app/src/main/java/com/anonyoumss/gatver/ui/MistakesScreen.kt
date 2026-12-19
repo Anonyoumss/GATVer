@@ -36,13 +36,16 @@ fun MistakesScreen(app: GatAppState) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
-            Text("Mistake Notebook", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text("${app.mistakes.size} unique missed questions",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column {
+                Text("Mistake Notebook", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text("${app.mistakes.size} unique missed questions",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
 
         item {
+            Column {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = !repeatOnly, onClick = { repeatOnly = false },
                     label = { Text("All (${app.mistakes.size})") })
@@ -57,6 +60,7 @@ fun MistakesScreen(app: GatAppState) {
                         moduleFilter = if (moduleFilter == m.id) null else m.id
                     }, label = { Text("M${m.number}") })
                 }
+            }
             }
         }
 

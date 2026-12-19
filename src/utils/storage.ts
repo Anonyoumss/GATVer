@@ -52,6 +52,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   githubGistId: '',
   supabaseUrl: import.meta.env.VITE_SUPABASE_URL ?? '',
   supabaseAnonKey: import.meta.env.VITE_SUPABASE_ANON_KEY ?? '',
+  remindersEnabled: false,
 };
 
 export function loadSettings(): AppSettings {

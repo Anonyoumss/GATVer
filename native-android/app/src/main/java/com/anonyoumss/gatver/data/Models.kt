@@ -153,4 +153,5 @@ data class AppSettings(
     val supabaseUrl: String = "",
     val supabaseAnonKey: String = "",
     val timedMode: Boolean = true,
+    val remindersEnabled: Boolean = false,
 )

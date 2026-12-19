@@ -319,6 +319,7 @@ private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, to
     ) {
         if (passage != null) {
             item {
+                Column {
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                     Column(Modifier.padding(14.dp)) {
                         Text(passage.title, fontWeight = FontWeight.Bold,
@@ -331,9 +332,11 @@ private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, to
                     }
                 }
                 Spacer(Modifier.height(10.dp))
+                }
             }
         }
         item {
+            Column {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(16.dp)) {
                     Text(
@@ -350,6 +353,7 @@ private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, to
                 }
             }
             Spacer(Modifier.height(10.dp))
+            }
         }
 
         itemsIndexed(q.choices) { idx, choice ->
@@ -411,6 +415,7 @@ private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, to
 
         // reveal / answer row
         item {
+            Column {
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!qs.revealed) {
@@ -488,6 +493,7 @@ private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, to
                 }
             }
             Spacer(Modifier.height(24.dp))
+            }
         }
     }
 }
@@ -503,6 +509,10 @@ private fun ResultScreen(app: GatAppState, qs: QuizRuntimeState) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         item {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
             Spacer(Modifier.height(24.dp))
             // accuracy ring
             val ringTrack = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -558,6 +568,15 @@ private fun ResultScreen(app: GatAppState, qs: QuizRuntimeState) {
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
+            val newMistakes = att.totalQuestions - att.correctCount
+            if (newMistakes > 0) {
+                Text(
+                    "$newMistakes question${if (newMistakes == 1) "" else "s"} saved to your Mistake Notebook",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
             Spacer(Modifier.height(20.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(onClick = {
@@ -573,6 +592,7 @@ private fun ResultScreen(app: GatAppState, qs: QuizRuntimeState) {
             }
             TextButton(onClick = { app.screen = Screen.Practice }) { Text("Back to Modules") }
             Spacer(Modifier.height(16.dp))
+            }
         }
 
         if (reviewOpen) {

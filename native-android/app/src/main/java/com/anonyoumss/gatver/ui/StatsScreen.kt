@@ -1,5 +1,9 @@
 package com.anonyoumss.gatver.ui
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -18,12 +22,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.anonyoumss.gatver.data.*
 import com.anonyoumss.gatver.stats.*
+import kotlinx.coroutines.delay
 import java.time.LocalDate
 
 private enum class Period { DAY, WEEK, MONTH, ALL }
@@ -70,6 +76,8 @@ fun StatsScreen(app: GatAppState) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
+            RevealItem(0) {
+            Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Statistics", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f))
@@ -92,9 +100,13 @@ fun StatsScreen(app: GatAppState) {
                         }) })
                 }
             }
+            }
+            }
         }
 
         item {
+            RevealItem(1) {
+            Column {
             // summary cards
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 StatCard("${filteredAttempts.size}", "tests", Modifier.weight(1f))
@@ -107,10 +119,13 @@ fun StatsScreen(app: GatAppState) {
                 StatCard("$mistakesInPeriod", "mistakes", Modifier.weight(1f))
                 StatCard("${app.profile?.streakDays ?: 0}", "day streak", Modifier.weight(1f))
             }
+            }
+            }
         }
 
         // 7-day activity strip
         item {
+            RevealItem(2) {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                 Column(Modifier.padding(14.dp)) {
                     Text("Last 7 Days", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
@@ -121,7 +136,20 @@ fun StatsScreen(app: GatAppState) {
                             val count = app.attempts.filter {
                                 it.completedAt.take(10) == day.toString()
                             }.sumOf { it.totalQuestions }
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            val pop = remember(day) { Animatable(0f) }
+                            LaunchedEffect(day) {
+                                delay((6 - offset) * 45L)
+                                pop.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = 500f))
+                            }
+                            val s = pop.value
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier.graphicsLayer {
+                                    scaleX = 0.6f + 0.4f * s
+                                    scaleY = 0.6f + 0.4f * s
+                                    alpha = s
+                                },
+                            ) {
                                 Box(
                                     Modifier.size(28.dp).clip(RoundedCornerShape(8.dp))
                                         .background(
@@ -139,9 +167,11 @@ fun StatsScreen(app: GatAppState) {
                     }
                 }
             }
+            }
         }
 
         item {
+            RevealItem(3) {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(14.dp)) {
                     Text("Accuracy Trend", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
@@ -153,9 +183,11 @@ fun StatsScreen(app: GatAppState) {
                     }
                 }
             }
+            }
         }
 
         item {
+            RevealItem(4) {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(14.dp)) {
                     Text("Per-Module Accuracy", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
@@ -180,9 +212,11 @@ fun StatsScreen(app: GatAppState) {
                     }
                 }
             }
+            }
         }
 
         item {
+            RevealItem(5) {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(14.dp)) {
                     Text("Question Types", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
@@ -202,8 +236,33 @@ fun StatsScreen(app: GatAppState) {
                     }
                 }
             }
+            }
         }
     }
+}
+
+/** Staggered fade+rise reveal for lazy items (plays when scrolled into view). */
+@Composable
+private fun RevealItem(index: Int, content: @Composable () -> Unit) {
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay((index * 45).toLong().coerceAtMost(400))
+        visible = true
+    }
+    val alpha by animateFloatAsState(
+        if (visible) 1f else 0f,
+        animationSpec = tween(320), label = "revealAlpha",
+    )
+    val ty by animateFloatAsState(
+        if (visible) 0f else 26f,
+        animationSpec = spring(dampingRatio = 0.8f, stiffness = 400f), label = "revealY",
+    )
+    Box(
+        Modifier.graphicsLayer {
+            this.alpha = alpha
+            translationY = ty
+        },
+    ) { content() }
 }
 
 @Composable
@@ -227,6 +286,12 @@ private fun TrendChart(points: List<Pair<String, Int>>) {
     }
     val primary = MaterialTheme.colorScheme.primary
     val gridColor = MaterialTheme.colorScheme.outlineVariant
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(points.size) {
+        progress.snapTo(0f)
+        progress.animateTo(1f, spring(dampingRatio = 0.85f, stiffness = 120f))
+    }
+    val p = progress.value
     Canvas(Modifier.fillMaxWidth().height(140.dp)) {
         val w = size.width; val h = size.height
         val pad = 24f
@@ -240,20 +305,41 @@ private fun TrendChart(points: List<Pair<String, Int>>) {
         val pts = points.mapIndexed { i, (_, acc) ->
             Offset(pad / 2 + i * stepX, h - pad - (h - pad * 2) * acc / 100f)
         }
-        // area fill
-        val path = androidx.compose.ui.graphics.Path().apply {
-            moveTo(pts.first().x, h - pad)
-            pts.forEach { lineTo(it.x, it.y) }
-            lineTo(pts.last().x, h - pad)
-            close()
+        // partial draw: only show the first `p` fraction of points/segments
+        val shown = (pts.size * p).coerceAtLeast(1f)
+        val upto = kotlin.math.ceil(shown).toInt().coerceIn(1, pts.size)
+        val fracInSeg = shown - (upto - 1)
+        val visiblePts = pts.take(upto).toMutableList()
+        if (fracInSeg < 1f && upto < pts.size) {
+            val a = pts[upto - 1]; val b = pts[upto]
+            visiblePts[visiblePts.lastIndex] = Offset(
+                a.x + (b.x - a.x) * fracInSeg,
+                a.y + (b.y - a.y) * fracInSeg,
+            )
         }
-        drawPath(path, primary.copy(alpha = 0.12f))
+        // area fill (fades in with progress)
+        if (visiblePts.size >= 2) {
+            val path = androidx.compose.ui.graphics.Path().apply {
+                moveTo(visiblePts.first().x, h - pad)
+                visiblePts.forEach { lineTo(it.x, it.y) }
+                lineTo(visiblePts.last().x, h - pad)
+                close()
+            }
+            drawPath(path, primary.copy(alpha = 0.12f * p))
+        }
         // line
-        for (i in 0 until pts.size - 1) {
-            drawLine(primary, pts[i], pts[i + 1], strokeWidth = 3f)
+        for (i in 0 until visiblePts.size - 1) {
+            drawLine(primary, visiblePts[i], visiblePts[i + 1], strokeWidth = 3f)
         }
-        pts.forEach { p ->
-            drawCircle(primary, radius = 4f, center = p)
+        // points pop in near the end of the draw
+        val dotAlpha = ((p - 0.75f) / 0.25f).coerceIn(0f, 1f)
+        if (dotAlpha > 0f) {
+            pts.forEachIndexed { i, pt ->
+                val local = ((p * pts.size) - i).coerceIn(0f, 1f)
+                if (local > 0f) {
+                    drawCircle(primary, radius = 4f * local, center = pt, alpha = dotAlpha)
+                }
+            }
         }
         // labels
         val paint = androidx.compose.ui.graphics.Paint().asFrameworkPaint().apply {
@@ -274,12 +360,18 @@ private fun ModuleBars(stats: List<ModuleStat>) {
     Column(Modifier.fillMaxWidth().heightIn(min = 120.dp)) {
         Row(Modifier.fillMaxWidth().height(120.dp), horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Bottom) {
-            stats.forEach { ms ->
+            stats.forEachIndexed { index, ms ->
                 val frac = ms.questionsAnswered.toFloat() / maxCount
+                val grow = remember(ms.moduleId) { Animatable(0f) }
+                LaunchedEffect(ms.moduleId) {
+                    delay(index * 35L)
+                    grow.animateTo(frac, spring(dampingRatio = 0.72f, stiffness = 260f))
+                }
+                val g = grow.value
                 Column(horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.weight(1f)) {
                     androidx.compose.foundation.layout.Box(
-                        Modifier.width(14.dp).height((100 * frac).dp.coerceAtLeast(4.dp))
+                        Modifier.width(14.dp).height((100 * g).dp.coerceAtLeast(4.dp))
                             .clip(RoundedCornerShape(4.dp))
                             .background(if (ms.questionsAnswered > 0) primary else MaterialTheme.colorScheme.surfaceContainerHigh),
                     )
@@ -300,15 +392,21 @@ private fun TypeDonut(stats: List<TypeStat>) {
         MaterialTheme.colorScheme.error,
     )
     val total = stats.sumOf { it.questions }.coerceAtLeast(1)
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(stats.size) {
+        progress.snapTo(0f)
+        progress.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = 140f))
+    }
+    val p = progress.value
     Row(verticalAlignment = Alignment.CenterVertically) {
         Canvas(Modifier.size(110.dp)) {
             val stroke = 22.dp.toPx()
             var start = -90f
             stats.forEachIndexed { i, ts ->
-                val sweep = 360f * ts.questions / total
+                val sweep = 360f * ts.questions / total * p
                 drawArc(colors[i % colors.size], startAngle = start, sweepAngle = sweep,
                     useCenter = false, style = Stroke(stroke))
-                start += sweep
+                start += 360f * ts.questions / total
             }
         }
         Spacer(Modifier.width(12.dp))

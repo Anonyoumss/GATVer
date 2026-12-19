@@ -37,10 +37,12 @@ fun PlanScreen(app: GatAppState) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Text("Study Plan", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text("Spaced repetition across all modules, sections, and mocks before your exam.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column {
+                Text("Study Plan", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text("Spaced repetition across all modules, sections, and mocks before your exam.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
 
         item {

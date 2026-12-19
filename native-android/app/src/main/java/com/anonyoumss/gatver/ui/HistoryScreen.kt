@@ -3,6 +3,7 @@ package com.anonyoumss.gatver.ui
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -36,6 +37,7 @@ fun HistoryScreen(app: GatAppState) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
+            Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Test History", style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -43,7 +45,10 @@ fun HistoryScreen(app: GatAppState) {
                     MaterialIcon(Icons.byName("download") ?: 0)
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 FilterChip(selected = kindFilter == null, onClick = { kindFilter = null }, label = { Text("All") })
                 QuizModeKind.entries.forEach { k ->
                     FilterChip(selected = kindFilter == k, onClick = { kindFilter = k },
@@ -53,6 +58,7 @@ fun HistoryScreen(app: GatAppState) {
                             QuizModeKind.mistakes -> "Mistakes"
                         }) })
                 }
+            }
             }
         }
 

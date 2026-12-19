@@ -145,4 +145,5 @@ export interface AppSettings {
   githubGistId: string;
   supabaseUrl?: string;
   supabaseAnonKey?: string;
+  remindersEnabled?: boolean;
 }
