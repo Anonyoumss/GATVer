@@ -3,8 +3,11 @@ import re
 from pathlib import Path
 from bs4 import BeautifulSoup, NavigableString, Tag
 
-HTML_PATH = Path("/home/nothingos/Desktop/GAT Resources/English/Serud/Serud File 10 Final Redesigned/File_10_Redesigned_Fixed_v2.html")
-OUT_PATH = Path("/home/nothingos/.gemini/antigravity/scratch/gat-verbal-studio/src/data/gatBank.json")
+# Original source: redesigned verbal practice-book HTML (local file, not in repo).
+# Pass paths as args or set GAT_HTML / GAT_OUT env vars.
+import os, sys
+HTML_PATH = Path(sys.argv[1] if len(sys.argv) > 1 else os.environ.get("GAT_HTML", "source.html"))
+OUT_PATH = Path(sys.argv[2] if len(sys.argv) > 2 else os.environ.get("GAT_OUT", "src/data/gatBank.json"))
 
 def clean_text(s: str) -> str:
     s = re.sub(r'\[Generated\]', '', s, flags=re.IGNORECASE)

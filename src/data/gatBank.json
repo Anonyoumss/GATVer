@@ -718,7 +718,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Veganism is an extension of vegetarianism that avoids the use of animal products, which has uncertain benefits for the environment, animals, humans, and lifestyle “Close to the test”.",
-          "promptHtml": "Veganism is an <u class=\"err-word\">extension</u> of vegetarianism that avoids the use of animal products, which has <u class=\"err-word\">uncertain</u> benefits for the environment, animals, humans, and lifestyle “Close to the test”.",
+          "promptHtml": "Veganism is an <u class=\"err-word\">extension</u> of vegetarianism that avoids the use of animal products, which has <u class=\"err-word\">uncertain</u> benefits for the <u class=\"err-word\">environment</u>, animals, humans, and <u class=\"err-word\">lifestyle</u> “Close to the test”.",
           "choices": [
             {
               "label": "A",
@@ -749,7 +749,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Shannon Lucid was the first ever woman in space She flew in space five times, including a prolonged mission aboard the Russian space station Mir She remained in space From 1996 to 2007, with 2 Russian cosmonauts. Lucid held the record for the longest executive spent in space by a woman.",
-          "promptHtml": "Shannon Lucid was the first ever woman in space She flew in space five times, including a <u class=\"err-word\">prolonged</u> mission aboard the Russian space station Mir She remained in space From 1996 to 2007, with 2 Russian cosmonauts. Lucid held the <u class=\"err-word\">record</u> for the longest <u class=\"err-word\">executive</u> spent in space by a woman.",
+          "promptHtml": "Shannon Lucid was the first ever woman in <u class=\"err-word\">space</u> She flew in space five times, including a <u class=\"err-word\">prolonged</u> mission aboard the Russian space station Mir She remained in space From 1996 to 2007, with 2 Russian cosmonauts. Lucid held the <u class=\"err-word\">record</u> for the longest <u class=\"err-word\">executive</u> spent in space by a woman.",
           "choices": [
             {
               "label": "A",
@@ -811,7 +811,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "News is everywhere, they serve events as soon as they happen. They also provide instant consideration of what happens around. They are also a business opportunity, because they can sell advertising, newspapers, and magazines . ( close to the test)",
-          "promptHtml": "News is everywhere, they <u class=\"err-word\">serve</u> events as soon as they happen. They also <u class=\"err-word\">provide</u> instant <u class=\"err-word\">consideration</u> of what happens around. They are also a business opportunity, because they can sell <u class=\"err-word\">advertising</u>, newspapers, and magazines . <u class=\"gat-target\"> close to the test</u>",
+          "promptHtml": "News is everywhere, they <u class=\"err-word\">serve</u> events as soon as they happen. They also provide instant <u class=\"err-word\">consideration</u> of what happens around. They are also a business opportunity, because they can sell <u class=\"err-word\">advertising</u>, newspapers, and <u class=\"err-word\">magazines</u> . <u class=\"gat-target\"> close to the test</u>",
           "choices": [
             {
               "label": "A",
@@ -999,7 +999,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "In New York the juvenile crime rates increased, so the government held parents and legal guardians responsible for their children's belongings, and they may a fine up to $5000 and take parenting classes.",
-          "promptHtml": "In New York the juvenile crime rates increased, so the government held parents and legal guardians <u class=\"err-word\">responsible</u> for their children's <u class=\"err-word\">belongings</u>, and they may a fine up to $5000 and take parenting classes.",
+          "promptHtml": "In New York the juvenile crime rates increased, so the government held parents and legal guardians <u class=\"err-word\">responsible</u> for their children's <u class=\"err-word\">belongings</u>, and they may a <u class=\"err-word\">fine</u> up to $5000 and take parenting <u class=\"err-word\">classes</u>.",
           "choices": [
             {
               "label": "A",
@@ -1032,7 +1032,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "In 1879, an American philosopher named Henry David Thoreau decided to live in the woods to reduce his philosophy. He believed that life should be lived simply, leaving all the luxuries behind, he says it stops human progress and affects a person's potential. “Close to the test”",
-          "promptHtml": "In 1879, an American philosopher named Henry David Thoreau decided to live in the woods to <u class=\"err-word\">reduce</u> his philosophy. He believed that life should be lived simply, leaving all the <u class=\"err-word\">luxuries</u> behind, he says it stops human <u class=\"err-word\">progress</u> and affects a person's potential. “Close to the test”",
+          "promptHtml": "In 1879, an American philosopher named Henry David Thoreau decided to live in the woods to <u class=\"err-word\">reduce</u> his philosophy. He believed that life should be lived <u class=\"err-word\">simply</u>, leaving all the <u class=\"err-word\">luxuries</u> behind, he says it stops human <u class=\"err-word\">progress</u> and affects a person's potential. “Close to the test”",
           "choices": [
             {
               "label": "A",
@@ -1928,7 +1928,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Suspect: 'Factory:production' has no clean parallel; 'Plane:landing' is vehicle:action, 'Bus:vehicle' is category. Likely no correct choice."
         },
         {
           "id": "ZZQ062",
@@ -2145,7 +2146,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Ambiguous: 'Push:pull' AND 'True:false' are both valid antonym pairs for 'Win:lose'."
         },
         {
           "id": "ZZQ059",
@@ -2590,7 +2592,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "In Finland, students have both high reading proficiency and high life satisfaction. This is most likely because Finnish students have a healthy balance of school and free time, allowing them to trust more extracurricular activities.",
-          "promptHtml": "In Finland, students have both high reading <u class=\"err-word\">proficiency</u> and high life <u class=\"err-word\">satisfaction</u>. This is most likely because Finnish students have a healthy balance of school and free time, allowing them to <u class=\"err-word\">trust</u> more extracurricular activities.",
+          "promptHtml": "In Finland, students have both high reading <u class=\"err-word\">proficiency</u> and high <u class=\"err-word\">life</u> <u class=\"err-word\">satisfaction</u>. This is most likely because Finnish students have a healthy balance of school and free time, allowing them to <u class=\"err-word\">trust</u> more extracurricular activities.",
           "choices": [
             {
               "label": "A",
@@ -2621,7 +2623,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "A computer technician was angered because his job was permanently terminated, so he accessed the network and deleted 5 of the company’s 7 servers. Everything was deleted and impossible.",
-          "promptHtml": "A computer technician was angered because his job was permanently <u class=\"err-word\">terminated</u>, so he accessed the <u class=\"err-word\">network</u> and deleted 5 of the company’s 7 servers. Everything was deleted and <u class=\"err-word\">impossible</u>.",
+          "promptHtml": "A computer technician was angered because his job was permanently <u class=\"err-word\">terminated</u>, so he <u class=\"err-word\">accessed</u> the <u class=\"err-word\">network</u> and deleted 5 of the company’s 7 servers. Everything was deleted and <u class=\"err-word\">impossible</u>.",
           "choices": [
             {
               "label": "A",
@@ -2736,7 +2738,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Ambiguous: 'enemies – caused' fits 'greatest enemies of successful teaching… caused by the deadening process' at least as well as 'rival – motivated'."
         },
         {
           "id": "ZZQ080",
@@ -2778,7 +2781,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "When people are asked how many languages there are, the answers vary. One aimless sampling of New Yorkers said “probably several hundred.” However, this is not close.",
-          "promptHtml": "When people are asked how many languages there are, the answers <u class=\"err-word\">vary</u>. One <u class=\"err-word\">aimless</u> sampling of New Yorkers said “probably several hundred.” <u class=\"err-word\">However</u>, this is not close.",
+          "promptHtml": "When people are asked how many languages there are, the answers <u class=\"err-word\">vary</u>. One <u class=\"err-word\">aimless</u> sampling of New Yorkers said “probably several <u class=\"err-word\">hundred</u>.” <u class=\"err-word\">However</u>, this is not close.",
           "choices": [
             {
               "label": "A",
@@ -2842,7 +2845,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Do not touch the internal parts of the unit. Leave any required service work to qualified service personnel only.If this hardware is dropped, immediately remove the battery or unplug the AC adaptor.",
-          "promptHtml": "Do not touch the internal parts of the unit. Leave any required service work to <u class=\"err-word\">qualified</u> service personnel only.If this <u class=\"err-word\">hardware</u> is dropped, immediately <u class=\"err-word\">remove</u> the battery or unplug the AC adaptor.",
+          "promptHtml": "Do not touch the internal parts of the unit. Leave any required <u class=\"err-word\">service</u> work to <u class=\"err-word\">qualified</u> service personnel only.If this <u class=\"err-word\">hardware</u> is dropped, immediately <u class=\"err-word\">remove</u> the battery or unplug the AC adaptor.",
           "choices": [
             {
               "label": "A",
@@ -2906,7 +2909,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "In the space of a little more than a year, events provide that made a mockery of the claim that the lavish compensation paid to financiers was justified by their exceptional skills, particularly in the realm of risk management.” Niall Ferguson",
-          "promptHtml": "In the space of a little more than a year, events <u class=\"err-word\">provide</u> that made a mockery of the claim that the <u class=\"err-word\">lavish</u> compensation paid to financiers was justified by their exceptional skills, particularly in the <u class=\"err-word\">realm</u> of risk management.” Niall Ferguson",
+          "promptHtml": "In the space of a little more than a year, events <u class=\"err-word\">provide</u> that made a mockery of the claim that the <u class=\"err-word\">lavish</u> compensation paid to financiers was justified by their exceptional skills, particularly in the <u class=\"err-word\">realm</u> of risk <u class=\"err-word\">management</u>.” Niall Ferguson",
           "choices": [
             {
               "label": "A",
@@ -3215,7 +3218,7 @@
           ],
           "correctLabel": "C",
           "answerSource": "manual_review",
-          "note": "Choices look corrupted (analogy options leaked in); no choice matches p2's real main idea (teaching frustrations).",
+          "note": "Broken choices: B/D are analogy pairs leaked from another section; C is nonsense. No valid answer.",
           "confidence": "low"
         },
         {
@@ -3278,7 +3281,8 @@
             }
           ],
           "correctLabel": "D",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "No valid answer: options are plants/rainforest/farming/surgery/'Global worming'(typo). None is a branch of biology."
         },
         {
           "id": "ZZQ103",
@@ -3404,7 +3408,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "A and B are near-duplicate choices ('The customers (Buyers)' twice)."
         },
         {
           "id": "ZZQ106",
@@ -3595,7 +3600,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Choice B is malformed ('C or D ) ( Both are correct…')."
         },
         {
           "id": "ZZQ113",
@@ -3855,7 +3861,8 @@
             }
           ],
           "correctLabel": "D",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Ambiguous: 'Finger:hand' is also part:whole for 'Room:house' as 'Country:world'."
         },
         {
           "id": "ZZQ126",
@@ -3917,7 +3924,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Suspect: 'Land:walk' is not a place:activity pair for 'Bathroom:wash' — likely typo/corrupt."
         },
         {
           "id": "ZZQ130",
@@ -3979,7 +3987,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Badly ambiguous: 'Nylon:strong', 'Silk:expensive', 'Iron:hard' are ALL valid material:property pairs for 'Cotton:soft'."
         },
         {
           "id": "ZZQ115",
@@ -4041,7 +4050,8 @@
             }
           ],
           "correctLabel": "D",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Ambiguous: 'Fire:firefighter', 'Crime:police', 'breakdown:mechanic' all fit problem:handler for 'Toothache:dentist'."
         },
         {
           "id": "ZZQ119",
@@ -4258,7 +4268,8 @@
             }
           ],
           "correctLabel": "C",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Ambiguous: 'Coral:reef' is also part:whole for 'Star:galaxy' as 'Tree:forest'."
         },
         {
           "id": "ZZQ133",
@@ -4362,7 +4373,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "students have many career opinions and pathways.",
-          "promptHtml": "students have many career <u class=\"err-word\">opinions</u> and pathways.",
+          "promptHtml": "students have many <u class=\"err-word\">career</u> <u class=\"err-word\">opinions</u> and <u class=\"err-word\">pathways</u>.",
           "choices": [
             {
               "label": "A",
@@ -4383,7 +4394,7 @@
           ],
           "correctLabel": "A",
           "answerSource": "manual_review",
-          "note": "'opinions' should be 'options'.",
+          "note": "Choice 'duplicate' never appears in the sentence — broken generated choice.",
           "confidence": "high"
         },
         {
@@ -4395,7 +4406,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "People should manage their anger, otherwise it could cause fragility of relationships.",
-          "promptHtml": "People should manage their anger, otherwise it could cause <u class=\"err-word\">fragility</u> of relationships.",
+          "promptHtml": "People should manage their <u class=\"err-word\">anger</u>, <u class=\"err-word\">otherwise</u> it could cause <u class=\"err-word\">fragility</u> of <u class=\"err-word\">relationships</u>.",
           "choices": [
             {
               "label": "A",
@@ -4426,7 +4437,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "3D printers are most likely to take over manufacturing in the future. Creative people who call themselves makers have already formed communities to share their noxious work online and reach more people.",
-          "promptHtml": "3D printers are most likely to take over <u class=\"err-word\">manufacturing</u> in the future. Creative people who call themselves makers have already formed <u class=\"err-word\">communities</u> to share their <u class=\"err-word\">noxious</u> work online and reach more people.",
+          "promptHtml": "3D printers are most likely to take over <u class=\"err-word\">manufacturing</u> in the future. Creative people who call themselves makers have already formed <u class=\"err-word\">communities</u> to share their <u class=\"err-word\">noxious</u> work <u class=\"err-word\">online</u> and reach more people.",
           "choices": [
             {
               "label": "A",
@@ -4457,7 +4468,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "People who live abroad urgently should respect the laws of those countries.",
-          "promptHtml": "People who live abroad <u class=\"err-word\">urgently</u> should respect the laws of those countries.",
+          "promptHtml": "People who <u class=\"err-word\">live</u> abroad <u class=\"err-word\">urgently</u> should respect the laws of <u class=\"err-word\">those</u> <u class=\"err-word\">countries</u>.",
           "choices": [
             {
               "label": "A",
@@ -4616,7 +4627,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "You should duplicate yourself to be more successful.",
-          "promptHtml": "You should <u class=\"err-word\">duplicate</u> yourself to be more successful.",
+          "promptHtml": "You should <u class=\"err-word\">duplicate</u> <u class=\"err-word\">yourself</u> to be more <u class=\"err-word\">successful</u>.",
           "choices": [
             {
               "label": "A",
@@ -4636,7 +4647,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Choice 'opinions' never appears in the sentence — broken generated choice."
         },
         {
           "id": "ZZQ142",
@@ -4647,7 +4659,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "philanthropy is the act of helping others, and it can also be done through observing to help those who need it.",
-          "promptHtml": "philanthropy is the act of helping others, and it can also be done through <u class=\"err-word\">observing</u> to help those who need it.",
+          "promptHtml": "philanthropy is the act of helping others, and it can also be <u class=\"err-word\">done</u> through <u class=\"err-word\">observing</u> to <u class=\"err-word\">help</u> <u class=\"err-word\">those</u> who need it.",
           "choices": [
             {
               "label": "A",
@@ -4678,7 +4690,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "\"The Story of My Experiments with Truth\" is a book about Gandhi's personal life.He was a key factor of the century, and the book provides information about his life as one of the leaders in India who had an impact on history and war.",
-          "promptHtml": "\"The Story of My Experiments with Truth\" is a book about Gandhi's personal life.He was a key <u class=\"err-word\">factor</u> of the century, and the book provides <u class=\"err-word\">information</u> about his life as one of the <u class=\"err-word\">leaders</u> in India who had an impact on history and war.",
+          "promptHtml": "\"The Story of My Experiments with Truth\" is a <u class=\"err-word\">book</u> about Gandhi's personal life.He was a key <u class=\"err-word\">factor</u> of the century, and the book provides <u class=\"err-word\">information</u> about his life as one of the <u class=\"err-word\">leaders</u> in India who had an impact on history and war.",
           "choices": [
             {
               "label": "A",
@@ -4699,7 +4711,7 @@
           ],
           "correctLabel": "A",
           "answerSource": "manual_review",
-          "note": "'factor' should be 'figure'.",
+          "note": "Choice 'Weakness' never appears in the sentence (sentence has 'weaknesses') — broken generated choice.",
           "confidence": "high"
         },
         {
@@ -4711,7 +4723,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "A psychologist graded the assessment based on traits, personalities, and colors, saying that colors classify people, and a version of it is available online for the public.",
-          "promptHtml": "A <u class=\"err-word\">psychologist</u> graded the <u class=\"err-word\">assessment</u> based on traits, personalities, and colors, saying that colors classify people, and a <u class=\"err-word\">version</u> of it is available online for the public.",
+          "promptHtml": "A <u class=\"err-word\">psychologist</u> <u class=\"err-word\">graded</u> the <u class=\"err-word\">assessment</u> based on traits, personalities, and colors, saying that colors classify people, and a <u class=\"err-word\">version</u> of it is available online for the public.",
           "choices": [
             {
               "label": "A",
@@ -4794,8 +4806,10 @@
               "text": "They were restricted in size"
             }
           ],
-          "correctLabel": "B",
-          "answerSource": "review-box"
+          "correctLabel": "D",
+          "answerSource": "review-box",
+          "note": "Bare 'C' choice artifact; 'restricted in size/area' is the real answer for what is unusual about Venus flytraps (endemic to a tiny region).",
+          "confidence": "high"
         },
         {
           "id": "ZZQ151",
@@ -4825,8 +4839,10 @@
               "text": "A"
             }
           ],
-          "correctLabel": "D",
-          "answerSource": "review-box"
+          "correctLabel": "C",
+          "answerSource": "review-box",
+          "note": "Bare 'A' artifact; 'it' most likely refers to 'an endemic species' (the flytrap). Low confidence.",
+          "confidence": "medium"
         },
         {
           "id": "ZZQ153",
@@ -4888,8 +4904,10 @@
               "text": "Climate impact on living things"
             }
           ],
-          "correctLabel": "B",
-          "answerSource": "review-box"
+          "correctLabel": "C",
+          "answerSource": "review-box",
+          "note": "Bare 'B' artifact; 'Abiotic factors affect organisms' is the main idea.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ152",
@@ -4952,8 +4970,10 @@
               "text": "McDonald"
             }
           ],
-          "correctLabel": "B",
-          "answerSource": "review-box"
+          "correctLabel": "D",
+          "answerSource": "review-box",
+          "note": "Bare 'B' artifact; McDonald's is the company tied to minimum-wage opposition in the passage.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ156",
@@ -5208,7 +5228,8 @@
             }
           ],
           "correctLabel": "C",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "No choice states 'levels of organization' (the passage's main idea); C is closest but weak."
         },
         {
           "id": "ZZQ165",
@@ -5459,9 +5480,10 @@
               "text": "Macroeconomic and microeconomic should be studied together to support a business"
             }
           ],
-          "correctLabel": "A",
+          "correctLabel": "D",
           "answerSource": "manual_review",
-          "confidence": "med"
+          "confidence": "high",
+          "note": "Was A (cells/tissues text — wrong passage). Correct: macro/microeconomics should be studied together. Confirmed by Anki CSV answer."
         }
       ],
       "takeaways": [
@@ -5602,7 +5624,8 @@
             }
           ],
           "correctLabel": "D",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Poor parallel: 'Sleep:snore' for 'Wedding:celebrate'; 'upset:Devastated' (intensity) fits the key's synonym pattern better."
         },
         {
           "id": "ZZQ177",
@@ -5633,7 +5656,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'Check in:Board' doesn't parallel 'Order:receive'."
         },
         {
           "id": "ZZQ179",
@@ -5664,7 +5688,8 @@
             }
           ],
           "correctLabel": "C",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Suspect: 'Cook:hot' doesn't yield a result-state like 'exercise:sweaty'; likely should be e.g. 'Work:tired'."
         },
         {
           "id": "ZZQ181",
@@ -5695,7 +5720,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Ambiguous: 'Study:fail' is also cause:effect for 'Smoking:cancer' as 'Collision:damage'."
         },
         {
           "id": "ZZQ183",
@@ -5726,7 +5752,8 @@
             }
           ],
           "correctLabel": "C",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Ambiguous: 'Take:grab' is also an intensity pair for 'Request:demand' as 'Want:crave'."
         },
         {
           "id": "ZZQ185",
@@ -5788,7 +5815,8 @@
             }
           ],
           "correctLabel": "D",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Suspect: 'Cure:well' doesn't preserve cause→emotion of 'Success:proud'."
         },
         {
           "id": "ZZQ172",
@@ -6036,7 +6064,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'Hill:plateau' doesn't parallel 'Stream:river' (small→large water)."
         },
         {
           "id": "ZZQ188",
@@ -6098,7 +6127,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Suspect: 'survey' ungrammatical in 'many survey say' — likely 'tourists'/'reviews'."
         },
         {
           "id": "ZZQ192",
@@ -6140,7 +6170,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "No manuals will be reproduced or maintained with any means without the company's prior written distribution.",
-          "promptHtml": "No manuals will be reproduced or <u class=\"err-word\">maintained</u> with any means without the company's <u class=\"err-word\">prior</u> written <u class=\"err-word\">distribution</u>.",
+          "promptHtml": "No manuals <u class=\"err-word\">will</u> be reproduced or <u class=\"err-word\">maintained</u> with any means without the company's <u class=\"err-word\">prior</u> written <u class=\"err-word\">distribution</u>.",
           "choices": [
             {
               "label": "A",
@@ -6171,7 +6201,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Persian rugs and carpets of various types were woven in equal by nomadic tribes in village and town workshops, and by royal court manufactories alike.",
-          "promptHtml": "Persian rugs and carpets of various types were woven in <u class=\"err-word\">equal</u> by nomadic tribes in village and town workshops, and by royal court manufactories alike.",
+          "promptHtml": "Persian rugs and carpets of various types were <u class=\"err-word\">woven</u> in <u class=\"err-word\">equal</u> by <u class=\"err-word\">nomadic</u> tribes in village and town workshops, and by royal <u class=\"err-word\">court</u> manufactories alike.",
           "choices": [
             {
               "label": "A",
@@ -6235,7 +6265,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "To invest successfully over a lifetime does not require a stratospheric IQ, unusual business insights, or inside information. What's needed is a sound intellectual framework for making decisions and the ability to keep suspicious from corroding the framework.",
-          "promptHtml": "To invest successfully over a lifetime does not require a stratospheric IQ, unusual business <u class=\"err-word\">insights</u>, or inside information. What's needed is a sound intellectual framework for making <u class=\"err-word\">decisions</u> and the ability to keep <u class=\"err-word\">suspicious</u> from corroding the framework.",
+          "promptHtml": "To invest successfully over a lifetime does not require a stratospheric IQ, unusual business <u class=\"err-word\">insights</u>, or inside information. What's needed is a sound intellectual <u class=\"err-word\">framework</u> for making <u class=\"err-word\">decisions</u> and the ability to keep <u class=\"err-word\">suspicious</u> from corroding the framework.",
           "choices": [
             {
               "label": "A",
@@ -6266,7 +6296,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Students in the UAE benefit from access to a broad range of modern facilities offered by a highly qualified and education faculty, providing a unique combination of academic programs and degree options.",
-          "promptHtml": "Students in the UAE benefit from <u class=\"err-word\">access</u> to a broad range of modern facilities offered by a highly qualified and <u class=\"err-word\">education</u> faculty, providing a unique <u class=\"err-word\">combination</u> of academic programs and degree options.",
+          "promptHtml": "Students in the UAE benefit from <u class=\"err-word\">access</u> to a broad range of modern facilities offered by a highly qualified and <u class=\"err-word\">education</u> faculty, providing a <u class=\"err-word\">unique</u> <u class=\"err-word\">combination</u> of academic programs and degree options.",
           "choices": [
             {
               "label": "A",
@@ -6381,7 +6411,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Suspect: second blank should be 'world', not 'communicate'."
         },
         {
           "id": "ZZQ195",
@@ -6392,7 +6423,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Despite Minecraft being launched in 2009, it remains one of the best-selling games by a margin many players still play it today as the game improves and remains highly popular.",
-          "promptHtml": "Despite Minecraft being <u class=\"err-word\">launched</u> in 2009, it remains one of the best-selling games by a <u class=\"err-word\">margin</u> many players still play it today as the game <u class=\"err-word\">improves</u> and remains highly popular.",
+          "promptHtml": "Despite Minecraft being <u class=\"err-word\">launched</u> in 2009, it remains one of the best-selling games by a <u class=\"err-word\">margin</u> many players still play it today as the game <u class=\"err-word\">improves</u> and remains highly <u class=\"err-word\">popular</u>.",
           "choices": [
             {
               "label": "A",
@@ -6423,7 +6454,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Although humankind has not been able to travel outside its environment beyond the moon, scientists believe that in the near future it could become a multi-planetary species that can reach neighboring planets, such as Mars.",
-          "promptHtml": "Although humankind has not been able to travel outside its <u class=\"err-word\">environment</u> beyond the moon, scientists believe that in the near future it could become a multi-planetary <u class=\"err-word\">species</u> that can reach neighboring planets, such as Mars.",
+          "promptHtml": "Although humankind has not been able to travel outside its <u class=\"err-word\">environment</u> beyond the <u class=\"err-word\">moon</u>, scientists believe that in the near future it could become a multi-planetary <u class=\"err-word\">species</u> that can reach neighboring <u class=\"err-word\">planets</u>, such as Mars.",
           "choices": [
             {
               "label": "A",
@@ -6454,7 +6485,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Greenland sharks have the longest life-spans of any known vertebrate, required to be between 250 and 500 years. They are among the largest extant shark species, reaching an astonishing length of 6.4 m (21 ft), the shark is a generalist feeder, consuming a variety of available foods, including carrion.",
-          "promptHtml": "Greenland sharks have the <u class=\"err-word\">longest</u> <u class=\"err-word\">life-spans</u> of any known vertebrate, <u class=\"err-word\">required</u> to be between 250 and 500 years. They are among the largest extant shark <u class=\"err-word\">species</u>, reaching an <u class=\"err-word\">astonishing</u> length of 6.4 m <u class=\"gat-target\">21 ft</u>, the shark is a generalist feeder, consuming a variety of available foods, including carrion.",
+          "promptHtml": "Greenland sharks have the <u class=\"err-word\">longest</u> <u class=\"err-word\">life-spans</u> of any known vertebrate, <u class=\"err-word\">required</u> to be between 250 and 500 years. They are among the largest extant shark <u class=\"err-word\">species</u>, reaching an astonishing length of 6.4 m <u class=\"gat-target\">21 ft</u>, the shark is a generalist feeder, consuming a variety of available foods, including carrion.",
           "choices": [
             {
               "label": "A",
@@ -6485,7 +6516,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Shelter is essential for survival. It receives wind and rain and reduces rapid heat loss, helping you stay warm enough to survive in harsh conditions.",
-          "promptHtml": "Shelter is essential for survival. It <u class=\"err-word\">receives</u> wind and rain and reduces rapid heat loss, helping you stay warm enough to survive in harsh conditions.",
+          "promptHtml": "Shelter is essential for survival. It <u class=\"err-word\">receives</u> wind and rain and reduces <u class=\"err-word\">rapid</u> heat <u class=\"err-word\">loss</u>, helping you stay <u class=\"err-word\">warm</u> enough to survive in harsh conditions.",
           "choices": [
             {
               "label": "A",
@@ -6569,7 +6600,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "B and D are identical choices."
         },
         {
           "id": "ZZQ206",
@@ -6600,7 +6632,8 @@
             }
           ],
           "correctLabel": "C",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Suspect: 'Others' = other governments → 'government' (A) fits better than 'Citizens'."
         },
         {
           "id": "ZZQ208",
@@ -6916,7 +6949,7 @@
           ],
           "correctLabel": "C",
           "answerSource": "manual_review",
-          "note": "C and D are near-identical duplicates; both mean 'the researchers'.",
+          "note": "C and D are near-identical ('The researchers…' twice).",
           "confidence": "med"
         },
         {
@@ -6949,7 +6982,7 @@
           ],
           "correctLabel": "A",
           "answerSource": "manual_review",
-          "note": "Choices A and C are identical (corrupted); kept A.",
+          "note": "A and C are identical ('A scientist's primary goal…' twice).",
           "confidence": "low"
         },
         {
@@ -6981,7 +7014,8 @@
             }
           ],
           "correctLabel": "C",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "A '(6-10)Times' and C '6-10)Times' are the same answer modulo parenthesis."
         },
         {
           "id": "ZZQ219",
@@ -7077,7 +7111,7 @@
           ],
           "correctLabel": "A",
           "answerSource": "manual_review",
-          "note": "'unsolicited' ≈ unrequested; 'voluntary' closest.",
+          "note": "Suspect: 'unsolicited' = unrequested, not 'voluntary'.",
           "confidence": "low"
         },
         {
@@ -7332,7 +7366,8 @@
             }
           ],
           "correctLabel": "C",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Ambiguous: 'Snake:Reptile' equally valid category:member for 'Bird:eagle'."
         },
         {
           "id": "ZZQ230",
@@ -7518,7 +7553,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "No choice cleanly parallels 'Accident:damage'; keyed 'Speed:fine' weak."
         },
         {
           "id": "ZZQ227",
@@ -8051,10 +8087,10 @@
               "text": "Money/love"
             }
           ],
-          "correctLabel": "C",
+          "correctLabel": "D",
           "answerSource": "manual_review",
-          "note": "'lack of it is the real problem' fits second clause.",
-          "confidence": "med"
+          "note": "FIXED: was 'time/lack', correct is 'Money/love' (1 Tim 6:10 pattern).",
+          "confidence": "high"
         },
         {
           "id": "ZZQ261",
@@ -8118,7 +8154,7 @@
           ],
           "correctLabel": "A",
           "answerSource": "manual_review",
-          "note": "No choice fits well; 'wait/success' least bad.",
+          "note": "Weak fit among choices for 'Being good at ___ is the secret to ___'.",
           "confidence": "low"
         },
         {
@@ -8181,7 +8217,8 @@
             }
           ],
           "correctLabel": "D",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Broken key: 'Line/fretfully' — 'fretfully' is an adverb, can't fill noun blank."
         },
         {
           "id": "ZZQ246",
@@ -8243,7 +8280,8 @@
             }
           ],
           "correctLabel": "C",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Suspect: 'at risk of standing out' doesn't fit; likely 'being forgotten'."
         },
         {
           "id": "ZZQ250",
@@ -8880,7 +8918,7 @@
           ],
           "correctLabel": "C",
           "answerSource": "manual_review",
-          "note": "Passage gives no frequency; guessed 'once per century'.",
+          "note": "Passage gives no earthquake frequency — answer is a guess.",
           "confidence": "low"
         },
         {
@@ -9112,7 +9150,8 @@
             }
           ],
           "correctLabel": "C",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'wax:polish' doesn't parallel 'Oven:Cook' (tool:action)."
         },
         {
           "id": "ZZQ286",
@@ -9298,7 +9337,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Ambiguous: 'Wheat:bread' equally valid material:product for 'Cotton:Shirt'."
         },
         {
           "id": "ZZQ283",
@@ -9360,7 +9400,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'Manufacture:Product' is verb:noun, not tool:result like 'Drill:Hole'."
         },
         {
           "id": "ZZQ287",
@@ -9484,7 +9525,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Wrong relationship: 'Grape:vines' is product:source; 'Core:Apple' (B) is the correct part:whole for 'Toe:Foot'. Suggest B."
         },
         {
           "id": "ZZQ295",
@@ -9546,7 +9588,8 @@
             }
           ],
           "correctLabel": "D",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Suspect: 'despite taking his advice' doesn't contrast; 'refused, ignoring' (B) fits 'despite ignoring his advice'. Suggest B."
         },
         {
           "id": "ZZQ298",
@@ -9650,7 +9693,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Literary criticism has in recent years become increasingly concreate it is almost impossible for the non-literary person to understand it its analyses.",
-          "promptHtml": "Literary criticism has in recent years become increasingly <u class=\"err-word\">concreate</u> it is almost impossible for the non-literary person to understand it its <u class=\"err-word\">analyses</u>.",
+          "promptHtml": "<u class=\"err-word\">Literary</u> <u class=\"err-word\">criticism</u> has in recent years become increasingly <u class=\"err-word\">concreate</u> it is almost impossible for the non-literary person to understand it its <u class=\"err-word\">analyses</u>.",
           "choices": [
             {
               "label": "A",
@@ -9745,7 +9788,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "The prime minister dismisses criticism that he has attentively neglected the economy and social issues.",
-          "promptHtml": "The prime minister dismisses criticism that he has <u class=\"err-word\">attentively</u> neglected the <u class=\"err-word\">economy</u> and social issues.",
+          "promptHtml": "The <u class=\"err-word\">prime</u> <u class=\"err-word\">minister</u> dismisses criticism that he has <u class=\"err-word\">attentively</u> neglected the <u class=\"err-word\">economy</u> and social issues.",
           "choices": [
             {
               "label": "A",
@@ -9776,7 +9819,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Mohamed entertained the idea of being a Doctor. However, his father encouraged him to join the family business.",
-          "promptHtml": "Mohamed <u class=\"err-word\">entertained</u> the idea of being a Doctor. However, his father <u class=\"err-word\">encouraged</u> him to join the family business.",
+          "promptHtml": "<u class=\"err-word\">Mohamed</u> <u class=\"err-word\">entertained</u> the <u class=\"err-word\">idea</u> of being a Doctor. However, his father <u class=\"err-word\">encouraged</u> him to join the family business.",
           "choices": [
             {
               "label": "A",
@@ -9797,7 +9840,7 @@
           ],
           "correctLabel": "C",
           "answerSource": "manual_review",
-          "note": "'entertained the idea' is idiomatic; unclear which word is planted error.",
+          "note": "Suspect: 'entertained the idea' is correct idiom — error may be 'encouraged' or elsewhere.",
           "confidence": "low"
         },
         {
@@ -9966,7 +10009,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "She was A stubborn child, she was so bored in class; she already knew more mathematics than her junior school teachers.",
-          "promptHtml": "She was A <u class=\"err-word\">stubborn</u> child, she was so bored in class; she already knew more mathematics than her junior school teachers.",
+          "promptHtml": "She was A <u class=\"err-word\">stubborn</u> <u class=\"err-word\">child</u>, she was so <u class=\"err-word\">bored</u> in <u class=\"err-word\">class</u>; she already knew more mathematics than her junior school teachers.",
           "choices": [
             {
               "label": "A",
@@ -9987,7 +10030,7 @@
           ],
           "correctLabel": "D",
           "answerSource": "manual_review",
-          "note": "Stray capital 'A' aside, 'bored' best candidate; weak.",
+          "note": "Inconsistent: underline marks 'stubborn' but answer is 'bored'; 'she was so bored in class' also fits. Question broken.",
           "confidence": "low"
         },
         {
@@ -9999,7 +10042,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "It was a book written by a woman for boys and girls, but she didn't want adults to spurn on her books on that accent. She wanted them to remember how they used to be with their queer and strange interests they used to engage with.",
-          "promptHtml": "It was a book written by a woman for boys and girls, but she didn't want adults to <u class=\"err-word\">spurn</u> on her books on that <u class=\"err-word\">accent</u>. She wanted them to remember how they used to be with their <u class=\"err-word\">queer</u> and strange interests they used to engage with.",
+          "promptHtml": "It was a <u class=\"err-word\">book</u> written by a woman for boys and girls, but she didn't want adults to <u class=\"err-word\">spurn</u> on her books on that <u class=\"err-word\">accent</u>. She wanted them to remember how they used to be with their <u class=\"err-word\">queer</u> and strange interests they used to engage with.",
           "choices": [
             {
               "label": "A",
@@ -10020,7 +10063,7 @@
           ],
           "correctLabel": "D",
           "answerSource": "manual_review",
-          "note": "'spurn on her books' should be 'frown upon'.",
+          "note": "Conflict: review key says 'Fix: accent' but answer is 'spurn' ('spurn on' is ungrammatical). Needs author check.",
           "confidence": "high"
         },
         {
@@ -10065,7 +10108,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "The teacher was a great speaker his colleagues were too dazzled by his posture to question his contentious hypothesis",
-          "promptHtml": "The teacher was a great speaker his colleagues were too <u class=\"err-word\">dazzled</u> by his <u class=\"err-word\">posture</u> to question his contentious <u class=\"err-word\">hypothesis </u>",
+          "promptHtml": "The <u class=\"err-word\">teacher</u> was a great speaker his colleagues were too <u class=\"err-word\">dazzled</u> by his <u class=\"err-word\">posture</u> to question his contentious <u class=\"err-word\">hypothesis</u> ",
           "choices": [
             {
               "label": "A",
@@ -10117,8 +10160,10 @@
               "text": "A"
             }
           ],
-          "correctLabel": "D",
-          "answerSource": "review-box"
+          "correctLabel": "A",
+          "answerSource": "review-box",
+          "note": "Choice D was a bare 'A' label artifact; correct answer is A '(1631)'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ316",
@@ -10148,8 +10193,10 @@
               "text": "A"
             }
           ],
-          "correctLabel": "D",
-          "answerSource": "review-box"
+          "correctLabel": "B",
+          "answerSource": "review-box",
+          "note": "Choice D was a bare 'A' label artifact; correct answer is B 'Combined'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ318",
@@ -10311,7 +10358,8 @@
           ],
           "correctLabel": "B",
           "answerSource": "manual_review",
-          "confidence": "med"
+          "confidence": "med",
+          "note": "Weak: 'number of queen bees' doesn't clearly answer what the passage teaches."
         },
         {
           "id": "ZZQ322",
@@ -10439,8 +10487,10 @@
               "text": "Personal opinion."
             }
           ],
-          "correctLabel": "B",
-          "answerSource": "review-box"
+          "correctLabel": "C",
+          "answerSource": "review-box",
+          "note": "Choice B was a bare 'A' label artifact; correct answer is C 'Informed point of view'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ323",
@@ -10472,7 +10522,7 @@
           ],
           "correctLabel": "D",
           "answerSource": "manual_review",
-          "note": "Likely meant 'health of bees'; D closest.",
+          "note": "Weak: 'health of nation' odd; likely 'health of bees/crops'.",
           "confidence": "low"
         },
         {
@@ -11020,7 +11070,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "'Tooth:Comb' relationship unclear; 'Pages:Novel' (part:whole) is a guess."
         },
         {
           "id": "ZZQ345",
@@ -11299,7 +11350,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak parallel for 'Happiness:Smile'."
         },
         {
           "id": "ZZQ344",
@@ -11423,7 +11475,8 @@
             }
           ],
           "correctLabel": "C",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Ambiguous: 'Garbage:Trash' (D) is also a valid synonym pair for 'Happiness:Delight'."
         },
         {
           "id": "ZZQ352",
@@ -11485,7 +11538,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'Heat:boil' is cause:process, not sequence like 'Chew:swallow'."
         },
         {
           "id": "ZZQ356",
@@ -11516,7 +11570,8 @@
             }
           ],
           "correctLabel": "D",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'Exercise:strength' (benefit) vs 'Cavity:pain' (symptom) — mismatched valence."
         },
         {
           "id": "ZZQ358",
@@ -11651,7 +11706,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Archeologists and historians in Dublin have protected human history which has greatly impacted the Stone Age, ice age, What age are we in now? The answer to that question is simply the plastic age.",
-          "promptHtml": "Archeologists and historians in Dublin have <u class=\"err-word\">protected</u> human history which has greatly impacted the Stone Age, ice age, What age are we in now? The answer to that question is <u class=\"err-word\">simply</u> the <u class=\"err-word\">plastic</u> age.",
+          "promptHtml": "Archeologists and historians in Dublin have <u class=\"err-word\">protected</u> human history which has <u class=\"err-word\">greatly</u> impacted the Stone Age, ice age, What age are we in now? The answer to that question is <u class=\"err-word\">simply</u> the <u class=\"err-word\">plastic</u> age.",
           "choices": [
             {
               "label": "A",
@@ -11870,7 +11925,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "new study has highlighted the distressing scope of yet another threat to coral reefs: plastics. Researchers analyzed more than 124,000 corals from 159 reefs. Almost everywhere they looked, they saw bits of plastic. \"We rejected chairs, chip wrappers, Q-tips, garbage bags, water bottles, and old nappies,\" said a marine disease ecologist and Cornell University..",
-          "promptHtml": "new study has <u class=\"err-word\">highlighted</u> the distressing scope of yet another threat to coral reefs: plastics. Researchers <u class=\"err-word\">analyzed</u> more than 124,000 corals from 159 reefs. Almost everywhere they looked, they saw bits of plastic. \"We <u class=\"err-word\">rejected</u> chairs, chip wrappers, Q-tips, garbage bags, water bottles, and old nappies,\" said a marine disease ecologist and Cornell University..",
+          "promptHtml": "new study has <u class=\"err-word\">highlighted</u> the distressing scope of yet another threat to coral reefs: plastics. Researchers <u class=\"err-word\">analyzed</u> more than 124,000 corals from 159 reefs. Almost everywhere they looked, they saw bits of plastic. \"We <u class=\"err-word\">rejected</u> chairs, chip wrappers, Q-tips, garbage bags, water <u class=\"err-word\">bottles</u>, and old nappies,\" said a marine disease ecologist and Cornell University..",
           "choices": [
             {
               "label": "A",
@@ -11901,7 +11956,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Just beyond the village of X, at the end of the dirt road surrounding a brush, lies a painting made from stone and coral which leads to an above ground cave system.",
-          "promptHtml": "Just beyond the village of X, at the end of the dirt road <u class=\"err-word\">surrounding</u> a brush, lies a <u class=\"err-word\">painting</u> made from stone and coral which leads to an above ground cave <u class=\"err-word\">system</u>.",
+          "promptHtml": "Just beyond the village of X, at the end of the dirt <u class=\"err-word\">road</u> <u class=\"err-word\">surrounding</u> a brush, lies a <u class=\"err-word\">painting</u> made from stone and coral which leads to an above ground cave <u class=\"err-word\">system</u>.",
           "choices": [
             {
               "label": "A",
@@ -11994,7 +12049,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Tokyo is a large city with a population of 38 million people. It is considered an isolated metropolitan area, and one day or one trip is not enough to explore the whole city. It is also a great city for wanderers.",
-          "promptHtml": "Tokyo is a large city with a population of 38 million people. It is considered an <u class=\"err-word\">isolated</u> metropolitan area, and one day or one trip is not enough to explore the whole city. It is also a great city for wanderers.",
+          "promptHtml": "Tokyo is a large city with a population of 38 million people. It is considered an <u class=\"err-word\">isolated</u> metropolitan area, and one day or one <u class=\"err-word\">trip</u> is not <u class=\"err-word\">enough</u> to explore the whole city. It is also a <u class=\"err-word\">great</u> city for wanderers.",
           "choices": [
             {
               "label": "A",
@@ -12046,8 +12101,10 @@
               "text": "Mountainous."
             }
           ],
-          "correctLabel": "B",
-          "answerSource": "review-box"
+          "correctLabel": "D",
+          "answerSource": "review-box",
+          "note": "Bare 'A' artifact; Kuşköy is mountainous terrain. Low confidence.",
+          "confidence": "medium"
         },
         {
           "id": "ZZQ376",
@@ -12077,8 +12134,10 @@
               "text": "It is a well-spoken language around the Black Sea."
             }
           ],
-          "correctLabel": "B",
-          "answerSource": "review-box"
+          "correctLabel": "A",
+          "answerSource": "review-box",
+          "note": "Bare 'A' artifact at B; 'Shepherds and Kuşköy only' answers who still uses the language.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ378",
@@ -12140,8 +12199,10 @@
               "text": "B"
             }
           ],
-          "correctLabel": "C",
-          "answerSource": "review-box"
+          "correctLabel": "B",
+          "answerSource": "review-box",
+          "note": "Bare 'A' artifact; villagers speak whistling.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ377",
@@ -12331,8 +12392,10 @@
               "text": "A"
             }
           ],
-          "correctLabel": "D",
-          "answerSource": "review-box"
+          "correctLabel": "B",
+          "answerSource": "review-box",
+          "note": "Bare 'A' artifact; hopscotch was used for learning math in the park.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ383",
@@ -12681,8 +12744,10 @@
               "text": "A"
             }
           ],
-          "correctLabel": "D",
-          "answerSource": "review-box"
+          "correctLabel": "C",
+          "answerSource": "review-box",
+          "note": "Bare 'A' artifact; social interaction 'improves their quality of life'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ394",
@@ -12712,8 +12777,10 @@
               "text": "B"
             }
           ],
-          "correctLabel": "D",
-          "answerSource": "review-box"
+          "correctLabel": "C",
+          "answerSource": "review-box",
+          "note": "Bare 'B' artifact; dementia institutes 'differ (vary)' per Clive Ballard.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ396",
@@ -12948,7 +13015,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'Necklace:Diamond' isn't part:whole like 'Trunk:Branch'."
         },
         {
           "id": "ZZQ407",
@@ -13072,7 +13140,8 @@
             }
           ],
           "correctLabel": "D",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'freedom:individuality' doesn't parallel 'Apple:orange'."
         },
         {
           "id": "ZZQ415",
@@ -13134,7 +13203,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak parallel for 'Nightmares:Fears'."
         },
         {
           "id": "ZZQ400",
@@ -13289,7 +13359,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'Literature:Tragedy' (category:member) vs 'Hospital:Wing' (part:whole)."
         },
         {
           "id": "ZZQ410",
@@ -13351,7 +13422,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'Sword:Saber' (co-hyponyms) vs 'Dangerous:Peril' (synonyms)."
         },
         {
           "id": "ZZQ414",
@@ -14243,7 +14315,7 @@
           ],
           "correctLabel": "A",
           "answerSource": "manual_review",
-          "note": "Few practitioners DO regard therapies as substitutes — matches 'few' clause.",
+          "note": "Weak fit for 'Few practitioners of alternative medicine…'.",
           "confidence": "med"
         },
         {
@@ -14664,7 +14736,8 @@
             }
           ],
           "correctLabel": "C",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'Crawl:walk' not a synonym pair like 'Sunset:Nightfall'."
         },
         {
           "id": "ZZQ456",
@@ -14695,7 +14768,8 @@
             }
           ],
           "correctLabel": "C",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'Nut:Shell' doesn't parallel 'Bulb:Lamp'."
         },
         {
           "id": "ZZQ458",
@@ -14757,7 +14831,8 @@
             }
           ],
           "correctLabel": "C",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'Hum:Sing' not intensity pair like 'Suggest:Demand'."
         },
         {
           "id": "ZZQ462",
@@ -14788,7 +14863,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'Invest:Wealth' doesn't parallel 'Allergy:Sneeze'."
         },
         {
           "id": "ZZQ464",
@@ -14943,7 +15019,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Malformed prompt ('Lost map')."
         },
         {
           "id": "ZZQ459",
@@ -15129,7 +15206,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'Wash:soap' (substance) vs 'Paint:brush' (tool)."
         },
         {
           "id": "ZZQ470",
@@ -15233,7 +15311,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "All the extension network is speedy in delivery there maybe delay due to the breakdown and robberies also there will be extra toll charges.",
-          "promptHtml": "All the extension network is speedy in delivery there maybe delay due to the breakdown and <u class=\"err-word\">robberies</u> also there will be extra toll charges.",
+          "promptHtml": "All the <u class=\"err-word\">extension</u> <u class=\"err-word\">network</u> is speedy in <u class=\"err-word\">delivery</u> there maybe delay due to the breakdown and <u class=\"err-word\">robberies</u> also there will be extra toll charges.",
           "choices": [
             {
               "label": "A",
@@ -15264,7 +15342,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "In recent years, the use of fossil fuels such as sunshine and natural gas for energy production has increased dramatically.",
-          "promptHtml": "In recent years, the use of fossil <u class=\"err-word\">fuels</u> such as <u class=\"err-word\">sunshine</u> and natural gas for energy production has <u class=\"err-word\">increased</u> dramatically.",
+          "promptHtml": "In <u class=\"err-word\">recent</u> years, the use of fossil <u class=\"err-word\">fuels</u> such as <u class=\"err-word\">sunshine</u> and natural gas for energy production has <u class=\"err-word\">increased</u> dramatically.",
           "choices": [
             {
               "label": "A",
@@ -15295,7 +15373,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "In the past, when children asked why sea water is salty, they would broadcast curious explanations. Today, google tells you that dissolved salt from open river and oceans flow into the sea.",
-          "promptHtml": "In the past, when children asked why sea water is salty, they would <u class=\"err-word\">broadcast</u> curious explanations. Today, google tells you that dissolved salt from open river and oceans flow into the sea.",
+          "promptHtml": "In the past, when children asked why sea water is salty, they would <u class=\"err-word\">broadcast</u> <u class=\"err-word\">curious</u> explanations. Today, google <u class=\"err-word\">tells</u> you that dissolved salt from <u class=\"err-word\">open</u> river and oceans flow into the sea.",
           "choices": [
             {
               "label": "A",
@@ -15357,7 +15435,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Humans crafted types of chairs from wood for ages. Ancestors solved the problem by chopping down trees, creating everything from small huts built with twigs to buildings with large timbers.",
-          "promptHtml": "Humans <u class=\"err-word\">crafted</u> types of <u class=\"err-word\">chairs</u> from wood for ages. <u class=\"err-word\">Ancestors</u> solved the problem by chopping down trees, creating <u class=\"err-word\">everything</u> from small huts built with twigs to <u class=\"err-word\">buildings</u> with large timbers.",
+          "promptHtml": "Humans <u class=\"err-word\">crafted</u> types of <u class=\"err-word\">chairs</u> from wood for ages. <u class=\"err-word\">Ancestors</u> solved the problem by chopping down trees, creating <u class=\"err-word\">everything</u> from small huts built with twigs to buildings with large timbers.",
           "choices": [
             {
               "label": "A",
@@ -15378,7 +15456,7 @@
           ],
           "correctLabel": "C",
           "answerSource": "manual_review",
-          "note": "Unclear planted error; 'crafted' weakest.",
+          "note": "Suspect: 'crafted' looks correct ('Humans crafted types of chairs'); real error likely 'everything'/'buildings'.",
           "confidence": "low"
         },
         {
@@ -15483,7 +15561,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Choosing the design of a bridge fortunately depends on how wide the obstacle is , is it a small road or an enormous river? The main difference between the three main types of bridges is the distances they can cross in a single span.",
-          "promptHtml": "Choosing the design of a bridge <u class=\"err-word\">fortunately</u> depends on how wide the obstacle is , is it a small road or an enormous river? The main difference between the three main types of bridges is the <u class=\"err-word\">distances</u> they can cross in a single <u class=\"err-word\">span</u>.",
+          "promptHtml": "Choosing the design of a <u class=\"err-word\">bridge</u> <u class=\"err-word\">fortunately</u> depends on how wide the obstacle is , is it a small road or an enormous river? The main difference between the three main types of bridges is the <u class=\"err-word\">distances</u> they can cross in a single <u class=\"err-word\">span</u>.",
           "choices": [
             {
               "label": "A",
@@ -15516,7 +15594,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Living in an accidentally globalized world, we, like many companies, must acknowledge and respect other cultures.",
-          "promptHtml": "Living in an <u class=\"err-word\">accidentally</u> globalized world, we, like many companies, must acknowledge and respect other cultures.",
+          "promptHtml": "<u class=\"err-word\">Living</u> in an <u class=\"err-word\">accidentally</u> globalized world, we, like many companies, <u class=\"err-word\">must</u> acknowledge and respect other <u class=\"err-word\">cultures</u>.",
           "choices": [
             {
               "label": "A",
@@ -15549,7 +15627,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "At the base of a steep ridge near the small South African town of Porterville, outside Cape Town, is a painting of a wooden ship. Its masts and rigging are innocent , traced on a lined and rugged rock surface.",
-          "promptHtml": "At the base of a steep ridge near the small South African town of Porterville, outside Cape Town, is a painting of a wooden ship. Its masts and rigging are <u class=\"err-word\">innocent</u> , traced on a lined and rugged rock surface.",
+          "promptHtml": "At the base of a steep ridge near the small South African town of <u class=\"err-word\">Porterville</u>, outside Cape Town, is a painting of a wooden ship. Its <u class=\"err-word\">masts</u> and rigging are <u class=\"err-word\">innocent</u> , traced on a lined and <u class=\"err-word\">rugged</u> rock surface.",
           "choices": [
             {
               "label": "A",
@@ -15613,7 +15691,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "A city official was opposed to the idea of building something adjacent to a park and that it was going to be rejected by 8ft wall.",
-          "promptHtml": "A city official was opposed to the idea of building something <u class=\"err-word\">adjacent</u> to a park and that it was going to be <u class=\"err-word\">rejected</u> by 8ft wall.",
+          "promptHtml": "A city official was opposed to the idea of building something <u class=\"err-word\">adjacent</u> to a park and that it was <u class=\"err-word\">going</u> to be <u class=\"err-word\">rejected</u> by 8ft <u class=\"err-word\">wall</u>.",
           "choices": [
             {
               "label": "A",
@@ -15697,8 +15775,10 @@
               "text": "Drink."
             }
           ],
-          "correctLabel": "C",
-          "answerSource": "review-box"
+          "correctLabel": "B",
+          "answerSource": "review-box",
+          "note": "Bare 'A' artifact at C; 'character' (written character) = 'Symbol'.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ490",
@@ -15760,8 +15840,10 @@
               "text": "A"
             }
           ],
-          "correctLabel": "D",
-          "answerSource": "review-box"
+          "correctLabel": "A",
+          "answerSource": "review-box",
+          "note": "Bare 'A' artifact at D; leaf caretakers were forbidden to eat strong-smelling foods.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ489",
@@ -16268,8 +16350,10 @@
               "text": "The steam powered approved in 1830."
             }
           ],
-          "correctLabel": "B",
-          "answerSource": "review-box"
+          "correctLabel": "C",
+          "answerSource": "review-box",
+          "note": "Bare 'A' artifact at B; 'Railways were invented…' is the stated fact.",
+          "confidence": "high"
         },
         {
           "id": "ZZQ507",
@@ -16331,8 +16415,10 @@
               "text": "Definition: Dictionary"
             }
           ],
-          "correctLabel": "C",
-          "answerSource": "review-box"
+          "correctLabel": "A",
+          "answerSource": "review-box",
+          "note": "Bare 'A' artifact at C; 'They didn't have the chance/opportunity' explains isolation. Low confidence.",
+          "confidence": "medium"
         },
         {
           "id": "ZZQ508",
@@ -16986,7 +17072,8 @@
             }
           ],
           "correctLabel": "D",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Ambiguous: 'Car:driver' and 'Food:eater' equally valid for 'Book writer'."
         },
         {
           "id": "ZZQ528",
@@ -17017,7 +17104,8 @@
             }
           ],
           "correctLabel": "C",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'Move:relocate' (synonyms) vs 'Travel:journey' (verb:noun)."
         },
         {
           "id": "ZZQ529",
@@ -17048,7 +17136,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Source typo: keyed answer 'excting' should be 'exciting'."
         },
         {
           "id": "ZZQ531",
@@ -17237,7 +17326,8 @@
           ],
           "correctLabel": "D",
           "answerSource": "manual_review",
-          "confidence": "high"
+          "confidence": "high",
+          "note": "Weak: 'Culture,Challenges' odd pair for personality shaping."
         },
         {
           "id": "ZZQ543",
@@ -17332,7 +17422,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Suspect: 'electricity and darkness' doesn't fit; 'brightness' likely intended."
         },
         {
           "id": "ZZQ532",
@@ -17522,7 +17613,8 @@
           ],
           "correctLabel": "A",
           "answerSource": "manual_review",
-          "confidence": "high"
+          "confidence": "high",
+          "note": "Weak: 'modern/explore' doesn't fit 'development of ___ medicine… people are ___'."
         },
         {
           "id": "ZZQ544",
@@ -18161,7 +18253,8 @@
             }
           ],
           "correctLabel": "D",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'Successful:Boast' doesn't parallel 'Icy:Slip'."
         },
         {
           "id": "ZZQ565",
@@ -18285,7 +18378,8 @@
             }
           ],
           "correctLabel": "C",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'Danger:Hide' doesn't parallel 'Damage:Fix'."
         },
         {
           "id": "ZZQ573",
@@ -18347,7 +18441,8 @@
             }
           ],
           "correctLabel": "D",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'Think:Brain' doesn't parallel 'Ride:Horse'."
         },
         {
           "id": "ZZQ577",
@@ -18378,7 +18473,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'Order:Receive' doesn't parallel 'Travel:Arrive'."
         },
         {
           "id": "ZZQ579",
@@ -18533,7 +18629,8 @@
             }
           ],
           "correctLabel": "C",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'Nut:Shell' doesn't parallel 'Bulb:Lamp'."
         },
         {
           "id": "ZZQ572",
@@ -18626,7 +18723,8 @@
             }
           ],
           "correctLabel": "D",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'Study:informed' doesn't parallel 'Drop:broken'."
         },
         {
           "id": "ZZQ578",
@@ -18761,7 +18859,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Ultra-modern city Hong Kong is the most popular environmental destination in the world, where shopaholics seek bargains full of bustling markets and malls.",
-          "promptHtml": "Ultra-modern city Hong Kong is the most popular <u class=\"err-word\">environmental</u> destination in the world, where shopaholics seek <u class=\"err-word\">bargains</u> full of bustling <u class=\"err-word\">markets</u> and malls.",
+          "promptHtml": "Ultra-modern city Hong Kong is the most popular <u class=\"err-word\">environmental</u> destination in the world, where shopaholics seek <u class=\"err-word\">bargains</u> <u class=\"err-word\">full</u> of bustling <u class=\"err-word\">markets</u> and malls.",
           "choices": [
             {
               "label": "A",
@@ -18792,7 +18890,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Stop buying fashion magazines and looking at models: they have an obvious negative impulse on you.Besides, your pictures aren't taken by expensive cameras and altered by programs.",
-          "promptHtml": "Stop buying fashion magazines and looking at models: they have an obvious negative <u class=\"err-word\">impulse</u> on you.Besides, your pictures aren't taken by expensive cameras and altered by programs.",
+          "promptHtml": "Stop <u class=\"err-word\">buying</u> fashion magazines and looking at models: they have an obvious negative <u class=\"err-word\">impulse</u> on you.Besides, <u class=\"err-word\">your</u> pictures <u class=\"err-word\">aren't</u> taken by expensive cameras and altered by programs.",
           "choices": [
             {
               "label": "A",
@@ -18856,7 +18954,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "I work in a local newspaper, give clues and my dream is to work in an international newspaper.",
-          "promptHtml": "I work in a local newspaper, give <u class=\"err-word\">clues</u> and my dream is to work in an international newspaper.",
+          "promptHtml": "I <u class=\"err-word\">work</u> in a local newspaper, <u class=\"err-word\">give</u> <u class=\"err-word\">clues</u> and my <u class=\"err-word\">dream</u> is to work in an international newspaper.",
           "choices": [
             {
               "label": "A",
@@ -18887,7 +18985,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Increased urbanization and infrastructure development, which have expanded lifestyle patterns, in addition to affecting energy levels and overall satisfaction are declining among residents.",
-          "promptHtml": "Increased urbanization and infrastructure development, which have expanded lifestyle patterns, in addition to affecting energy levels and overall <u class=\"err-word\">satisfaction</u> are declining among residents.",
+          "promptHtml": "Increased <u class=\"err-word\">urbanization</u> and infrastructure development, which have expanded lifestyle <u class=\"err-word\">patterns</u>, in addition to affecting energy <u class=\"err-word\">levels</u> and overall <u class=\"err-word\">satisfaction</u> are declining among residents.",
           "choices": [
             {
               "label": "A",
@@ -19002,7 +19100,8 @@
             }
           ],
           "correctLabel": "D",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Suspect: 'make the Fault of' not idiomatic — 'mistake' would fit."
         },
         {
           "id": "ZZQ587",
@@ -19013,7 +19112,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "He and his fiancée Alex became frustrated that few people know about poverty in America. So they decided to film an experiment they'd give up their jobs for a month and try to live on the minimum money.",
-          "promptHtml": "He and his fiancée Alex became <u class=\"err-word\">frustrated</u> that few people know about poverty in America. So they decided to film an <u class=\"err-word\">experiment</u> they'd give up their jobs for a month and try to live on the minimum <u class=\"err-word\">money</u>.",
+          "promptHtml": "He and his fiancée Alex became <u class=\"err-word\">frustrated</u> that few people know about poverty in America. So they decided to film an <u class=\"err-word\">experiment</u> <u class=\"err-word\">they'd</u> give up their jobs for a month and try to live on the minimum <u class=\"err-word\">money</u>.",
           "choices": [
             {
               "label": "A",
@@ -19044,7 +19143,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "I am a very fit guy because of work, I carry out baggages and hold them in the truck.",
-          "promptHtml": "I am a very <u class=\"err-word\">fit</u> guy because of work, I carry out baggages and <u class=\"err-word\">hold</u> them in the truck.",
+          "promptHtml": "I am a very <u class=\"err-word\">fit</u> guy because of <u class=\"err-word\">work</u>, I <u class=\"err-word\">carry</u> out baggages and <u class=\"err-word\">hold</u> them in the truck.",
           "choices": [
             {
               "label": "A",
@@ -19075,7 +19174,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "The Brazilian city of Minas Gerais is no ordinary city,it has the best transport system in the world. The mayor and council began recognizing the system in 2007.",
-          "promptHtml": "The Brazilian city of Minas Gerais is no ordinary city,it has the best transport system in the world. The mayor and council began <u class=\"err-word\">recognizing</u> the system in 2007.",
+          "promptHtml": "The Brazilian city of Minas Gerais is no <u class=\"err-word\">ordinary</u> city,it has the best transport system in the world. The <u class=\"err-word\">mayor</u> and council <u class=\"err-word\">began</u> <u class=\"err-word\">recognizing</u> the system in 2007.",
           "choices": [
             {
               "label": "A",
@@ -19106,7 +19205,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Most people who don't have phobias don't understand different even if people with phobias know there's no real danger they can't control their fears.",
-          "promptHtml": "<u class=\"err-word\">Most</u> people who don't have phobias don't understand <u class=\"err-word\">different</u> even if people with phobias know there's no real danger they can't <u class=\"err-word\">control</u> their fears.",
+          "promptHtml": "<u class=\"err-word\">Most</u> people who don't have phobias don't understand <u class=\"err-word\">different</u> even if people with phobias know there's no real danger they can't <u class=\"err-word\">control</u> their <u class=\"err-word\">fears</u>.",
           "choices": [
             {
               "label": "A",
@@ -19137,7 +19236,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Sara felt moody and irritable. She couldn't consider and the quality of her work was getting worse. She knew she wasn't getting enough sleep and decided to visit a therapist.",
-          "promptHtml": "Sara felt moody and irritable. She couldn't <u class=\"err-word\">consider</u> and the quality of her work was getting worse. She knew she wasn't getting enough sleep and decided to <u class=\"err-word\">visit</u> a therapist.",
+          "promptHtml": "<u class=\"err-word\">Sara</u> felt moody and irritable. She couldn't <u class=\"err-word\">consider</u> and the quality of her work was getting worse. She <u class=\"err-word\">knew</u> she wasn't getting enough sleep and decided to <u class=\"err-word\">visit</u> a therapist.",
           "choices": [
             {
               "label": "A",
@@ -19945,7 +20044,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Suspect: C 'Machine:factory' fits 'Plane:Hangar' (vehicle:place) better than keyed 'Turtle:Shell'."
         },
         {
           "id": "ZZQ620",
@@ -20038,7 +20138,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Suspect: B 'Scarce:Abundant' is the cleaner antonym pair for 'Birth:Death' than 'Plough:Harvest'."
         },
         {
           "id": "ZZQ626",
@@ -20545,7 +20646,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "The assumption that chlorofluorocarbons would be deleterious in the environment because they were chemically inert was challenged by the demonstration of a potential threat to the ozone layer.",
-          "promptHtml": "The assumption that chlorofluorocarbons would be <u class=\"err-word\">deleterious</u> in the environment because they were chemically <u class=\"err-word\">inert</u> was <u class=\"err-word\">challenged</u> by the demonstration of a potential threat to the ozone layer.",
+          "promptHtml": "The assumption that chlorofluorocarbons would be <u class=\"err-word\">deleterious</u> in the environment because they were chemically <u class=\"err-word\">inert</u> was <u class=\"err-word\">challenged</u> by the demonstration of a potential <u class=\"err-word\">threat</u> to the ozone layer.",
           "choices": [
             {
               "label": "A",
@@ -20609,7 +20710,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "If there is nothing to absorb the energy of sound waves, they travel on erratically but their intensity diminishes as they travel further from their source.",
-          "promptHtml": "If there is nothing to absorb the energy of sound waves, they travel on <u class=\"err-word\">erratically</u> but their intensity diminishes as they travel further from their source.",
+          "promptHtml": "If there is nothing to absorb the energy of sound <u class=\"err-word\">waves</u>, they <u class=\"err-word\">travel</u> on <u class=\"err-word\">erratically</u> but their intensity diminishes as they travel further from their <u class=\"err-word\">source</u>.",
           "choices": [
             {
               "label": "A",
@@ -20673,7 +20774,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "His characteristically accommodating views on examination methods at university level have aroused antagonism in those who want to introduce innovative and flexible patterns of assessment.",
-          "promptHtml": "His characteristically <u class=\"err-word\">accommodating</u> views on examination methods at university level have aroused antagonism in those who want to introduce <u class=\"err-word\">innovative</u> and flexible <u class=\"err-word\">patterns</u> of assessment.",
+          "promptHtml": "His characteristically <u class=\"err-word\">accommodating</u> views on examination methods at university level have aroused antagonism in those who want to introduce <u class=\"err-word\">innovative</u> and <u class=\"err-word\">flexible</u> <u class=\"err-word\">patterns</u> of assessment.",
           "choices": [
             {
               "label": "A",
@@ -20861,7 +20962,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Having been chief accountant for so many years, Ms.George felt herself to be indispensable and was unwilling to assume control of department after the merger.",
-          "promptHtml": "Having been <u class=\"err-word\">chief</u> accountant for so many years, Ms.George felt herself to be indispensable and was <u class=\"err-word\">unwilling</u> to <u class=\"err-word\">assume</u> control of department after the merger.",
+          "promptHtml": "Having been <u class=\"err-word\">chief</u> accountant for so many years, Ms.George felt herself to be indispensable and was <u class=\"err-word\">unwilling</u> to <u class=\"err-word\">assume</u> control of department after the <u class=\"err-word\">merger</u>.",
           "choices": [
             {
               "label": "A",
@@ -20892,7 +20993,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Iodized deficiency is eradicated in these remote mountain regions; however, it is no longer prevalent in the lowlands where iodized salt is available.",
-          "promptHtml": "Iodized deficiency is <u class=\"err-word\">eradicated</u> in these remote mountain regions; however, it is no longer <u class=\"err-word\">prevalent</u> in the lowlands where iodized salt is <u class=\"err-word\">available</u>.",
+          "promptHtml": "Iodized deficiency is <u class=\"err-word\">eradicated</u> in these remote mountain regions; however, it is no <u class=\"err-word\">longer</u> <u class=\"err-word\">prevalent</u> in the lowlands where iodized salt is <u class=\"err-word\">available</u>.",
           "choices": [
             {
               "label": "A",
@@ -20912,7 +21013,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Suspect: 'eradicated' may be correct; error likely 'available'/'prevalent'."
         },
         {
           "id": "ZZQ649",
@@ -20923,7 +21025,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Unlike the ancient Greeks, we are interested in a person's stereotypes, the things that make each person different from the general.",
-          "promptHtml": "Unlike the ancient Greeks, we are interested in a person's <u class=\"err-word\">stereotypes</u>, the <u class=\"err-word\">things</u> that make each person <u class=\"err-word\">different</u> from the general.",
+          "promptHtml": "Unlike the ancient <u class=\"err-word\">Greeks</u>, we are interested in a person's <u class=\"err-word\">stereotypes</u>, the <u class=\"err-word\">things</u> that make each person <u class=\"err-word\">different</u> from the general.",
           "choices": [
             {
               "label": "A",
@@ -20975,7 +21077,7 @@
           ],
           "correctLabel": "D",
           "answerSource": "manual_review",
-          "note": "Unclear; 'cursory' (hasty) vs century of investigation is odd.",
+          "note": "Suspect: 'cursory investigation' is correct usage; error likely 'remains'/'relation'.",
           "confidence": "low"
         },
         {
@@ -21196,7 +21298,7 @@
           ],
           "correctLabel": "A",
           "answerSource": "manual_review",
-          "note": "Passage context unclear (echolocation?).",
+          "note": "Orphaned: passage about detecting underwater doesn't exist in this module.",
           "confidence": "low"
         },
         {
@@ -21417,7 +21519,7 @@
           ],
           "correctLabel": "A",
           "answerSource": "manual_review",
-          "note": "Unclear which passage this belongs to.",
+          "note": "Orphaned: 'what did they use to fly on' has no matching passage in this module.",
           "confidence": "low"
         },
         {
@@ -21996,7 +22098,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Suspect: D 'Thunder:Lighting' is the cleaner cause:effect pair for 'Exercise:Fitness'."
         },
         {
           "id": "ZZQ691",
@@ -22557,7 +22660,7 @@
           ],
           "correctLabel": "A",
           "answerSource": "manual_review",
-          "note": "No clean fit; 'versed' least bad.",
+          "note": "Weak: 'Reasons,versed' doesn't fit 'faced ___ of fear… ___ to manage'.",
           "confidence": "low"
         },
         {
@@ -22569,7 +22672,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Do not touch the internal parts of the unit. Leave any required service work to qualified service personnel only.If this hardware is dropped, immediately remove the battery or unplug the AC adaptor.",
-          "promptHtml": "Do not touch the internal parts of the unit. Leave any required service work to <u class=\"err-word\">qualified</u> service personnel only.If this <u class=\"err-word\">hardware</u> is dropped, immediately <u class=\"err-word\">remove</u> the battery or unplug the AC adaptor.",
+          "promptHtml": "Do not touch the <u class=\"err-word\">internal</u> parts of the unit. Leave any required service work to <u class=\"err-word\">qualified</u> service personnel only.If this <u class=\"err-word\">hardware</u> is dropped, immediately <u class=\"err-word\">remove</u> the battery or unplug the AC adaptor.",
           "choices": [
             {
               "label": "A",
@@ -22589,7 +22692,8 @@
             }
           ],
           "correctLabel": "C",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Recurring suspect: 'hardware' may be correct usage here."
         },
         {
           "id": "ZZQ710",
@@ -22600,7 +22704,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Greenland sharks have the longest life-spans of any known vertebrate, required to be between 250 and 500 years. They are among the largest extant shark species, reaching an astonishing length of 6.4 m (21 ft), the shark is a generalist feeder, consuming a variety of available foods, including carrion.",
-          "promptHtml": "Greenland sharks have the longest life-spans of any known vertebrate, <u class=\"err-word\">required</u> to be between 250 and 500 years. They are among the largest extant shark species, reaching an astonishing length of 6.4 m <u class=\"gat-target\">21 ft</u>, the shark is a generalist feeder, consuming a variety of available foods, including carrion.",
+          "promptHtml": "Greenland sharks have the longest life-spans of any known vertebrate, <u class=\"err-word\">required</u> to be between 250 and 500 years. They are among the largest <u class=\"err-word\">extant</u> shark species, reaching an astonishing length of 6.4 m <u class=\"gat-target\">21 ft</u>, the shark is a generalist feeder, <u class=\"err-word\">consuming</u> a variety of available <u class=\"err-word\">foods</u>, including carrion.",
           "choices": [
             {
               "label": "A",
@@ -22631,7 +22735,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "When people are asked how many languages there are, the answers vary. One aimless sampling of New Yorkers said “probably several hundred.” However, this is not close.",
-          "promptHtml": "When people are asked how many languages there are, the answers <u class=\"err-word\">vary</u>. One <u class=\"err-word\">aimless</u> sampling of New Yorkers said “probably several hundred.” However, this is not close.",
+          "promptHtml": "When people are asked how many languages there are, the answers <u class=\"err-word\">vary</u>. One <u class=\"err-word\">aimless</u> sampling of New Yorkers said “<u class=\"err-word\">probably</u> several hundred.” However, this is not <u class=\"err-word\">close</u>.",
           "choices": [
             {
               "label": "A",
@@ -22662,7 +22766,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "In hot and humid climates, sweat production increases, leading to salt loss and physical exertion increases this effect. Exchanging body salt is not always recommended, as it may disturb water and salt balance and reduce performance efficiency.",
-          "promptHtml": "In hot and humid climates, sweat production increases, leading to salt loss and physical <u class=\"err-word\">exertion</u> increases this effect. <u class=\"err-word\">Exchanging</u> body salt is not always <u class=\"err-word\">recommended</u>, as it may disturb water and salt balance and reduce performance efficiency.",
+          "promptHtml": "In hot and humid climates, sweat production <u class=\"err-word\">increases</u>, leading to salt loss and physical <u class=\"err-word\">exertion</u> increases this effect. <u class=\"err-word\">Exchanging</u> body salt is not always <u class=\"err-word\">recommended</u>, as it may disturb water and salt balance and reduce performance efficiency.",
           "choices": [
             {
               "label": "A",
@@ -22881,7 +22985,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Veganism is an extension of vegetarianism that avoids the use of animal products, which has uncertain benefits for the environment, animals, humans, and lifestyle “Close to the test”.",
-          "promptHtml": "Veganism is an <u class=\"err-word\">extension</u> of vegetarianism that avoids the use of animal products, which has <u class=\"err-word\">uncertain</u> benefits for the <u class=\"err-word\">environment</u>, animals, humans, and lifestyle “Close to the test”.",
+          "promptHtml": "Veganism is an <u class=\"err-word\">extension</u> of vegetarianism that avoids the use of animal products, which has <u class=\"err-word\">uncertain</u> benefits for the <u class=\"err-word\">environment</u>, <u class=\"err-word\">animals</u>, humans, and lifestyle “Close to the test”.",
           "choices": [
             {
               "label": "A",
@@ -22912,7 +23016,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Speeding and attempts at controlling it is not a modern solution. For example, in the introduction of horseless carriages in the 19th century, they were prohibited from going faster than walking pace, and a man carrying a red flag was required to walk in front of the vehicle to prevent it from hitting people.",
-          "promptHtml": "Speeding and attempts at controlling it is not a modern <u class=\"err-word\">solution</u>. For example, in the <u class=\"err-word\">introduction</u> of horseless carriages in the 19th century, they were prohibited from going faster than walking pace, and a man carrying a red flag was required to walk in front of the <u class=\"err-word\">vehicle</u> to prevent it from hitting people.",
+          "promptHtml": "Speeding and attempts at controlling it is not a modern <u class=\"err-word\">solution</u>. For example, in the <u class=\"err-word\">introduction</u> of horseless carriages in the 19th century, they were prohibited from going faster than walking pace, and a man carrying a red flag was <u class=\"err-word\">required</u> to walk in front of the <u class=\"err-word\">vehicle</u> to prevent it from hitting people.",
           "choices": [
             {
               "label": "A",
@@ -22978,7 +23082,7 @@
           "type": "contextual_error",
           "passageId": null,
           "promptText": "Although humankind has not been able to travel outside its environment beyond space, scientists believe that in the near future it could become a multi-planetary species that can reach neighboring planets, such as Mars.",
-          "promptHtml": "Although humankind has not been able to travel outside its <u class=\"err-word\">environment</u> beyond space, scientists believe that in the near future it could become a multi-planetary species that can reach neighboring planets, such as Mars.",
+          "promptHtml": "Although humankind has not been able to travel outside its <u class=\"err-word\">environment</u> beyond space, scientists believe that in the near future it could <u class=\"err-word\">become</u> a multi-planetary <u class=\"err-word\">species</u> that can <u class=\"err-word\">reach</u> neighboring planets, such as Mars.",
           "choices": [
             {
               "label": "A",
@@ -23351,7 +23455,7 @@
           ],
           "correctLabel": "B",
           "answerSource": "manual_review",
-          "note": "'thrive' = flourish; 'Increased' closest.",
+          "note": "Suspect: 'thrive' ≈ flourish — 'Improved'(D) closer than 'Increased'(B).",
           "confidence": "low"
         },
         {
@@ -23447,7 +23551,8 @@
             }
           ],
           "correctLabel": "D",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'numerous' odd for 'children's preferences were ___'."
         },
         {
           "id": "ZZQ730",
@@ -23571,8 +23676,10 @@
               "text": "Increased"
             }
           ],
-          "correctLabel": "B",
-          "answerSource": "review-box"
+          "correctLabel": "A",
+          "answerSource": "review-box",
+          "note": "Bare 'A' artifact at B; Dr. Richard says let children get exposed to germs/dirt.",
+          "confidence": "medium"
         },
         {
           "id": "ZZQ734",
@@ -23602,8 +23709,10 @@
               "text": "Cause"
             }
           ],
-          "correctLabel": "C",
-          "answerSource": "review-box"
+          "correctLabel": "D",
+          "answerSource": "review-box",
+          "note": "Bare 'A' artifact at C; 'determinant' = 'Cause' (determining factor).",
+          "confidence": "medium"
         },
         {
           "id": "ZZQ736",
@@ -23697,8 +23806,10 @@
               "text": "B"
             }
           ],
-          "correctLabel": "D",
-          "answerSource": "review-box"
+          "correctLabel": "B",
+          "answerSource": "review-box",
+          "note": "Bare 'B' artifact at D; the hygiene hypothesis 'was a relationship between cleanliness and illness'.",
+          "confidence": "medium"
         },
         {
           "id": "ZZQ735",
@@ -23983,7 +24094,8 @@
             }
           ],
           "correctLabel": "D",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'recession:economy' doesn't parallel 'Blindness:eyes'."
         },
         {
           "id": "ZZQ747",
@@ -24014,7 +24126,8 @@
             }
           ],
           "correctLabel": "C",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'Pitch:Sound' doesn't parallel 'Color:fabric'."
         },
         {
           "id": "ZZQ749",
@@ -24107,7 +24220,8 @@
             }
           ],
           "correctLabel": "D",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Suspect: B 'Fake:real' is the cleaner antonym pair for 'Copy:Authentic'."
         },
         {
           "id": "ZZQ755",
@@ -24200,7 +24314,8 @@
             }
           ],
           "correctLabel": "B",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak parallel for 'Illness:Virus'."
         },
         {
           "id": "ZZQ746",
@@ -24262,7 +24377,8 @@
             }
           ],
           "correctLabel": "C",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Weak: 'journey:itinerary' doesn't parallel 'Rocket:trajectory'."
         },
         {
           "id": "ZZQ750",
@@ -24355,7 +24471,8 @@
             }
           ],
           "correctLabel": "C",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Malformed: 'Death:paucity' is a nonsense pair."
         },
         {
           "id": "ZZQ756",
@@ -24417,7 +24534,8 @@
             }
           ],
           "correctLabel": "A",
-          "answerSource": "review-box"
+          "answerSource": "review-box",
+          "note": "Suspect: B 'Lead:Follow' is the antonym pair matching 'Presence:Absence'."
         },
         {
           "id": "ZZQ759",
@@ -24573,7 +24691,8 @@
           ],
           "correctLabel": "C",
           "answerSource": "manual_review",
-          "confidence": "high"
+          "confidence": "high",
+          "note": "Weak: 'time' doesn't fit 'on my desk all ___'."
         },
         {
           "id": "ZZQ769",
@@ -24823,9 +24942,10 @@
               "text": "present / full"
             }
           ],
-          "correctLabel": "D",
+          "correctLabel": "C",
           "answerSource": "manual_review",
-          "confidence": "high"
+          "confidence": "high",
+          "note": "Same sentence as ZZQ533 which keys 'absent/lack'; 'present/full' was contradictory. Confirmed by Anki CSV."
         },
         {
           "id": "ZZQ770",
@@ -25016,7 +25136,7 @@
           ],
           "correctLabel": "B",
           "answerSource": "manual_review",
-          "note": "No choice matches (trash dumping/acid rain); least bad.",
+          "note": "Unverified: 'Rising sea levels' contamination mechanism needs passage check.",
           "confidence": "low"
         },
         {
@@ -25049,7 +25169,7 @@
           ],
           "correctLabel": "B",
           "answerSource": "manual_review",
-          "note": "'jeopardy' = risk/danger; B closest in context.",
+          "note": "Weak: 'restrictions of freshwater' doesn't define 'jeopardy'.",
           "confidence": "low"
         },
         {
@@ -25307,7 +25427,7 @@
           ],
           "correctLabel": "A",
           "answerSource": "manual_review",
-          "note": "Uncertain; seawater is salty.",
+          "note": "Weak: 'increasing ocean water → salty water' is trivial; 'Less salty water'(D) may fit context.",
           "confidence": "low"
         },
         {

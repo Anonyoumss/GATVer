@@ -30,9 +30,13 @@ fun htmlToAnnotated(
                     "u", "ins" -> s.merge(SpanStyle(textDecoration = TextDecoration.Underline))
                     "strong", "b" -> s.merge(SpanStyle(fontWeight = FontWeight.Bold))
                     "em", "i" -> s.merge(SpanStyle(fontStyle = FontStyle.Italic))
-                    "refword" -> if (highlightRefs) {
-                        s.merge(SpanStyle(background = highlightColor, fontWeight = FontWeight.Bold))
-                    } else s
+                    "refword" -> {
+                        s = s.merge(SpanStyle(textDecoration = TextDecoration.Underline))
+                        if (highlightRefs) {
+                            s = s.merge(SpanStyle(background = highlightColor, fontWeight = FontWeight.Bold))
+                        }
+                        s
+                    }
                     else -> s
                 }
             }

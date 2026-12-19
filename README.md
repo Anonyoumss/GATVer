@@ -50,7 +50,7 @@ GATVer turns your GAT Verbal question bank into a realistic exam simulator and a
 
 ```mermaid
 flowchart LR
-    HTML["File_10_Redesigned_Fixed_v2.html"] -->|"scripts/parse_gat.py"| JSON["src/data/gatBank.json (799 Qs)"]
+    HTML["Source question-bank HTML"] -->|"scripts/parse_gat.py"| JSON["src/data/gatBank.json (799 Qs)"]
     JSON --> Engine["Quiz Engine (Modules / 24-Q Parts / 48-Q Mocks)"]
     Engine --> Store["localStorage (Profile, Attempts, Mistakes, Plan)"]
     Store --> Stats["Statistics & Previous Tests"]
