@@ -409,6 +409,12 @@ mark,
   color: var(--md-sys-color-on-secondary-container);
 }
 
+.bottom-sheet-divider {
+  height: 1px;
+  background-color: var(--md-sys-color-outline-variant);
+  margin: 8px 16px;
+}
+
 .nav-tabs {
   display: flex;
   flex-direction: column;

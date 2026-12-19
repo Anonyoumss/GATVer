@@ -561,7 +561,7 @@ export function App() {
     };
   }, [activeSession, attempts]);
 
-  const PRIMARY_TABS: TabId[] = ['modules', 'stats', 'history', 'settings'];
+  const PRIMARY_TABS: TabId[] = ['modules', 'parts', 'mocks'];
   const moreIsActive = NAV_ITEMS.some((i) => !PRIMARY_TABS.includes(i.id) && i.id === tab);
 
   if (loading) {
@@ -1403,7 +1403,7 @@ export function App() {
                   </div>
 
             <div>
-              <strong style={{ display: 'block', marginBottom: 6 }}>Appearance</strong>
+              <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}><MaterialIcon name="brightness_auto" size={16} />Appearance</strong>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <button
                   className={`btn ${settings.theme === 'system' ? 'btn-primary' : ''}`}
@@ -1427,7 +1427,7 @@ export function App() {
             </div>
 
             <div>
-              <strong style={{ display: 'block', marginBottom: 6 }}>Color Palette</strong>
+              <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}><MaterialIcon name="palette" size={16} />Color Palette</strong>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {(
                   [
@@ -1448,7 +1448,7 @@ export function App() {
             </div>
 
             <div>
-              <strong style={{ display: 'block', marginBottom: 6 }}>Profile</strong>
+              <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}><MaterialIcon name="edit" size={16} />Profile</strong>
               <input
                 type="text"
                 placeholder="Display name (optional — never required)"
@@ -1468,8 +1468,8 @@ export function App() {
             </div>
 
             <div>
-              <strong style={{ display: 'block', marginBottom: 6 }}>
-                AI Study Plan &amp; Hint Key (Saved Locally Only)
+              <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                <MaterialIcon name="auto_awesome" size={16} />AI Study Plan &amp; Hint Key (Saved Locally Only)
               </strong>
               <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
                 <select
@@ -1539,8 +1539,8 @@ export function App() {
             </div>
 
             <div>
-              <strong style={{ display: 'block', marginBottom: 6 }}>
-                Cloud Sync &amp; Analytics (Supabase — Optional)
+              <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                <MaterialIcon name="sync" size={16} />Cloud Sync &amp; Analytics (Supabase — Optional)
               </strong>
               <p style={{ margin: '0 0 8px', color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.88rem' }}>
                 Paste your Supabase project URL and <strong>anon</strong> key (safe to expose — row security protects your data) to sync progress across devices and anonymously track visits/questions. Run <code>backend/schema.sql</code> once in the Supabase SQL editor. Leave empty for local-only.
@@ -1569,8 +1569,8 @@ export function App() {
             </div>
 
             <div>
-              <strong style={{ display: 'block', marginBottom: 6 }}>
-                Backup &amp; Sync
+              <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                <MaterialIcon name="download" size={16} />Backup &amp; Sync
               </strong>
               <p style={{ margin: '0 0 8px', color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.88rem' }}>
                 Your progress is saved on this device while offline. After you create a private Gist with Sync Gist, changes upload automatically when your connection returns.
@@ -1644,9 +1644,8 @@ export function App() {
             {(
               [
                 ['modules', 'Practice', 'menu_book'],
-                ['stats', 'Stats', 'bar_chart'],
-                ['history', 'History', 'history_edu'],
-                ['settings', 'Settings', 'settings'],
+                ['parts', 'Sections', 'list'],
+                ['mocks', 'Mocks', 'sports_score'],
               ] as [TabId, string, string][]
             ).map(([id, label, icon]) => {
               const active = tab === id;
@@ -1732,6 +1731,49 @@ export function App() {
                     </button>
                   );
                 })}
+                <div className="bottom-sheet-divider" />
+                <button
+                  className="bottom-sheet-item"
+                  onClick={() => setTimedMode(!timedMode)}
+                  aria-pressed={timedMode}
+                >
+                  <MaterialIcon name="timer" size={22} filled={timedMode} />
+                  <span>
+                    Timed mode
+                    <small style={{ display: 'block', fontSize: '0.72rem', opacity: 0.7 }}>
+                      {timedMode ? '1 min per question' : 'Untimed practice'}
+                    </small>
+                  </span>
+                  <span
+                    style={{
+                      marginLeft: 'auto',
+                      width: 40,
+                      height: 22,
+                      borderRadius: 11,
+                      background: timedMode
+                        ? 'var(--md-sys-color-primary)'
+                        : 'var(--md-sys-color-surface-container-highest)',
+                      position: 'relative',
+                      transition: 'background 200ms ease',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <motion.span
+                      animate={{ x: timedMode ? 18 : 2 }}
+                      transition={{ type: 'spring', stiffness: 500, damping: 32 }}
+                      style={{
+                        position: 'absolute',
+                        top: 2,
+                        width: 18,
+                        height: 18,
+                        borderRadius: '50%',
+                        background: timedMode
+                          ? 'var(--md-sys-color-on-primary)'
+                          : 'var(--md-sys-color-on-surface-variant)',
+                      }}
+                    />
+                  </span>
+                </button>
               </motion.div>
             </div>
           )}

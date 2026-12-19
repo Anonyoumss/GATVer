@@ -115,7 +115,7 @@ fun SettingsScreen(app: GatAppState) {
 
         // Profile
         item {
-            SettingsCard("Profile", "person") {
+            SettingsCard("Profile", "edit") {
                 OutlinedTextField(
                     value = nameInput,
                     onValueChange = { nameInput = it },

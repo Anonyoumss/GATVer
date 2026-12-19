@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import type { AppSettings, PausedQuizState, QuizAttempt, QuizSession } from '../types/gat';
 import { TYPE_LABELS } from '../utils/quizGenerator';
 import { getRandomMotivation } from '../data/motivation';
@@ -538,7 +538,15 @@ export function QuizRunner({
           </div>
         )}
 
-        <div className="card">
+        <AnimatePresence mode="popLayout" initial={false}>
+        <motion.div
+          key={currentQ.id}
+          className="card"
+          initial={{ opacity: 0, x: 28 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -28 }}
+          transition={{ type: 'spring', stiffness: 320, damping: 30 }}
+        >
           <div
             style={{
               display: 'flex',
@@ -718,7 +726,8 @@ export function QuizRunner({
               </button>
             </div>
           </div>
-        </div>
+        </motion.div>
+        </AnimatePresence>
       </div>
 
       <div className="card">
