@@ -1,5 +1,11 @@
 package com.anonyoumss.gatver.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -39,6 +45,7 @@ import kotlin.math.min
 
 private const val IDLE_PAUSE_SECONDS = 45L
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun QuizScreen(app: GatAppState, qs: QuizRuntimeState) {
     val session = qs.session
@@ -46,6 +53,7 @@ fun QuizScreen(app: GatAppState, qs: QuizRuntimeState) {
     val scope = rememberCoroutineScope()
     var lastInteraction by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var perQuestionLeft by remember { mutableIntStateOf(session.secondsPerQuestion) }
+    var confirmFinish by remember { mutableStateOf(false) }
 
     // lifecycle auto-pause
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -135,6 +143,10 @@ fun QuizScreen(app: GatAppState, qs: QuizRuntimeState) {
                         }
                         Spacer(Modifier.width(6.dp))
                     }
+                    IconButton(onClick = { confirmFinish = true }) {
+                        MaterialIcon(Icons.byName("check_circle") ?: 0,
+                            tint = MaterialTheme.colorScheme.primary)
+                    }
                     IconButton(onClick = { app.pauseQuiz(qs) }) {
                         MaterialIcon(Icons.byName("pause") ?: 0)
                     }
@@ -145,13 +157,25 @@ fun QuizScreen(app: GatAppState, qs: QuizRuntimeState) {
                 )
 
                 if (question != null) {
-                    QuestionBody(app, qs, question, touch)
+                    AnimatedContent(
+                        modifier = Modifier.weight(1f),
+                        targetState = qs.currentIndex,
+                        transitionSpec = {
+                            val dir = if (targetState > initialState) 1 else -1
+                            (slideInHorizontally { it * dir / 3 } + fadeIn()) togetherWith
+                                (slideOutHorizontally { -it * dir / 3 } + fadeOut())
+                        },
+                        label = "questionTransition",
+                    ) { idx ->
+                        val q = session.questions.getOrNull(idx)
+                        if (q != null) QuestionBody(app, qs, q, touch)
+                    }
                 }
 
                 // bottom controls
                 Row(
-                    Modifier.fillMaxWidth().padding(12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     TextButton(onClick = {
@@ -163,35 +187,35 @@ fun QuizScreen(app: GatAppState, qs: QuizRuntimeState) {
                         MaterialIcon(Icons.byName("chevron_left") ?: 0, sizeSp = 20)
                         Text("Prev")
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val qid = question?.id
-                        val isFlagged = qid != null && qs.flagged[qid] == true
-                        OutlinedButton(onClick = {
+                    Spacer(Modifier.weight(1f))
+                    val qid = question?.id
+                    val isFlagged = qid != null && qs.flagged[qid] == true
+                    FilledIconToggleButton(
+                        checked = isFlagged,
+                        onCheckedChange = {
                             touch()
                             if (qid != null) qs.flagged = qs.flagged + (qid to !isFlagged)
+                        },
+                    ) {
+                        MaterialIcon(Icons.byName("flag") ?: 0, sizeSp = 20,
+                            tint = if (isFlagged) MaterialTheme.colorScheme.error
+                            else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (qs.currentIndex == session.questions.size - 1) {
+                        Button(onClick = {
+                            touch()
+                            app.finishQuiz(qs)
+                        }) { Text("Submit") }
+                    } else {
+                        Button(onClick = {
+                            touch()
+                            qs.currentIndex += 1
+                            perQuestionLeft = session.secondsPerQuestion
+                            qs.revealed = false; qs.hintText = null; qs.explainText = null
                         }) {
-                            MaterialIcon(Icons.byName("flag") ?: 0, sizeSp = 18,
-                                tint = if (isFlagged) MaterialTheme.colorScheme.error
-                                else MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Next")
                             Spacer(Modifier.width(4.dp))
-                            Text(if (isFlagged) "Flagged" else "Flag")
-                        }
-                        if (qs.currentIndex == session.questions.size - 1) {
-                            Button(onClick = {
-                                touch()
-                                app.finishQuiz(qs)
-                            }) { Text("Submit") }
-                        } else {
-                            Button(onClick = {
-                                touch()
-                                qs.currentIndex += 1
-                                perQuestionLeft = session.secondsPerQuestion
-                                qs.revealed = false; qs.hintText = null; qs.explainText = null
-                            }) {
-                                Text("Next")
-                                Spacer(Modifier.width(4.dp))
-                                MaterialIcon(Icons.byName("chevron_right") ?: 0, sizeSp = 20)
-                            }
+                            MaterialIcon(Icons.byName("chevron_right") ?: 0, sizeSp = 20)
                         }
                     }
                 }
@@ -201,6 +225,22 @@ fun QuizScreen(app: GatAppState, qs: QuizRuntimeState) {
         // pause overlay
         if (qs.paused && !qs.finished) {
             PauseOverlay(app, qs)
+        }
+
+        if (confirmFinish && !qs.finished) {
+            AlertDialog(
+                onDismissRequest = { confirmFinish = false },
+                title = { Text("Submit quiz?") },
+                text = { Text("You have answered ${qs.answers.size} of ${session.questions.size} questions. Unanswered questions count as incorrect.") },
+                confirmButton = {
+                    TextButton(onClick = { confirmFinish = false; app.finishQuiz(qs) }) {
+                        Text("Submit", color = MaterialTheme.colorScheme.primary)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmFinish = false }) { Text("Keep going") }
+                },
+            )
         }
     }
 }

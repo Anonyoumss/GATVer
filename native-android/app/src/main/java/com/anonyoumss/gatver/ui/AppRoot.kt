@@ -1,10 +1,17 @@
 package com.anonyoumss.gatver.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.anonyoumss.gatver.data.*
 import com.anonyoumss.gatver.plan.autoCheckPlanTasks
@@ -191,69 +198,137 @@ fun AppRoot(store: Store) {
     }
 }
 
+private data class NavDest(val screen: Screen, val icon: String, val label: String)
+
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun BottomNav(app: GatAppState) {
-    val items = listOf(
-        Triple("practice", Icons.byName("menu_book") ?: 0, "Practice"),
-        Triple("stats", Icons.byName("bar_chart") ?: 0, "Stats"),
-        Triple("history", Icons.byName("history_edu") ?: 0, "History"),
-        Triple("settings", Icons.byName("settings") ?: 0, "Settings"),
+    val primary = listOf(
+        NavDest(Screen.Practice, "menu_book", "Practice"),
+        NavDest(Screen.Mocks, "rocket_launch", "Mocks"),
+    )
+    val sheetItems = listOf(
+        NavDest(Screen.Stats, "bar_chart", "Statistics"),
+        NavDest(Screen.History, "history_edu", "Test History"),
+        NavDest(Screen.Mistakes, "troubleshoot", "Mistakes"),
+        NavDest(Screen.Plan, "calendar_month", "Study Plan"),
+        NavDest(Screen.Settings, "settings", "Settings"),
     )
     var sheetOpen by remember { mutableStateOf(false) }
+    var settings by remember { mutableStateOf(app.settings) }
 
-    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-        items.forEach { (key, code, label) ->
-            val selected = when (key) {
-                "practice" -> app.screen == Screen.Practice
-                "stats" -> app.screen == Screen.Stats
-                "history" -> app.screen == Screen.History
-                "settings" -> app.screen == Screen.Settings
-                else -> false
-            }
-            NavigationBarItem(
-                selected = selected,
-                onClick = {
-                    app.screen = when (key) {
-                        "practice" -> Screen.Practice
-                        "stats" -> Screen.Stats
-                        "history" -> Screen.History
-                        else -> Screen.Settings
-                    }
-                },
-                icon = { MaterialIcon(code, tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, sizeSp = 24) },
-                label = { Text(label, style = MaterialTheme.typography.labelSmall) },
-            )
-        }
-        NavigationBarItem(
-            selected = false,
-            onClick = { sheetOpen = true },
-            icon = { MaterialIcon(Icons.byName("more_horiz") ?: 0, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-            label = { Text("More", style = MaterialTheme.typography.labelSmall) },
+    // custom bar: Practice | Mocks | More, with sliding pill + icon spring
+    val slotCount = 3f
+    val selectedIndex = when (app.screen) {
+        Screen.Practice -> 0f
+        Screen.Mocks -> 1f
+        else -> -1f
+    }
+    BoxWithConstraints(
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            .navigationBarsPadding()
+            .height(68.dp),
+    ) {
+        val slotWidth = maxWidth / slotCount
+        val pillOffset by androidx.compose.animation.core.animateDpAsState(
+            targetValue = if (selectedIndex >= 0) slotWidth * selectedIndex + slotWidth * 0.22f else slotWidth * 2f,
+            animationSpec = androidx.compose.animation.core.spring(
+                dampingRatio = androidx.compose.animation.core.Spring.DampingRatioMediumBouncy,
+                stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow,
+            ),
+            label = "navPill",
         )
+        // pill indicator
+        Box(
+            Modifier
+                .offset(x = pillOffset, y = 8.dp)
+                .width(slotWidth * 0.56f)
+                .height(52.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.secondaryContainer),
+        )
+        Row(Modifier.fillMaxSize()) {
+            primary.forEachIndexed { i, dest ->
+                val selected = app.screen == dest.screen
+                NavSlot(dest.icon, dest.label, selected, Modifier.weight(1f)) {
+                    app.screen = dest.screen
+                }
+            }
+            // More slot
+            val moreActive = sheetItems.any { app.screen == it.screen }
+            NavSlot("more_horiz", "More", moreActive, Modifier.weight(1f)) { sheetOpen = true }
+        }
     }
 
     if (sheetOpen) {
         ModalBottomSheet(onDismissRequest = { sheetOpen = false }) {
-            Column(Modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {
-                listOf(
-                    Triple(Screen.Mocks, "rocket_launch", "Mock Tests"),
-                    Triple(Screen.Mistakes, "troubleshoot", "Mistakes"),
-                    Triple(Screen.Plan, "calendar_month", "Study Plan"),
-                ).forEach { (screen, icon, label) ->
-                    val selected = app.screen == screen
+            Column(Modifier.padding(horizontal = 24.dp).navigationBarsPadding()) {
+                sheetItems.forEach { dest ->
+                    val selected = app.screen == dest.screen
                     ListItem(
-                        headlineContent = { Text(label) },
+                        headlineContent = { Text(dest.label) },
                         leadingContent = {
-                            MaterialIcon(Icons.byName(icon) ?: 0,
+                            MaterialIcon(Icons.byName(dest.icon) ?: 0,
                                 tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { sheetOpen = false; app.screen = screen },
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+                            .clickable { sheetOpen = false; app.screen = dest.screen },
                     )
                 }
+                Spacer(Modifier.height(8.dp))
+                // quick timed/untimed toggle (Focus-Plan rail footer style)
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    MaterialIcon(Icons.byName("timer") ?: 0, sizeSp = 20,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Timed mode", fontWeight = FontWeight.Medium)
+                        Text("1 min per question", style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(checked = settings.timedMode, onCheckedChange = {
+                        settings = settings.copy(timedMode = it)
+                        app.saveSettings(settings)
+                    })
+                }
+                Spacer(Modifier.height(16.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun NavSlot(icon: String, label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val scale by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (selected) 1.12f else 1f,
+        animationSpec = androidx.compose.animation.core.spring(
+            dampingRatio = androidx.compose.animation.core.Spring.DampingRatioMediumBouncy,
+        ),
+        label = "navIconScale",
+    )
+    val tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    Column(
+        modifier = modifier
+            .fillMaxHeight()
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
+            MaterialIcon(Icons.byName(icon) ?: 0, tint = tint, sizeSp = 24,
+                modifier = Modifier.graphicsLayer {
+                    scaleX = scale; scaleY = scale
+                })
+        }
+        Text(label, style = MaterialTheme.typography.labelSmall, color = tint)
     }
 }

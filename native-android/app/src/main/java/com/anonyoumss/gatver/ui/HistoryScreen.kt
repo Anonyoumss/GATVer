@@ -129,25 +129,4 @@ fun HistoryScreen(app: GatAppState) {
     }
 }
 
-fun exportBackup(context: Context, app: GatAppState) {
-    val json = Json { encodeDefaults = true; explicitNulls = false; prettyPrint = true }
-    val out = buildString {
-        append("{\n")
-        append("  \"profile\": ${json.encodeToString(UserProfile.serializer(), app.profile ?: UserProfile())},\n")
-        append("  \"attempts\": ${json.encodeToString(kotlinx.serialization.builtins.ListSerializer(QuizAttempt.serializer()), app.attempts)},\n")
-        append("  \"mistakes\": ${json.encodeToString(kotlinx.serialization.builtins.ListSerializer(MistakeRecord.serializer()), app.mistakes.values.toList())},\n")
-        append("  \"plan\": ${app.plan?.let { json.encodeToString(StudyPlan.serializer(), it) } ?: "null"},\n")
-        append("  \"exportedAt\": \"${Instant.now()}\"\n")
-        append("}")
-    }
-    val file = java.io.File(context.cacheDir, "gatver-backup.json")
-    file.writeText(out)
-    val uri = androidx.core.content.FileProvider.getUriForFile(
-        context, "${context.packageName}.fileprovider", file)
-    val intent = Intent(Intent.ACTION_SEND).apply {
-        type = "application/json"
-        putExtra(Intent.EXTRA_STREAM, uri)
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-    context.startActivity(Intent.createChooser(intent, "Export GATVer backup"))
-}
+// exportBackup moved to Backup.kt (shared with Settings sync)

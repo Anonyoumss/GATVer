@@ -38,6 +38,10 @@ fun SettingsScreen(app: GatAppState) {
     var testResult by remember { mutableStateOf<String?>(null) }
     var testing by remember { mutableStateOf(false) }
     var importMsg by remember { mutableStateOf<String?>(null) }
+    var gistToken by remember { mutableStateOf(settings.githubToken) }
+    var gistId by remember { mutableStateOf(settings.githubGistId) }
+    var syncMsg by remember { mutableStateOf<String?>(null) }
+    var syncLoading by remember { mutableStateOf(false) }
 
     fun persist() { app.saveSettings(settings) }
 
@@ -65,7 +69,7 @@ fun SettingsScreen(app: GatAppState) {
 
         // Appearance
         item {
-            SettingsCard("Appearance") {
+            SettingsCard("Appearance", "palette") {
                 Text("Theme", style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -94,7 +98,7 @@ fun SettingsScreen(app: GatAppState) {
 
         // Quiz defaults
         item {
-            SettingsCard("Quiz Defaults") {
+            SettingsCard("Quiz Defaults", "timer") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Timed mode", fontWeight = FontWeight.Medium)
@@ -111,7 +115,7 @@ fun SettingsScreen(app: GatAppState) {
 
         // Profile
         item {
-            SettingsCard("Profile") {
+            SettingsCard("Profile", "person") {
                 OutlinedTextField(
                     value = nameInput,
                     onValueChange = { nameInput = it },
@@ -136,7 +140,7 @@ fun SettingsScreen(app: GatAppState) {
 
         // AI
         item {
-            SettingsCard("AI Features") {
+            SettingsCard("AI Features", "auto_awesome") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     AiProvider.entries.forEach { p ->
                         FilterChip(selected = settings.aiProvider == p, onClick = {
@@ -205,7 +209,7 @@ fun SettingsScreen(app: GatAppState) {
 
         // Backup
         item {
-            SettingsCard("Backup & Sync") {
+            SettingsCard("Backup & Sync", "download") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { exportBackup(context, app) }, modifier = Modifier.weight(1f)) {
                         MaterialIcon(Icons.byName("download") ?: 0, sizeSp = 18)
@@ -231,9 +235,91 @@ fun SettingsScreen(app: GatAppState) {
             }
         }
 
+        // GitHub Gist sync
+        item {
+            SettingsCard("Cloud Sync", "sync") {
+                OutlinedTextField(
+                    value = gistToken,
+                    onValueChange = { gistToken = it },
+                    label = { Text("GitHub token (gist scope)") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = gistId,
+                    onValueChange = { gistId = it },
+                    label = { Text("Gist ID (leave empty to create)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+                    Button(onClick = {
+                        settings = settings.copy(githubToken = gistToken.trim(), githubGistId = gistId.trim())
+                        persist()
+                    }, modifier = Modifier.weight(1f)) { Text("Save") }
+                    OutlinedButton(
+                        onClick = {
+                            if (gistToken.isBlank()) { syncMsg = "Add a GitHub token first."; return@OutlinedButton }
+                            syncLoading = true; syncMsg = null
+                            scope.launch {
+                                val res = com.anonyoumss.gatver.sync.gistUpload(
+                                    gistToken.trim(), gistId.trim(), buildBackupJson(app))
+                                res.onSuccess { id ->
+                                    gistId = id
+                                    settings = settings.copy(githubToken = gistToken.trim(), githubGistId = id)
+                                    persist()
+                                    syncMsg = "Backup uploaded to gist $id"
+                                }
+                                res.onFailure { syncMsg = "Upload failed: ${it.message}" }
+                                syncLoading = false
+                            }
+                        },
+                        enabled = !syncLoading,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        if (syncLoading) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                        else MaterialIcon(Icons.byName("upload") ?: 0, sizeSp = 16)
+                        Spacer(Modifier.width(4.dp))
+                        Text("Upload")
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            if (gistToken.isBlank() || gistId.isBlank()) { syncMsg = "Need token + gist ID to download."; return@OutlinedButton }
+                            syncLoading = true; syncMsg = null
+                            scope.launch {
+                                val res = com.anonyoumss.gatver.sync.gistDownload(gistToken.trim(), gistId.trim())
+                                res.onSuccess { content ->
+                                    try {
+                                        importBackup(context, app, content)
+                                        app.refresh()
+                                        syncMsg = "Backup downloaded and imported."
+                                    } catch (e: Exception) { syncMsg = "Import failed: ${e.message}" }
+                                }
+                                res.onFailure { syncMsg = "Download failed: ${it.message}" }
+                                syncLoading = false
+                            }
+                        },
+                        enabled = !syncLoading,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        MaterialIcon(Icons.byName("download") ?: 0, sizeSp = 16)
+                        Spacer(Modifier.width(4.dp))
+                        Text("Download")
+                    }
+                }
+                syncMsg?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 6.dp))
+                }
+            }
+        }
+
         // About
         item {
-            SettingsCard("About") {
+            SettingsCard("About", "info") {
                 Text("GATVer ${appVersion(context)}", fontWeight = FontWeight.Medium)
                 Text("${Bank.allQuestions.size} questions across ${Bank.modules.size} modules · 100% offline",
                     style = MaterialTheme.typography.bodySmall,
@@ -244,10 +330,17 @@ fun SettingsScreen(app: GatAppState) {
 }
 
 @Composable
-private fun SettingsCard(title: String, content: @Composable ColumnScope.() -> Unit) {
+private fun SettingsCard(title: String, icon: String? = null, content: @Composable ColumnScope.() -> Unit) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.padding(16.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (icon != null) {
+                    MaterialIcon(Icons.byName(icon) ?: 0, sizeSp = 20,
+                        tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(8.dp))
+                }
+                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            }
             Spacer(Modifier.height(10.dp))
             content()
         }
