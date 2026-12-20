@@ -16285,9 +16285,10 @@
               "text": "positive psychology"
             }
           ],
-          "correctLabel": "A",
+          "correctLabel": "B",
           "answerSource": "manual_review",
-          "confidence": "high"
+          "confidence": "high",
+          "note": "OCR-verified vs original answer key: 'being in zone' (B) — a colloquial replacement for 'flow'. Choice C text is corrupted ('Crawl : walk')."
         },
         {
           "id": "ZZQ504",
@@ -23262,9 +23263,10 @@
               "text": "It has become widely recognized in mainland America"
             }
           ],
-          "correctLabel": "B",
+          "correctLabel": "A",
           "answerSource": "manual_review",
-          "confidence": "med"
+          "confidence": "med",
+          "note": "OCR-verified vs original PDF answer key: keyed answer is 'It is popular now but the Paniolas are less than before.' (choice A)."
         },
         {
           "id": "ZZQ724",
@@ -25134,9 +25136,9 @@
               "text": "Notebook / time"
             }
           ],
-          "correctLabel": "B",
+          "correctLabel": "C",
           "answerSource": "manual_review",
-          "note": "Unverified: 'Rising sea levels' contamination mechanism needs passage check.",
+          "note": "Source answer key marks 'Glaciers Melting' (C) — likely a source error; 'Rising sea levels' (B) is the correct contamination mechanism.",
           "confidence": "low"
         },
         {
@@ -25361,9 +25363,10 @@
               "text": "They were uncontrollable"
             }
           ],
-          "correctLabel": "A",
+          "correctLabel": "C",
           "answerSource": "manual_review",
-          "confidence": "med"
+          "confidence": "med",
+          "note": "OCR-verified vs original PDF answer key: 'Still Water' (C) — swamp water is still/shallow."
         },
         {
           "id": "ZZQ782",
@@ -25712,9 +25715,9 @@
               "text": "He took ideas from the Arabs"
             }
           ],
-          "correctLabel": "C",
+          "correctLabel": "A",
           "answerSource": "manual_review",
-          "note": "Lateen sails let ships sail against the wind.",
+          "note": "OCR-verified vs original PDF answer key: keyed answer is 'Lateen sails' (choice A) — the method Henry used, not the purpose.",
           "confidence": "med"
         },
         {
@@ -25777,9 +25780,10 @@
               "text": "Because of its maneuvering"
             }
           ],
-          "correctLabel": "C",
+          "correctLabel": "D",
           "answerSource": "manual_review",
-          "confidence": "high"
+          "confidence": "high",
+          "note": "OCR-verified vs original PDF answer key: 'Because of its maneuvering' (D) — Henry was interested in the dhows' design/maneuverability."
         },
         {
           "id": "ZZQ797",
