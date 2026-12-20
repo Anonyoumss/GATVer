@@ -2031,7 +2031,7 @@ export function App() {
                       {(settingsSection === 'about' || settingsAll) && (
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '12px 0', width: '100%' }}>
                           <span className="display-font" style={{ fontWeight: 800, fontSize: '2rem' }}>GATVer</span>
-                          <span style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>v1.3.2 · GAT Verbal Studio</span>
+                          <span style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>v1.4.0 · GAT Verbal Studio</span>
                           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, width: '100%', marginTop: 12 }}>
                             <div className="card" style={{ textAlign: 'center', padding: 14 }}>
                               <div style={{ fontSize: '1.4rem', fontWeight: 800 }}>{gatBank.modules.length} modules</div>
