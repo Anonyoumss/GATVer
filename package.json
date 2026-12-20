@@ -3,7 +3,7 @@
   "description": "GAT Verbal quiz studio with AI tutor, statistics, and PocketBase sync",
   "author": "Anonyoumss",
   "private": true,
-  "version": "1.4.0",
+  "version": "1.5.0",
   "type": "module",
   "desktopName": "gatver",
   "main": "electron/main.cjs",

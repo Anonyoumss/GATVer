@@ -6,7 +6,6 @@ import { getRandomMotivation } from '../data/motivation';
 import { getQuestionHint, callAi } from '../utils/ai';
 import { ProgressRing } from './ProgressRing';
 import { MaterialIcon } from './common/MaterialIcon';
-import Scratchpad from './Scratchpad';
 
 interface QuizRunnerProps {
   session: QuizSession;
@@ -46,7 +45,6 @@ export function QuizRunner({
     initialPausedState?.elapsedSeconds ?? 0
   );
   const [isPaused, setIsPaused] = useState(false);
-  const [scratchOpen, setScratchOpen] = useState(false);
   const [pauseReason, setPauseReason] = useState<'manual' | 'idle' | 'tab'>('manual');
   const [quote, setQuote] = useState(() => getRandomMotivation());
   const [submittedAttempt, setSubmittedAttempt] = useState<QuizAttempt | null>(null);
@@ -534,9 +532,6 @@ export function QuizRunner({
               ? `Left: ${formatTime(remainingSeconds)}`
               : `Active: ${formatTime(elapsedSeconds)}`}
           </span>
-          <button className="btn" onClick={() => setScratchOpen(true)} title="Scratchpad">
-            <MaterialIcon name="edit_note" size={15} /> Pad
-          </button>
           <button
             className="btn"
             onClick={() => {
@@ -808,7 +803,6 @@ export function QuizRunner({
         </div>
       </div>
 
-      <Scratchpad open={scratchOpen} onClose={() => setScratchOpen(false)} />
     </motion.div>
   );
 }

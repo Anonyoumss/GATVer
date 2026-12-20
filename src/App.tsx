@@ -91,6 +91,37 @@ const NAV_ITEMS: { id: TabId; label: string; icon: string }[] = [
   { id: 'settings', label: 'Settings', icon: 'settings' },
 ];
 
+function TaskCheckbox({ checked, onToggle, label }: { checked: boolean; onToggle: () => void; label: string }) {
+  return (
+    <motion.button
+      type="button"
+      className="task-check"
+      onClick={onToggle}
+      aria-pressed={checked}
+      aria-label={label}
+      whileTap={{ scale: 0.82 }}
+    >
+      <motion.span
+        className="task-check-box"
+        animate={{
+          backgroundColor: checked ? 'var(--md-sys-color-primary)' : 'var(--md-sys-color-surface-container-highest)',
+          borderColor: checked ? 'var(--md-sys-color-primary)' : 'var(--md-sys-color-outline-variant)',
+        }}
+        transition={{ type: 'spring', stiffness: 500, damping: 28 }}
+      >
+        <motion.span
+          className="task-check-mark"
+          initial={false}
+          animate={{ scale: checked ? 1 : 0, opacity: checked ? 1 : 0 }}
+          transition={{ type: 'spring', stiffness: 600, damping: 22 }}
+        >
+          <MaterialIcon name="check" size={14} filled />
+        </motion.span>
+      </motion.span>
+    </motion.button>
+  );
+}
+
 export function App() {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -903,17 +934,12 @@ export function App() {
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                             {due.slice(0, 4).map((t) => (
                               <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                                <input
-                                  type="checkbox"
-                                  checked={t.completed}
-                                  onChange={() => handleToggleTask(t.id)}
-                                  aria-label={`Toggle ${t.title}`}
-                                />
-                                <span style={{ flex: 1, fontSize: '0.88rem', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                <TaskCheckbox checked={t.completed} onToggle={() => handleToggleTask(t.id)} label={`Toggle ${t.title}`} />
+                                <span style={{ flex: 1, fontSize: '0.88rem', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textDecoration: t.completed ? 'line-through' : 'none', color: t.completed ? 'var(--md-sys-color-on-surface-variant)' : 'inherit' }}>
                                   {t.title}
                                 </span>
                                 <button className="btn btn-tonal" style={{ padding: '4px 10px', fontSize: '0.78rem' }} onClick={() => handleStartPlanTask(t)}>
-                                  Start
+                                  <MaterialIcon name="play_arrow" size={13} filled /> Start
                                 </button>
                               </div>
                             ))}
@@ -1373,14 +1399,12 @@ export function App() {
                                       : 'var(--md-sys-color-surface)',
                                   }}
                                 >
-                                  <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
-                                    <input
-                                      type="checkbox"
-                                      checked={t.completed}
-                                      onChange={() => handleToggleTask(t.id)}
-                                      style={{ width: 18, height: 18 }}
-                                    />
-                                    <span style={{ textDecoration: t.completed ? 'line-through' : 'none', fontWeight: 500 }}>
+                                  <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', flex: 1, minWidth: 0 }}>
+                                    <TaskCheckbox checked={t.completed} onToggle={() => handleToggleTask(t.id)} label={`Toggle ${t.title}`} />
+                                    <span
+                                      onClick={() => handleToggleTask(t.id)}
+                                      style={{ textDecoration: t.completed ? 'line-through' : 'none', fontWeight: 500, color: t.completed ? 'var(--md-sys-color-on-surface-variant)' : 'inherit' }}
+                                    >
                                       {t.title}
                                     </span>
                                   </label>
@@ -2031,7 +2055,7 @@ export function App() {
                       {(settingsSection === 'about' || settingsAll) && (
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '12px 0', width: '100%' }}>
                           <span className="display-font" style={{ fontWeight: 800, fontSize: '2rem' }}>GATVer</span>
-                          <span style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>v1.4.0 · GAT Verbal Studio</span>
+                          <span style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>v1.5.0 · GAT Verbal Studio</span>
                           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, width: '100%', marginTop: 12 }}>
                             <div className="card" style={{ textAlign: 'center', padding: 14 }}>
                               <div style={{ fontSize: '1.4rem', fontWeight: 800 }}>{gatBank.modules.length} modules</div>

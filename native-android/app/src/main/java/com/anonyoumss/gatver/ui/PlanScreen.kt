@@ -1,13 +1,21 @@
 package com.anonyoumss.gatver.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.anonyoumss.gatver.ai.callAi
@@ -172,6 +180,30 @@ fun PlanScreen(app: GatAppState) {
 
 @Composable
 internal fun PlanTaskCard(app: GatAppState, t: StudyTask) {
+    fun toggleTask() {
+        if (app.plan != null) {
+            val tasks = app.plan!!.tasks.map {
+                if (it.id == t.id) it.copy(completed = !it.completed) else it
+            }
+            app.plan = app.plan!!.copy(tasks = tasks)
+            app.store.plan = app.plan
+        }
+    }
+    val checkScale by animateFloatAsState(
+        targetValue = if (t.completed) 1f else 0f,
+        animationSpec = spring(stiffness = 600f, dampingRatio = 0.6f),
+        label = "checkScale",
+    )
+    val boxBg by animateColorAsState(
+        targetValue = if (t.completed) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.surfaceContainerHighest,
+        label = "boxBg",
+    )
+    val boxBorder by animateColorAsState(
+        targetValue = if (t.completed) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.outlineVariant,
+        label = "boxBorder",
+    )
     Card(
         colors = CardDefaults.cardColors(
             containerColor = if (t.completed) MaterialTheme.colorScheme.surfaceContainer
@@ -179,18 +211,23 @@ internal fun PlanTaskCard(app: GatAppState, t: StudyTask) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            Modifier.padding(12.dp).clickable {
-                if (app.plan != null) {
-                    val tasks = app.plan!!.tasks.map {
-                        if (it.id == t.id) it.copy(completed = !it.completed) else it
-                    }
-                    app.plan = app.plan!!.copy(tasks = tasks)
-                    app.store.plan = app.plan
-                }
-            },
+            Modifier.padding(12.dp).clickable { toggleTask() },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Checkbox(checked = t.completed, onCheckedChange = null)
+            Box(
+                Modifier.size(26.dp)
+                    .clip(RoundedCornerShape(7.dp))
+                    .background(boxBg)
+                    .border(1.5.dp, boxBorder, RoundedCornerShape(7.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                MaterialIcon(
+                    Icons.Check, sizeSp = 16,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.scale(checkScale),
+                )
+            }
+            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(t.title, style = MaterialTheme.typography.bodyMedium,
                     color = if (t.completed) MaterialTheme.colorScheme.onSurfaceVariant
@@ -199,18 +236,29 @@ internal fun PlanTaskCard(app: GatAppState, t: StudyTask) {
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            TextButton(onClick = {
-                val timed = app.settings.timedMode
-                when (t.kind) {
-                    "module" -> app.startQuiz(buildModuleQuiz(t.targetId, timed))
-                    "part24" -> app.startQuiz(buildPart24((t.targetId.toIntOrNull() ?: 1) - 1, timed))
-                    "mock48" -> app.startQuiz(buildMock48((t.targetId.toIntOrNull() ?: 1) - 1, timed))
-                    "mistakes" -> {
-                        val ids = app.mistakes.values.map { it.questionId }
-                        if (ids.isNotEmpty()) app.startQuiz(buildMistakeQuiz(ids, timed, false))
+            Button(
+                onClick = {
+                    val timed = app.settings.timedMode
+                    when (t.kind) {
+                        "module" -> app.startQuiz(buildModuleQuiz(t.targetId, timed))
+                        "part24" -> app.startQuiz(buildPart24((t.targetId.toIntOrNull() ?: 1) - 1, timed))
+                        "mock48" -> app.startQuiz(buildMock48((t.targetId.toIntOrNull() ?: 1) - 1, timed))
+                        "mistakes" -> {
+                            val ids = app.mistakes.values.map { it.questionId }
+                            if (ids.isNotEmpty()) app.startQuiz(buildMistakeQuiz(ids, timed, false))
+                        }
                     }
-                }
-            }) { Text("Start") }
+                },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                ),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+            ) {
+                MaterialIcon(Icons.PlayArrow, sizeSp = 15)
+                Spacer(Modifier.width(4.dp))
+                Text("Start", style = MaterialTheme.typography.labelLarge)
+            }
         }
     }
 }
