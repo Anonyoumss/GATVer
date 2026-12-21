@@ -212,3 +212,85 @@ export function statusColor(status: ModuleStat['status']): string {
     default: return 'var(--md-sys-color-on-surface-variant)';
   }
 }
+
+export interface QuestionStat {
+  seen: number;
+  correct: number;
+}
+
+/** Derive per-question exposure stats from recorded quiz attempts. */
+export function computeQuestionStats(
+  attempts: QuizAttempt[]
+): Map<string, QuestionStat> {
+  const stats = new Map<string, QuestionStat>();
+  for (const attempt of attempts) {
+    for (const [qid, label] of Object.entries(attempt.answers ?? {})) {
+      const q = questionsById[qid];
+      if (!q) continue;
+      const s = stats.get(qid) ?? { seen: 0, correct: 0 };
+      s.seen += 1;
+      if (label === q.correctLabel) s.correct += 1;
+      stats.set(qid, s);
+    }
+  }
+  return stats;
+}
+
+/** Analytics bundle for a module cover page. */
+export interface ModuleAnalytics {
+  attempts: number;
+  questionsAnswered: number;
+  correct: number;
+  accuracy: number | null;
+  bestAccuracy: number | null;
+  lastAttemptAt: string | null;
+  /** Per question-type accuracy within this module. */
+  byType: { type: QuestionType; answered: number; correct: number; accuracy: number | null }[];
+  /** Questions never answered yet. */
+  unseenCount: number;
+  flaggedCount: number;
+}
+
+export function computeModuleAnalytics(
+  moduleId: string,
+  attempts: QuizAttempt[],
+  qStats: Map<string, QuestionStat>
+): ModuleAnalytics {
+  const mod = gatBank.modules.find((m) => m.id === moduleId);
+  const modAttempts = attempts.filter(
+    (a) => (a.kind === 'module' || a.kind === 'module_type') && a.moduleId === moduleId
+  );
+  const correct = modAttempts.reduce((s, a) => s + a.correctCount, 0);
+  const answered = modAttempts.reduce((s, a) => s + a.totalQuestions, 0);
+  const accuracies = modAttempts.map((a) => a.accuracy);
+  const modQuestionIds = new Set((mod?.questions ?? []).map((q) => q.id));
+  const typeMap = new Map<QuestionType, { answered: number; correct: number }>();
+  for (const [qid, s] of qStats) {
+    if (!modQuestionIds.has(qid)) continue;
+    const t = questionsById[qid]?.type;
+    if (!t) continue;
+    const e = typeMap.get(t) ?? { answered: 0, correct: 0 };
+    e.answered += s.seen;
+    e.correct += s.correct;
+    typeMap.set(t, e);
+  }
+  return {
+    attempts: modAttempts.length,
+    questionsAnswered: answered,
+    correct,
+    accuracy: answered ? Math.round((correct / answered) * 100) : null,
+    bestAccuracy: accuracies.length ? Math.max(...accuracies) : null,
+    lastAttemptAt: modAttempts[0]?.completedAt ?? null,
+    byType: (Object.keys(TYPE_LABELS) as QuestionType[]).map((t) => {
+      const e = typeMap.get(t) ?? { answered: 0, correct: 0 };
+      return {
+        type: t,
+        answered: e.answered,
+        correct: e.correct,
+        accuracy: e.answered ? Math.round((e.correct / e.answered) * 100) : null,
+      };
+    }),
+    unseenCount: (mod?.questions ?? []).filter((q) => !qStats.has(q.id)).length,
+    flaggedCount: mod?.flaggedCount ?? 0,
+  };
+}

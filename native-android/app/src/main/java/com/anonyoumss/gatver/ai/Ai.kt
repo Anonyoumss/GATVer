@@ -122,3 +122,22 @@ suspend fun testAiConnection(settings: AppSettings): String? = try {
 } catch (e: Exception) {
     e.message
 }
+
+data class MistakeStoryItem(
+    val question: String,
+    val type: String,
+    val picked: String,
+    val correct: String,
+    val misses: Int = 0,
+)
+
+/** Short narrative explaining the patterns behind a set of missed questions. */
+suspend fun generateMistakeStory(settings: AppSettings, items: List<MistakeStoryItem>): String {
+    val list = items.take(25).joinToString("\n") { it ->
+        "${items.indexOf(it) + 1}. [${it.type}] \"${it.question.take(220)}\" — picked ${it.picked}, correct ${it.correct}" +
+            (if (it.misses > 1) " (missed ${it.misses}x)" else "")
+    }
+    val prompt = "You are a warm, encouraging GAT Verbal tutor. A student just missed these questions:\n\n$list\n\n" +
+        "Write a short story (about 200-300 words) that explains the PATTERNS behind their mistakes — e.g. which question types they struggle with, which relationships or vocabulary keep tripping them up — and ends with 2-3 concrete tips. Weave the actual mistakes into the story naturally. Do not use bullet points; write flowing prose."
+    return callAi(settings, prompt)
+}

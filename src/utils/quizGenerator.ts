@@ -232,6 +232,7 @@ export function buildRetakeSession(attempt: QuizAttempt, timed: boolean): QuizSe
     case 'mock48':
       return buildMock48(Math.max(0, (attempt.mockIndex ?? 1) - 1), timed);
     case 'mistakes':
+    case 'review':
       return buildMistakeQuiz(Object.keys(attempt.answers ?? {}), timed, false);
   }
 }
@@ -253,6 +254,55 @@ export function buildMistakeQuiz(
     timed,
     secondsPerQuestion: 60,
     questions,
+    passagesById: allPassagesById,
+  };
+}
+
+/**
+ * Test Night Review: a focused 24-question session weighted toward the
+ * questions you miss most, get wrong most often, and have practiced least.
+ */
+export function buildReviewQuiz(
+  attempts: QuizAttempt[],
+  mistakes: Record<string, import('../types/gat').MistakeRecord>,
+  timed: boolean
+): QuizSession {
+  const stats = new Map<string, { seen: number; correct: number }>();
+  for (const attempt of attempts) {
+    for (const [qid, label] of Object.entries(attempt.answers ?? {})) {
+      const q = questionsById[qid];
+      if (!q) continue;
+      const s = stats.get(qid) ?? { seen: 0, correct: 0 };
+      s.seen += 1;
+      if (label === q.correctLabel) s.correct += 1;
+      stats.set(qid, s);
+    }
+  }
+
+  const scored = allQuestions.map((q) => {
+    const s = stats.get(q.id) ?? { seen: 0, correct: 0 };
+    const miss = mistakes[q.id]?.missCount ?? 0;
+    const accuracy = s.seen ? s.correct / s.seen : 0;
+    // Higher = more worth reviewing.
+    const score =
+      miss * 3 +
+      (s.seen ? (1 - accuracy) * 2 : 0) +
+      Math.max(0, 3 - s.seen) * 0.8 +
+      (q.flagged ? 0.5 : 0);
+    return { q, score, seen: s.seen, correct: s.correct, miss };
+  });
+
+  scored.sort((a, b) => b.score - a.score || a.q.number - b.q.number);
+  const picked = scored.slice(0, 24).map((x) => x.q);
+
+  return {
+    id: `review-${Date.now()}`,
+    title: 'Test Night Review',
+    subtitle: `${picked.length} questions · weakest + least practiced · ${timed ? 'Timed (1 min/Q)' : 'Untimed'}`,
+    kind: 'review',
+    timed,
+    secondsPerQuestion: 60,
+    questions: picked,
     passagesById: allPassagesById,
   };
 }

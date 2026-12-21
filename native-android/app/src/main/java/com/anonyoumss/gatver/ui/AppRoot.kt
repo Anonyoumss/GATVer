@@ -35,6 +35,8 @@ sealed interface Screen {
     data object Mistakes : Screen
     data object Plan : Screen
     data object Settings : Screen
+    data object Reader : Screen
+    data class ModuleDetail(val moduleId: String) : Screen
     data class ActiveQuiz(val state: QuizRuntimeState) : Screen
 }
 
@@ -215,6 +217,8 @@ fun AppRoot(store: Store) {
                         Screen.Mistakes -> MistakesScreen(app)
                         Screen.Plan -> PlanScreen(app)
                         Screen.Settings -> SettingsScreen(app)
+                        Screen.Reader -> ReaderScreen(app)
+                        is Screen.ModuleDetail -> ModuleDetailScreen(app, s.moduleId)
                         is Screen.ActiveQuiz -> QuizScreen(app, s.state)
                     }
                 }
@@ -240,6 +244,7 @@ private val PRIMARY_DESTS = listOf(
 private val MORE_DESTS = listOf(
     NavDest(Screen.Stats, "bar_chart", "Statistics"),
     NavDest(Screen.History, "history_edu", "Test History"),
+    NavDest(Screen.Reader, "article", "Reader"),
     NavDest(Screen.Settings, "settings", "Settings"),
 )
 

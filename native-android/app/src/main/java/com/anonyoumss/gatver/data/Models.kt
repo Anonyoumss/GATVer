@@ -24,10 +24,21 @@ data class Question(
     val answerSource: String? = null,
     val note: String? = null,
     val confidence: String? = null,
+    val flagged: Boolean = false,
+    val flagLevel: Int = 0,
+    val relationship: String? = null,
+    val generatedOptions: List<String> = emptyList(),
 )
 
 @Serializable
-data class Passage(val id: String, val title: String = "", val bodyHtml: String = "")
+data class Passage(
+    val id: String,
+    val title: String = "",
+    val bodyHtml: String = "",
+    val underlinedWords: List<String> = emptyList(),
+    val generated: Boolean = false,
+    val partlyGenerated: Boolean = false,
+)
 
 @Serializable
 data class Takeaway(val title: String = "", val text: String = "")
@@ -37,6 +48,10 @@ data class GatModule(
     val id: String,
     val number: Int,
     val title: String,
+    val nickname: String? = null,
+    val memoryStory: String? = null,
+    val score: String? = null,
+    val flaggedCount: Int = 0,
     val passages: List<Passage> = emptyList(),
     val questions: List<Question> = emptyList(),
     val takeaways: List<Takeaway> = emptyList(),
@@ -46,7 +61,7 @@ data class GatModule(
 data class GatBank(val modules: List<GatModule>)
 
 @Serializable
-enum class QuizModeKind { module, module_type, part24, mock48, mistakes }
+enum class QuizModeKind { module, module_type, part24, mock48, mistakes, review }
 
 @Serializable
 data class QuizSession(
@@ -159,4 +174,5 @@ data class AppSettings(
     val supabaseAnonKey: String = "",
     val timedMode: Boolean = true,
     val remindersEnabled: Boolean = false,
+    val readerUnlocked: Boolean = false,
 )

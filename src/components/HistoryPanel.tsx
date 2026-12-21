@@ -18,6 +18,7 @@ const KIND_LABELS: Record<QuizAttempt['kind'], string> = {
   part24: '24-Q Section',
   mock48: 'Mock Test',
   mistakes: 'Mistake Review',
+  review: 'Test Night Review',
 };
 
 export function HistoryPanel({ attempts, mistakes, onRetake }: HistoryPanelProps) {

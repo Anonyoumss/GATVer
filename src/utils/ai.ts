@@ -114,3 +114,36 @@ export async function testAiConnection(
     return err instanceof Error ? err.message : 'Connection test failed.';
   }
 }
+
+export interface MistakeStoryItem {
+  question: string;
+  type: string;
+  picked: string;
+  correct: string;
+  misses?: number;
+}
+
+/**
+ * Generates a short narrative explaining the patterns behind a set of
+ * missed GAT Verbal questions — used on quiz results and the Mistakes page.
+ */
+export async function generateMistakeStory(
+  provider: 'gemini' | 'openai',
+  model: string,
+  apiKey: string,
+  items: MistakeStoryItem[]
+): Promise<string> {
+  const list = items
+    .slice(0, 25)
+    .map(
+      (it, i) =>
+        `${i + 1}. [${it.type}] "${it.question.slice(0, 220)}" — picked ${it.picked}, correct ${it.correct}${it.misses && it.misses > 1 ? ` (missed ${it.misses}x)` : ''}`
+    )
+    .join('\n');
+  const prompt = `You are a warm, encouraging GAT Verbal tutor. A student just missed these questions:
+
+${list}
+
+Write a short story (about 200-300 words) that explains the PATTERNS behind their mistakes — e.g. which question types they struggle with, which relationships or vocabulary keep tripping them up — and ends with 2-3 concrete tips. Weave the actual mistakes into the story naturally. Do not use bullet points; write flowing prose.`;
+  return callAi(provider, model, apiKey, prompt);
+}

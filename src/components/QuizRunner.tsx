@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import type { AppSettings, PausedQuizState, QuizAttempt, QuizSession } from '../types/gat';
 import { TYPE_LABELS } from '../utils/quizGenerator';
 import { getRandomMotivation } from '../data/motivation';
-import { getQuestionHint, callAi } from '../utils/ai';
+import { getQuestionHint, callAi, generateMistakeStory } from '../utils/ai';
 import { ProgressRing } from './ProgressRing';
 import { MaterialIcon } from './common/MaterialIcon';
 
@@ -12,6 +12,7 @@ interface QuizRunnerProps {
   settings: AppSettings;
   initialPausedState?: PausedQuizState | null;
   comparison?: QuizComparison | null;
+  questionStats?: Map<string, { seen: number; correct: number }>;
   onPause: (state: PausedQuizState) => void;
   onFinish: (attempt: QuizAttempt) => void;
   onExit: () => void;
@@ -30,6 +31,7 @@ export function QuizRunner({
   settings,
   initialPausedState,
   comparison,
+  questionStats,
   onPause,
   onFinish,
   onExit,
@@ -53,6 +55,9 @@ export function QuizRunner({
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [explainText, setExplainText] = useState<string | null>(null);
   const [explainLoading, setExplainLoading] = useState(false);
+  const [storyText, setStoryText] = useState<string | null>(null);
+  const [storyLoading, setStoryLoading] = useState(false);
+  const [storyError, setStoryError] = useState<string | null>(null);
 
   const lastActivityRef = useRef<number>(Date.now());
   const liveStateRef = useRef({ currentIdx, answers, flagged, elapsedSeconds });
@@ -192,6 +197,33 @@ export function QuizRunner({
       setHintText(err instanceof Error ? err.message : 'Could not fetch AI hint.');
     } finally {
       setHintLoading(false);
+    }
+  }
+
+  async function handleMistakeStory() {
+    if (!submittedAttempt) return;
+    setStoryLoading(true);
+    setStoryError(null);
+    try {
+      const items = session.questions
+        .filter((q) => submittedAttempt.answers[q.id] !== q.correctLabel)
+        .map((q) => ({
+          question: q.promptText,
+          type: q.type,
+          picked: submittedAttempt.answers[q.id] ?? '—',
+          correct: q.correctLabel,
+        }));
+      if (items.length === 0) {
+        setStoryText('Perfect score — nothing to explain this time.');
+        return;
+      }
+      setStoryText(
+        await generateMistakeStory(settings.aiProvider, settings.aiModel, settings.aiApiKey, items)
+      );
+    } catch (err) {
+      setStoryError(err instanceof Error ? err.message : 'Could not generate story.');
+    } finally {
+      setStoryLoading(false);
     }
   }
 
@@ -370,6 +402,24 @@ export function QuizRunner({
             </div>
           </motion.div>
         )}
+
+        <div className="card">
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+            <h3 style={{ margin: 0 }}>Your Mistake Story</h3>
+            <button className="btn btn-tonal" onClick={handleMistakeStory} disabled={storyLoading}>
+              <MaterialIcon name="auto_stories" size={15} />{storyLoading ? ' Writing…' : storyText ? ' Regenerate' : 'Generate story'}
+            </button>
+          </div>
+          {storyError && <div style={{ marginTop: 8, fontSize: '0.82rem', color: 'var(--md-sys-color-error)' }}>{storyError}</div>}
+          {storyText && (
+            <p style={{ margin: '10px 0 0', fontSize: '0.9rem', lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>{storyText}</p>
+          )}
+          {!storyText && !storyLoading && (
+            <p style={{ margin: '8px 0 0', fontSize: '0.82rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+              Let AI turn this session's misses into a short story that explains your weak patterns.
+            </p>
+          )}
+        </div>
 
         <div className="card">
           <h3 style={{ marginTop: 0 }}>Question Review</h3>
@@ -593,6 +643,21 @@ export function QuizRunner({
               <span className="chip">
                 Module {currentQ.moduleNumber}: {currentQ.moduleTitle}
               </span>
+              {(() => {
+                const s = questionStats?.get(currentQ.id);
+                return s && s.seen > 0 ? (
+                  <span className="chip">
+                    Seen ×{s.seen} · <span style={{ color: 'var(--md-sys-color-success)' }}>✓{s.correct}</span>
+                    {' / '}<span style={{ color: 'var(--md-sys-color-error)' }}>✗{s.seen - s.correct}</span>
+                  </span>
+                ) : null;
+              })()}
+              {currentQ.flagged && (
+                <span className="chip chip-danger">⚑ Check</span>
+              )}
+              {currentQ.relationship && (
+                <span className="chip">{currentQ.relationship.replace(/^Relationship:\s*/i, '')}</span>
+              )}
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
               <button className="btn btn-tonal" onClick={handleGetHint} disabled={hintLoading}>

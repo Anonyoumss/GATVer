@@ -18,13 +18,16 @@ import {
   buildMock48,
   buildModuleQuiz,
   buildPart24,
+  buildReviewQuiz,
   buildRetakeSession,
   gatBank,
   questionsById,
   TYPE_LABELS,
 } from './utils/quizGenerator';
 import {
+  computeModuleAnalytics,
   computeModuleStats,
+  computeQuestionStats,
   computeReadiness,
   computeTopicStats,
   computeTrend,
@@ -32,6 +35,8 @@ import {
   statusColor,
   statusLabel,
 } from './utils/stats';
+import { ModuleDetail } from './components/ModuleDetail';
+import { PdfReader } from './components/PdfReader';
 import {
   exportAllData,
   importAllData,
@@ -76,9 +81,9 @@ import { MaterialIcon } from './components/common/MaterialIcon';
 import { HistoryPanel } from './components/HistoryPanel';
 import { BarChart, DonutChart, HBars, TrendChart } from './components/StatsCharts';
 import { ProgressRing } from './components/ProgressRing';
-import { GEMINI_MODELS, OPENAI_MODELS, DEFAULT_GEMINI_MODEL, DEFAULT_OPENAI_MODEL, testAiConnection } from './utils/ai';
+import { GEMINI_MODELS, OPENAI_MODELS, DEFAULT_GEMINI_MODEL, DEFAULT_OPENAI_MODEL, testAiConnection, generateMistakeStory } from './utils/ai';
 
-type TabId = 'modules' | 'parts' | 'mocks' | 'mistakes' | 'plan' | 'stats' | 'history' | 'settings';
+type TabId = 'modules' | 'parts' | 'mocks' | 'mistakes' | 'plan' | 'stats' | 'history' | 'settings' | 'reader';
 
 const NAV_ITEMS: { id: TabId; label: string; icon: string }[] = [
   { id: 'modules', label: 'Modules', icon: 'menu_book' },
@@ -126,6 +131,7 @@ export function App() {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [tab, setTab] = useState<TabId>('modules');
+  const [selectedModuleId, setSelectedModuleId] = useState<string | null>(null);
   const [timedMode, setTimedMode] = useState(true);
   const [activeSession, setActiveSession] = useState<QuizSession | null>(null);
   const [resumeState, setResumeState] = useState<PausedQuizState | null>(null);
@@ -156,6 +162,11 @@ export function App() {
   const [showMoreSheet, setShowMoreSheet] = useState(false);
   const [showStreakInfo, setShowStreakInfo] = useState(false);
   const [settingsSection, setSettingsSection] = useState<string | null>(null);
+  const [readerCode, setReaderCode] = useState('');
+  const [readerMsg, setReaderMsg] = useState('');
+  const [mistakeStory, setMistakeStory] = useState<string | null>(null);
+  const [mistakeStoryLoading, setMistakeStoryLoading] = useState(false);
+  const [mistakeStoryErr, setMistakeStoryErr] = useState<string | null>(null);
   // Desktop (sidebar layout) shows every settings section on one page.
   const [isDesktop, setIsDesktop] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(min-width: 861px)').matches
@@ -533,6 +544,30 @@ export function App() {
     });
   }, [mistakeList, mistakeModuleFilter, mistakeCountFilter]);
 
+  async function handleMistakeStory() {
+    setMistakeStoryLoading(true);
+    setMistakeStoryErr(null);
+    try {
+      const items = mistakeList.slice(0, 25).map((m) => {
+        const q = questionsById[m.questionId];
+        return {
+          question: q?.promptText ?? m.questionId,
+          type: q?.type ?? 'question',
+          picked: m.lastSelectedLabel,
+          correct: q?.correctLabel ?? '—',
+          misses: m.missCount,
+        };
+      });
+      setMistakeStory(
+        await generateMistakeStory(settings.aiProvider, settings.aiModel, settings.aiApiKey, items)
+      );
+    } catch (err) {
+      setMistakeStoryErr(err instanceof Error ? err.message : 'Could not generate story.');
+    } finally {
+      setMistakeStoryLoading(false);
+    }
+  }
+
   const moduleCompletionCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const att of attempts) {
@@ -599,6 +634,7 @@ export function App() {
   const topicStats = useMemo(() => computeTopicStats(periodAttempts), [periodAttempts]);
   const trendData = useMemo(() => computeTrend(periodAttempts), [periodAttempts]);
   const readiness = useMemo(() => computeReadiness(moduleStats), [moduleStats]);
+  const questionStats = useMemo(() => computeQuestionStats(attempts), [attempts]);
 
   const periodCorrectIncorrect = useMemo(() => {
     const correct = periodAttempts.reduce((s, a) => s + a.correctCount, 0);
@@ -652,6 +688,13 @@ export function App() {
 
   const PRIMARY_TABS: TabId[] = ['modules', 'parts', 'mocks', 'mistakes', 'plan'];
   const moreIsActive = NAV_ITEMS.some((i) => !PRIMARY_TABS.includes(i.id) && i.id === tab);
+  const navItems = useMemo(
+    () =>
+      settings.readerUnlocked
+        ? [...NAV_ITEMS, { id: 'reader' as TabId, label: 'Reader', icon: 'menu_book' }]
+        : NAV_ITEMS,
+    [settings.readerUnlocked]
+  );
 
   if (loading) {
     return (
@@ -712,7 +755,7 @@ export function App() {
 
           {!activeSession && (
             <nav className="nav-tabs">
-              {NAV_ITEMS.map((item) => {
+              {navItems.map((item) => {
                 const active = tab === item.id;
                 const count =
                   item.id === 'mistakes'
@@ -855,6 +898,7 @@ export function App() {
             settings={settings}
             initialPausedState={resumeState}
             comparison={sessionComparison}
+            questionStats={questionStats}
             onPause={handlePauseQuiz}
             onFinish={handleQuizFinish}
             onExit={() => {
@@ -871,7 +915,24 @@ export function App() {
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.18 }}
             >
-              {tab === 'modules' && (
+              {tab === 'modules' ? (
+                selectedModuleId ? (
+                  (() => {
+                    const mod = gatBank.modules.find((m) => m.id === selectedModuleId);
+                    if (!mod) return null;
+                    return (
+                      <ModuleDetail
+                        module={mod}
+                        analytics={computeModuleAnalytics(mod.id, attempts, questionStats)}
+                        timedMode={timedMode}
+                        onBack={() => setSelectedModuleId(null)}
+                        onStart={(typeFilter) =>
+                          setActiveSession(buildModuleQuiz(mod.id, timedMode, typeFilter))
+                        }
+                      />
+                    );
+                  })()
+                ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                   {installEvt && !installDismissed && (
                     <motion.div
@@ -983,7 +1044,8 @@ export function App() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.25 }}
                         className="card"
-                        style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
+                        style={{ display: 'flex', flexDirection: 'column', gap: 12, cursor: 'pointer' }}
+                        onClick={() => setSelectedModuleId(mod.id)}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
                           <div>
@@ -996,7 +1058,12 @@ export function App() {
                                 {statusLabel(stat.status)}
                               </span>
                             )}
-                            <h3 style={{ margin: '8px 0 2px' }}>{mod.title}</h3>
+                            {mod.nickname && (
+                              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--md-sys-color-primary)', marginTop: 6 }}>
+                                {mod.nickname}
+                              </div>
+                            )}
+                            <h3 style={{ margin: '4px 0 2px' }}>{mod.title}</h3>
                             <span style={{ fontSize: '0.85rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
                               {mod.questions.length} questions · Completed {passes}/3 times
                               {stat?.lastAccuracy != null && ` · Last ${stat.lastAccuracy}% · Best ${stat.bestAccuracy}%`}
@@ -1005,9 +1072,12 @@ export function App() {
                           </div>
                           <button
                             className="btn btn-primary"
-                            onClick={() => setActiveSession(buildModuleQuiz(mod.id, timedMode))}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedModuleId(mod.id);
+                            }}
                           >
-                            <MaterialIcon name="play_arrow" size={14} filled /> Full Quiz
+                            <MaterialIcon name="menu_book" size={14} filled /> Open
                           </button>
                         </div>
 
@@ -1027,9 +1097,10 @@ export function App() {
                                 key={qt}
                                 className="btn"
                                 style={{ fontSize: '0.8rem', padding: '6px 10px' }}
-                                onClick={() =>
-                                  setActiveSession(buildModuleQuiz(mod.id, timedMode, qt))
-                                }
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setActiveSession(buildModuleQuiz(mod.id, timedMode, qt));
+                                }}
                               >
                                 {TYPE_LABELS[qt]} ({count})
                               </button>
@@ -1041,7 +1112,7 @@ export function App() {
                   })}
                 </div>
                 </div>
-              )}
+              )) : null}
 
               {tab === 'parts' && (
                 <div className="grid-2">
@@ -1132,6 +1203,14 @@ export function App() {
                       </select>
                       <button
                         className="btn btn-tonal"
+                        disabled={attempts.length === 0}
+                        onClick={() => setActiveSession(buildReviewQuiz(attempts, mistakes, timedMode))}
+                        data-tip="24 questions weighted to your weakest and least-practiced items"
+                      >
+                        <MaterialIcon name="bedtime" size={14} filled /> Test Night Review
+                      </button>
+                      <button
+                        className="btn btn-tonal"
                         disabled={mistakeChecked.size === 0}
                         onClick={() =>
                           setActiveSession(
@@ -1158,6 +1237,26 @@ export function App() {
                       </button>
                     </div>
                   </div>
+
+                  {mistakeList.length > 0 && (
+                    <div className="card">
+                      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                        <div>
+                          <h3 style={{ margin: 0 }}>Your Mistake Story</h3>
+                          <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                            AI turns your most-missed questions into a short story about your weak patterns.
+                          </p>
+                        </div>
+                        <button className="btn btn-tonal" onClick={handleMistakeStory} disabled={mistakeStoryLoading}>
+                          <MaterialIcon name="auto_stories" size={15} />{mistakeStoryLoading ? ' Writing…' : mistakeStory ? ' Regenerate' : 'Generate story'}
+                        </button>
+                      </div>
+                      {mistakeStoryErr && <div style={{ marginTop: 8, fontSize: '0.82rem', color: 'var(--md-sys-color-error)' }}>{mistakeStoryErr}</div>}
+                      {mistakeStory && (
+                        <p style={{ margin: '10px 0 0', fontSize: '0.9rem', lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>{mistakeStory}</p>
+                      )}
+                    </div>
+                  )}
 
                   {filteredMistakes.length === 0 ? (
                     <div className="card">
@@ -1709,6 +1808,8 @@ export function App() {
                 />
               )}
 
+              {tab === 'reader' && settings.readerUnlocked && <PdfReader />}
+
               {tab === 'settings' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                   {settingsSection === null && !settingsAll ? (
@@ -1728,6 +1829,7 @@ export function App() {
                           ['reminders', 'notifications', 'Reminders', 'Daily motivational study nudge'],
                           ['backup', 'download', 'Backup & Sync', 'Export, import, GitHub Gist'],
                           ['sync', 'sync', 'Cloud Sync', 'Supabase cross-device sync'],
+                          ['reader', 'lock', 'Reader Access', 'Code-locked interactive question reader'],
                           ['about', 'info', 'About', 'Version and app info'],
                         ] as [string, string, string, string][]
                       ).map(([id, icon, title, sub]) => (
@@ -1765,6 +1867,7 @@ export function App() {
                           {settingsSection === 'reminders' && 'Reminders'}
                           {settingsSection === 'backup' && 'Backup & Sync'}
                           {settingsSection === 'sync' && 'Cloud Sync'}
+                          {settingsSection === 'reader' && 'Reader Access'}
                           {settingsSection === 'about' && 'About'}
                         </h2>
                       </div>
@@ -2051,11 +2154,66 @@ export function App() {
                         </div>
                       )}
 
+                      {settingsAll && <h3 style={{ margin: '14px 0 0', paddingTop: 14, borderTop: '1px solid var(--md-sys-color-outline-variant)' }}>Reader Access</h3>}
+                      {(settingsSection === 'reader' || settingsAll) && (
+                        <div>
+                          <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                            <MaterialIcon name="lock" size={16} />Interactive Reader
+                          </strong>
+                          {settings.readerUnlocked ? (
+                            <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                              Unlocked — the Reader tab is available in the navigation.
+                            </p>
+                          ) : (
+                            <>
+                              <p style={{ margin: '0 0 8px', color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.88rem' }}>
+                                Enter the access code to unlock the interactive question reader.
+                              </p>
+                              <div style={{ display: 'flex', gap: 8 }}>
+                                <input
+                                  type="password"
+                                  placeholder="Access code"
+                                  value={readerCode}
+                                  onChange={(e) => setReaderCode(e.target.value)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                      const ok = readerCode.trim().toLowerCase() === 'gatver is the king of verbal';
+                                      setReaderMsg(ok ? '' : 'Incorrect code.');
+                                      if (ok) {
+                                        setSettings((s) => ({ ...s, readerUnlocked: true }));
+                                        setReaderCode('');
+                                      }
+                                    }
+                                  }}
+                                  style={{ flex: 1, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
+                                />
+                                <button
+                                  className="btn btn-tonal"
+                                  onClick={() => {
+                                    const ok = readerCode.trim().toLowerCase() === 'gatver is the king of verbal';
+                                    setReaderMsg(ok ? '' : 'Incorrect code.');
+                                    if (ok) {
+                                      setSettings((s) => ({ ...s, readerUnlocked: true }));
+                                      setReaderCode('');
+                                    }
+                                  }}
+                                >
+                                  Unlock
+                                </button>
+                              </div>
+                              {readerMsg && (
+                                <div style={{ fontSize: '0.82rem', marginTop: 6, color: 'var(--md-sys-color-error)' }}>{readerMsg}</div>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      )}
+
                       {settingsAll && <h3 style={{ margin: '14px 0 0', paddingTop: 14, borderTop: '1px solid var(--md-sys-color-outline-variant)' }}>About</h3>}
                       {(settingsSection === 'about' || settingsAll) && (
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '12px 0', width: '100%' }}>
                           <span className="display-font" style={{ fontWeight: 800, fontSize: '2rem' }}>GATVer</span>
-                          <span style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>v1.5.0 · GAT Verbal Studio</span>
+                          <span style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>v2.0.0 · GAT Verbal Studio</span>
                           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, width: '100%', marginTop: 12 }}>
                             <div className="card" style={{ textAlign: 'center', padding: 14 }}>
                               <div style={{ fontSize: '1.4rem', fontWeight: 800 }}>{gatBank.modules.length} modules</div>
@@ -2258,7 +2416,7 @@ export function App() {
                 aria-label="More destinations"
               >
                 <div className="bottom-sheet-handle" />
-                {NAV_ITEMS.filter((i) => !PRIMARY_TABS.includes(i.id)).map((item) => {
+                {navItems.filter((i) => !PRIMARY_TABS.includes(i.id)).map((item) => {
                   const active = tab === item.id;
                   return (
                     <button

@@ -34,10 +34,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.anonyoumss.gatver.ai.MistakeStoryItem
 import com.anonyoumss.gatver.ai.explainAnswer
+import com.anonyoumss.gatver.ai.generateMistakeStory
 import com.anonyoumss.gatver.ai.getQuestionHint
 import com.anonyoumss.gatver.data.*
 import com.anonyoumss.gatver.quiz.buildRetakeSession
+import com.anonyoumss.gatver.stats.computeQuestionStats
 import com.anonyoumss.gatver.stats.formatDuration
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -55,6 +58,7 @@ fun QuizScreen(app: GatAppState, qs: QuizRuntimeState) {
     var lastInteraction by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var perQuestionLeft by remember { mutableIntStateOf(session.secondsPerQuestion) }
     var confirmFinish by remember { mutableStateOf(false) }
+    val questionStats = remember(app.attempts) { computeQuestionStats(app.attempts) }
 
     // lifecycle auto-pause
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -169,7 +173,7 @@ fun QuizScreen(app: GatAppState, qs: QuizRuntimeState) {
                         label = "questionTransition",
                     ) { idx ->
                         val q = session.questions.getOrNull(idx)
-                        if (q != null) QuestionBody(app, qs, q, touch)
+                        if (q != null) QuestionBody(app, qs, q, touch, questionStats)
                     }
                 }
 
@@ -317,7 +321,7 @@ private fun PauseOverlay(app: GatAppState, qs: QuizRuntimeState) {
 }
 
 @Composable
-private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, touch: () -> Unit) {
+private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, touch: () -> Unit, questionStats: Map<String, com.anonyoumss.gatver.stats.QuestionStat>) {
     val session = qs.session
     val scope = rememberCoroutineScope()
     val passage = q.passageId?.let { session.passages[it] }
@@ -352,12 +356,38 @@ private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, to
             Column {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(16.dp)) {
-                    Text(
-                        "${Bank.typeLabel(q.type)} · Q${q.number.takeIf { it > 0 } ?: qs.currentIndex + 1}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "${Bank.typeLabel(q.type)} · Q${q.number.takeIf { it > 0 } ?: qs.currentIndex + 1}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        questionStats[q.id]?.let { st ->
+                            if (st.seen > 0) {
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    "Seen ×${st.seen} · ✓${st.correct} ✗${st.seen - st.correct}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                    if (q.flagged || q.relationship != null) {
+                        Spacer(Modifier.height(4.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            if (q.flagged) {
+                                AssistChip(onClick = {}, label = { Text("⚑ Check", style = MaterialTheme.typography.labelSmall) },
+                                    colors = AssistChipDefaults.assistChipColors(
+                                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                                        labelColor = MaterialTheme.colorScheme.onErrorContainer))
+                            }
+                            q.relationship?.let {
+                                AssistChip(onClick = {}, label = { Text(it.removePrefix("Relationship:").trim(), style = MaterialTheme.typography.labelSmall) })
+                            }
+                        }
+                    }
                     Spacer(Modifier.height(6.dp))
                     androidx.compose.material3.Text(
                         htmlToAnnotated(q.promptHtml.ifBlank { q.promptText }),
@@ -517,6 +547,10 @@ private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, to
 private fun ResultScreen(app: GatAppState, qs: QuizRuntimeState) {
     val att = qs.resultAttempt ?: return
     var reviewOpen by remember { mutableStateOf(false) }
+    var story by remember { mutableStateOf<String?>(null) }
+    var storyLoading by remember { mutableStateOf(false) }
+    var storyErr by remember { mutableStateOf<String?>(null) }
+    val storyScope = rememberCoroutineScope()
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -607,6 +641,55 @@ private fun ResultScreen(app: GatAppState, qs: QuizRuntimeState) {
             }
             TextButton(onClick = { app.screen = Screen.Practice }) { Text("Back to Modules") }
             Spacer(Modifier.height(16.dp))
+            }
+        }
+
+        item {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text("Your Mistake Story", fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleSmall)
+                        TextButton(
+                            onClick = {
+                                storyLoading = true; storyErr = null
+                                storyScope.launch {
+                                    try {
+                                        val items = qs.session.questions
+                                            .filter { att.answers[it.id] != it.correctLabel }
+                                            .map { q ->
+                                                MistakeStoryItem(
+                                                    question = q.promptText,
+                                                    type = q.type.name,
+                                                    picked = att.answers[q.id] ?: "—",
+                                                    correct = q.correctLabel,
+                                                )
+                                            }
+                                        story = if (items.isEmpty()) "Perfect score — nothing to explain this time."
+                                        else generateMistakeStory(app.settings, items)
+                                    } catch (e: Exception) {
+                                        storyErr = e.message ?: "Could not generate story."
+                                    } finally { storyLoading = false }
+                                }
+                            },
+                            enabled = !storyLoading,
+                        ) {
+                            MaterialIcon(Icons.AutoStories, sizeSp = 16)
+                            Spacer(Modifier.width(4.dp))
+                            Text(if (storyLoading) "Writing…" else if (story != null) "Regenerate" else "Generate story")
+                        }
+                    }
+                    storyErr?.let { Text(it, color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.labelSmall) }
+                    if (story != null) {
+                        Text(story!!, style = MaterialTheme.typography.bodyMedium)
+                    } else if (!storyLoading) {
+                        Text("Let AI turn this session's misses into a short story about your weak patterns.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             }
         }
 

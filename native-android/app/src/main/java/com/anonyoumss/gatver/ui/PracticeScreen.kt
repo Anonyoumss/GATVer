@@ -15,15 +15,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.anonyoumss.gatver.data.*
-import com.anonyoumss.gatver.quiz.buildModuleQuiz
+import com.anonyoumss.gatver.quiz.buildReviewQuiz
 import com.anonyoumss.gatver.stats.*
-
-private val typeIcons = mapOf(
-    QuestionType.analogy to "psychology",
-    QuestionType.sentence_completion to "edit",
-    QuestionType.contextual_error to "troubleshoot",
-    QuestionType.reading to "summarize",
-)
 
 @Composable
 fun PracticeScreen(app: GatAppState) {
@@ -83,6 +76,27 @@ fun PracticeScreen(app: GatAppState) {
         }
 
         item { TodayTasksCard(app) }
+
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth().clickable {
+                    app.startQuiz(buildReviewQuiz(app.attempts, app.mistakes, app.settings.timedMode))
+                },
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            ) {
+                Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    MaterialIcon(Icons.Bedtime, sizeSp = 26, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Test Night Review", fontWeight = FontWeight.Bold)
+                        Text("24 questions weighted to your weakest and least-practiced items",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    MaterialIcon(Icons.PlayArrow, sizeSp = 18, tint = MaterialTheme.colorScheme.primary)
+                }
+            }
+        }
 
         if (app.pausedQuizzes.isNotEmpty()) {
             item {
@@ -178,8 +192,6 @@ fun PracticeScreen(app: GatAppState) {
 
 @Composable
 private fun ModuleCard(app: GatAppState, mod: GatModule, st: ModuleStat?) {
-    val timed = app.settings.timedMode
-    var expanded by remember { mutableStateOf(false) }
     val statusColor = when (st?.status) {
         ModuleStatus.mastered -> MaterialTheme.colorScheme.primary
         ModuleStatus.good -> MaterialTheme.colorScheme.tertiary
@@ -188,7 +200,7 @@ private fun ModuleCard(app: GatAppState, mod: GatModule, st: ModuleStat?) {
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     Card(
-        modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded },
+        modifier = Modifier.fillMaxWidth().clickable { app.screen = Screen.ModuleDetail(mod.id) },
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Column(Modifier.padding(14.dp)) {
@@ -201,6 +213,10 @@ private fun ModuleCard(app: GatAppState, mod: GatModule, st: ModuleStat?) {
                     Text("${mod.number}", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                    mod.nickname?.let {
+                        Text(it, style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                    }
                     Text(mod.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
                         buildString {
@@ -225,33 +241,7 @@ private fun ModuleCard(app: GatAppState, mod: GatModule, st: ModuleStat?) {
                     )
                 }
                 Spacer(Modifier.width(4.dp))
-                MaterialIcon(if (expanded) Icons.byName("keyboard_arrow_up") ?: 0 else Icons.byName("keyboard_arrow_down") ?: 0,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant, sizeSp = 20)
-            }
-
-            if (expanded) {
-                Spacer(Modifier.height(12.dp))
-                Button(
-                    onClick = { app.startQuiz(buildModuleQuiz(mod.id, timed)) },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("Full Module Quiz (${mod.questions.size})") }
-                Spacer(Modifier.height(8.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    QuestionType.entries.forEach { t ->
-                        val qs = mod.questions.count { it.type == t }
-                        if (qs > 0) {
-                            OutlinedButton(
-                                onClick = { app.startQuiz(buildModuleQuiz(mod.id, timed, t)) },
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                MaterialIcon(Icons.byName(typeIcons[t] ?: "school") ?: 0, sizeSp = 18,
-                                    tint = MaterialTheme.colorScheme.primary)
-                                Spacer(Modifier.width(8.dp))
-                                Text("${Bank.typeLabel(t)} ($qs)")
-                            }
-                        }
-                    }
-                }
+                MaterialIcon(Icons.ChevronRight, tint = MaterialTheme.colorScheme.onSurfaceVariant, sizeSp = 20)
             }
         }
     }

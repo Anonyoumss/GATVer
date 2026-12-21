@@ -100,7 +100,7 @@ fun autoCheckPlanTasks(plan: StudyPlan?, attempt: QuizAttempt): StudyPlan? {
             QuizModeKind.part24 -> t.kind == "part24" && t.targetId == (attempt.partIndex?.toString() ?: "")
             QuizModeKind.mock48 -> t.kind == "mock48" && t.targetId == (attempt.mockIndex?.toString() ?: "")
             QuizModeKind.mistakes -> t.kind == "mistakes"
-            QuizModeKind.module_type -> false
+            QuizModeKind.module_type, QuizModeKind.review -> false
         }
         if (match) {
             updated = true

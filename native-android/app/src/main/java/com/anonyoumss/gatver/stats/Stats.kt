@@ -170,3 +170,71 @@ fun computeReadiness(moduleStats: List<ModuleStat>): ReadinessResult {
     }
     return ReadinessResult(score, label, weakest, attempted.size, total)
 }
+
+/** Per-question exposure stats derived from recorded attempts. */
+data class QuestionStat(val seen: Int, val correct: Int)
+
+fun computeQuestionStats(attempts: List<QuizAttempt>): Map<String, QuestionStat> {
+    val stats = mutableMapOf<String, Pair<Int, Int>>()
+    for (attempt in attempts) {
+        for ((qid, label) in attempt.answers) {
+            val q = Bank.questionsById[qid] ?: continue
+            val (seen, correct) = stats[qid] ?: (0 to 0)
+            stats[qid] = (seen + 1) to (correct + if (label == q.correctLabel) 1 else 0)
+        }
+    }
+    return stats.mapValues { (_, v) -> QuestionStat(v.first, v.second) }
+}
+
+data class ModuleTypeAccuracy(
+    val type: QuestionType,
+    val answered: Int,
+    val correct: Int,
+    val accuracy: Int?,
+)
+
+data class ModuleAnalytics(
+    val attempts: Int,
+    val questionsAnswered: Int,
+    val correct: Int,
+    val accuracy: Int?,
+    val bestAccuracy: Int?,
+    val lastAttemptAt: String?,
+    val byType: List<ModuleTypeAccuracy>,
+    val unseenCount: Int,
+    val flaggedCount: Int,
+)
+
+fun computeModuleAnalytics(
+    moduleId: String,
+    attempts: List<QuizAttempt>,
+    qStats: Map<String, QuestionStat>,
+): ModuleAnalytics {
+    val mod = Bank.moduleById(moduleId)
+    val modAttempts = attempts.filter {
+        (it.kind == QuizModeKind.module || it.kind == QuizModeKind.module_type) && it.moduleId == moduleId
+    }
+    val correct = modAttempts.sumOf { it.correctCount }
+    val answered = modAttempts.sumOf { it.totalQuestions }
+    val modIds = mod?.questions?.map { it.id }?.toSet() ?: emptySet()
+    val byType = QuestionType.entries.map { t ->
+        var a = 0; var c = 0
+        for ((qid, s) in qStats) {
+            if (qid !in modIds) continue
+            if (Bank.questionsById[qid]?.type != t) continue
+            a += s.seen; c += s.correct
+        }
+        ModuleTypeAccuracy(t, a, c, if (a > 0) Math.round(c * 100f / a) else null)
+    }
+    return ModuleAnalytics(
+        attempts = modAttempts.size,
+        questionsAnswered = answered,
+        correct = correct,
+        accuracy = if (answered > 0) Math.round(correct * 100f / answered) else null,
+        bestAccuracy = modAttempts.maxOfOrNull { it.accuracy },
+        lastAttemptAt = modAttempts.firstOrNull()?.completedAt,
+        byType = byType,
+        unseenCount = mod?.questions?.count { it.id !in qStats } ?: 0,
+        flaggedCount = mod?.flaggedCount ?: 0,
+    )
+}

@@ -120,6 +120,16 @@ private val codepoints = mapOf(
     "volume_up" to 57424,
     "warning" to 57346,
     "work" to 59641,
+    "article" to 61250,
+    "auto_stories" to 58982,
+    "bedtime" to 57849,
+    "cancel" to 58825,
+    "lock_open" to 59544,
+    "quiz" to 61516,
+    "rate_review" to 58720,
+    "visibility" to 58391,
+    "visibility_off" to 59637,
+    "vpn_key" to 57562,
 )
 
 object Icons {
@@ -222,6 +232,16 @@ object Icons {
     val VolumeUp get() = codepoints.getValue("volume_up")
     val Warning get() = codepoints.getValue("warning")
     val Work get() = codepoints.getValue("work")
+    val Article get() = codepoints.getValue("article")
+    val AutoStories get() = codepoints.getValue("auto_stories")
+    val Bedtime get() = codepoints.getValue("bedtime")
+    val Cancel get() = codepoints.getValue("cancel")
+    val LockOpen get() = codepoints.getValue("lock_open")
+    val Quiz get() = codepoints.getValue("quiz")
+    val RateReview get() = codepoints.getValue("rate_review")
+    val Visibility get() = codepoints.getValue("visibility")
+    val VisibilityOff get() = codepoints.getValue("visibility_off")
+    val VpnKey get() = codepoints.getValue("vpn_key")
     fun byName(name: String): Int? = codepoints[name]
 }
 

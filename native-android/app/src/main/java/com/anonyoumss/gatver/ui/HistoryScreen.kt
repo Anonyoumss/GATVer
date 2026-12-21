@@ -55,7 +55,7 @@ fun HistoryScreen(app: GatAppState) {
                         label = { Text(when (k) {
                             QuizModeKind.module -> "Modules"; QuizModeKind.module_type -> "Sections"
                             QuizModeKind.part24 -> "Parts"; QuizModeKind.mock48 -> "Mocks"
-                            QuizModeKind.mistakes -> "Mistakes"
+                            QuizModeKind.mistakes -> "Mistakes"; QuizModeKind.review -> "Night Review"
                         }) })
                 }
             }

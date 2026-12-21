@@ -142,5 +142,42 @@ fun buildRetakeSession(attempt: QuizAttempt, timed: Boolean): QuizSession = when
     QuizModeKind.module_type -> buildModuleQuiz(attempt.moduleId ?: "", timed, attempt.typeFilter)
     QuizModeKind.part24 -> buildPart24(maxOf(0, (attempt.partIndex ?: 1) - 1), timed)
     QuizModeKind.mock48 -> buildMock48(maxOf(0, (attempt.mockIndex ?: 1) - 1), timed)
-    QuizModeKind.mistakes -> buildMistakeQuiz(attempt.answers.keys.toList(), timed, false)
+    QuizModeKind.mistakes, QuizModeKind.review -> buildMistakeQuiz(attempt.answers.keys.toList(), timed, false)
+}
+
+/** Test Night Review: weakest + least-practiced questions, 24 max. */
+fun buildReviewQuiz(
+    attempts: List<QuizAttempt>,
+    mistakes: Map<String, MistakeRecord>,
+    timed: Boolean,
+): QuizSession {
+    val stats = mutableMapOf<String, Pair<Int, Int>>() // id -> (seen, correct)
+    for (attempt in attempts) {
+        for ((qid, label) in attempt.answers) {
+            val q = Bank.questionsById[qid] ?: continue
+            val (seen, correct) = stats[qid] ?: (0 to 0)
+            stats[qid] = (seen + 1) to (correct + if (label == q.correctLabel) 1 else 0)
+        }
+    }
+    val scored = Bank.allQuestions.map { q ->
+        val (seen, correct) = stats[q.id] ?: (0 to 0)
+        val miss = mistakes[q.id]?.missCount ?: 0
+        val accuracy = if (seen > 0) correct.toDouble() / seen else 0.0
+        val score = miss * 3.0 +
+            (if (seen > 0) (1 - accuracy) * 2 else 0.0) +
+            maxOf(0, 3 - seen) * 0.8 +
+            (if (q.flagged) 0.5 else 0.0)
+        Triple(q, score, seen)
+    }.sortedWith(compareByDescending<Triple<Question, Double, Int>> { it.second }.thenBy { it.first.number })
+    val picked = scored.take(24).map { it.first }
+    return QuizSession(
+        id = "review-${System.currentTimeMillis()}",
+        title = "Test Night Review",
+        subtitle = "${picked.size} questions · weakest + least practiced · ${if (timed) "Timed (1 min/Q)" else "Untimed"}",
+        kind = QuizModeKind.review,
+        timed = timed,
+        secondsPerQuestion = 60,
+        questions = picked,
+        passages = passageMapForQuestions(picked),
+    )
 }

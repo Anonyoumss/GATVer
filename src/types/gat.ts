@@ -24,12 +24,24 @@ export interface Question {
   answerSource: 'review-box' | 'inferred_fallback' | 'manual_review' | null;
   note?: string;
   confidence?: string;
+  /** True when the source material itself was uncertain about this item. */
+  flagged?: boolean;
+  /** 1 = odd, 2 = very out of place. */
+  flagLevel?: number;
+  /** Analogy items: the relationship being tested. */
+  relationship?: string;
+  /** Option texts that were AI-generated distractors in the source. */
+  generatedOptions?: string[];
 }
 
 export interface Passage {
   id: string;
   title: string;
   bodyHtml: string;
+  /** Words underlined in the source passage (reference targets). */
+  underlinedWords?: string[];
+  generated?: boolean;
+  partlyGenerated?: boolean;
 }
 
 export interface Takeaway {
@@ -41,9 +53,22 @@ export interface GatModule {
   id: string;
   number: number;
   title: string;
+  /** Short evocative name shown before the official title, e.g. "The Climb". */
+  nickname?: string;
+  /** Mnemonic story that encodes this module's answers. */
+  memoryStory?: string;
+  /** Verbal-section score reported for this module's source test. */
+  score?: string;
+  flaggedCount?: number;
   passages: Passage[];
   questions: Question[];
   takeaways: Takeaway[];
+}
+
+/** Per-question exposure stats: how often seen and how often answered right. */
+export interface QuestionStats {
+  seen: number;
+  correct: number;
 }
 
 export interface GatBank {
@@ -55,7 +80,8 @@ export type QuizModeKind =
   | 'module_type'
   | 'part24'
   | 'mock48'
-  | 'mistakes';
+  | 'mistakes'
+  | 'review';
 
 export interface QuizSession {
   id: string;
@@ -151,4 +177,6 @@ export interface AppSettings {
   supabaseUrl?: string;
   supabaseAnonKey?: string;
   remindersEnabled?: boolean;
+  /** Unlocked by entering the reader code in Settings. */
+  readerUnlocked?: boolean;
 }
