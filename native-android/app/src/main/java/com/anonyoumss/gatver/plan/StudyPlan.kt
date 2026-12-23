@@ -12,10 +12,11 @@ fun generateStudyPlan(
     dailyHours: Int,
     attempts: List<QuizAttempt> = emptyList(),
     mistakes: Map<String, MistakeRecord> = emptyMap(),
+    startDateISO: String? = null,
 ): StudyPlan {
-    val today = LocalDate.now()
+    val start = startDateISO?.let { LocalDate.parse(it, DATE_FMT) } ?: LocalDate.now()
     val exam = LocalDate.parse(examDateISO, DATE_FMT)
-    val totalDays = maxOf(3, java.time.temporal.ChronoUnit.DAYS.between(today, exam).toInt() + 1)
+    val totalDays = maxOf(3, java.time.temporal.ChronoUnit.DAYS.between(start, exam).toInt() + 1)
 
     val completedModuleCounts = mutableMapOf<String, Int>()
     for (att in attempts) {
@@ -27,7 +28,7 @@ fun generateStudyPlan(
     val tasks = mutableListOf<StudyTask>()
     fun assignDay(dayIdx: Int, item: StudyTask) {
         val clamped = dayIdx.coerceIn(0, totalDays - 1)
-        tasks.add(item.copy(dayIndex = clamped + 1, dateISO = today.plusDays(clamped.toLong()).format(DATE_FMT)))
+        tasks.add(item.copy(dayIndex = clamped + 1, dateISO = start.plusDays(clamped.toLong()).format(DATE_FMT)))
     }
 
     // Space Pass 1/2/3 evenly, never same module twice in a day
@@ -82,6 +83,7 @@ fun generateStudyPlan(
     }
 
     return StudyPlan(
+        startDate = start.format(DATE_FMT),
         examDate = examDateISO,
         dailyHours = dailyHours,
         createdAt = java.time.Instant.now().toString(),

@@ -6,17 +6,27 @@ import type {
   StudyTask,
 } from '../types/gat';
 
+function isoDay(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 export function generateStudyPlan(
   examDateISO: string,
   dailyHours: number,
   attempts: QuizAttempt[] = [],
-  mistakes: Record<string, MistakeRecord> = {}
+  mistakes: Record<string, MistakeRecord> = {},
+  startDateISO?: string
 ): StudyPlan {
+  const parseLocal = (iso: string) => {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y, (m || 1) - 1, d || 1);
+  };
+  const start = startDateISO ? parseLocal(startDateISO) : new Date();
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const exam = new Date(examDateISO + 'T00:00:00');
-  const diffMs = exam.getTime() - today.getTime();
-  const totalDays = Math.max(3, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+  const exam = parseLocal(examDateISO);
+  const diffMs = exam.getTime() - start.getTime();
+  const totalDays = Math.max(3, Math.ceil(diffMs / (1000 * 60 * 60 * 24)) + 1);
 
   const completedModuleCounts: Record<string, number> = {};
   for (const att of attempts) {
@@ -29,12 +39,12 @@ export function generateStudyPlan(
   const tasks: StudyTask[] = [];
   const assignDay = (dayIdx: number, item: Omit<StudyTask, 'dayIndex' | 'dateISO'>) => {
     const clampedDay = Math.max(0, Math.min(totalDays - 1, dayIdx));
-    const d = new Date(today);
-    d.setDate(today.getDate() + clampedDay);
+    const d = new Date(start);
+    d.setDate(start.getDate() + clampedDay);
     tasks.push({
       ...item,
       dayIndex: clampedDay + 1,
-      dateISO: d.toISOString().slice(0, 10),
+      dateISO: isoDay(d),
     });
   };
 
@@ -103,6 +113,7 @@ export function generateStudyPlan(
   tasks.sort((a, b) => a.dayIndex - b.dayIndex);
 
   return {
+    startDate: isoDay(start),
     examDate: examDateISO,
     dailyHours,
     createdAt: new Date().toISOString(),
@@ -162,20 +173,29 @@ export async function generateAiStudyPlan(
   examDateISO: string,
   dailyHours: number,
   attempts: QuizAttempt[],
-  mistakes: Record<string, MistakeRecord>
+  mistakes: Record<string, MistakeRecord>,
+  startDateISO?: string
 ): Promise<StudyPlan> {
-  const basePlan = generateStudyPlan(examDateISO, dailyHours, attempts, mistakes);
+  const startISO = startDateISO || isoDay(new Date());
+  const basePlan = generateStudyPlan(examDateISO, dailyHours, attempts, mistakes, startISO);
+  const totalDays = basePlan.tasks.reduce((m, t) => Math.max(m, t.dayIndex), 0);
+  const todayISO = isoDay(new Date());
   const summary = {
+    today: todayISO,
+    planStartDate: startISO,
     examDate: examDateISO,
+    totalPlanDays: totalDays,
     dailyHours,
     completedAttempts: attempts.length,
     totalMistakes: Object.keys(mistakes).length,
     repeatMistakes: Object.values(mistakes).filter((m) => m.missCount >= 2).length,
   };
 
-  const prompt = `You are a GAT Verbal study coach. Given this student state: ${JSON.stringify(
-    summary
-  )}, return a JSON array of up to 12 priority study task objects with fields: dayIndex (number >=1), title (string), kind ("module"|"part24"|"mock48"|"mistakes"), targetId (string, e.g. "mod-1" or "1"), estimatedMinutes (number). Return ONLY valid JSON array, no markdown.`;
+  const prompt = `You are a GAT Verbal study coach. Today is ${todayISO}. The student's study plan starts on ${startISO} and their exam is on ${examDateISO} — that is ${totalDays} study days in total.
+
+Student state: ${JSON.stringify(summary)}
+
+Return a JSON array of study task objects covering the WHOLE plan period — schedule tasks on every study day from day 1 through day ${totalDays}, prioritizing weak areas early. Fields: dayIndex (integer, 1 = ${startISO}, ${totalDays} = ${examDateISO}), title (string), kind ("module"|"part24"|"mock48"|"mistakes"), targetId (string, e.g. "mod-1" or "1"), estimatedMinutes (number). Aim for roughly ${Math.min(totalDays, 60)} tasks total — do NOT stop after a few days. Return ONLY a valid JSON array, no markdown, no commentary.`;
 
   const rawText = await callAi(provider, model, apiKey, prompt);
 
@@ -191,15 +211,19 @@ export async function generateAiStudyPlan(
     return basePlan;
   }
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const parseLocal = (iso: string) => {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y, (m || 1) - 1, d || 1);
+  };
+  const start = parseLocal(startISO);
   const aiTasks: StudyTask[] = parsed.map((item, idx) => {
-    const d = new Date(today);
-    d.setDate(today.getDate() + Math.max(0, (item.dayIndex || 1) - 1));
+    const dayIdx = Math.max(1, Math.min(totalDays, Math.round(item.dayIndex || 1)));
+    const d = new Date(start);
+    d.setDate(start.getDate() + dayIdx - 1);
     return {
       id: `ai-task-${idx}-${Date.now()}`,
-      dayIndex: Math.max(1, item.dayIndex || 1),
-      dateISO: d.toISOString().slice(0, 10),
+      dayIndex: dayIdx,
+      dateISO: isoDay(d),
       title: item.title,
       kind: item.kind || 'module',
       targetId: item.targetId || 'mod-1',
@@ -209,6 +233,7 @@ export async function generateAiStudyPlan(
   });
 
   return {
+    startDate: startISO,
     examDate: examDateISO,
     dailyHours,
     createdAt: new Date().toISOString(),

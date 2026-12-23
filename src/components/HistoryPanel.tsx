@@ -1,13 +1,18 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import type { MistakeRecord, QuizAttempt } from '../types/gat';
+import type { MistakeRecord, PausedQuizState, QuizAttempt } from '../types/gat';
 import { questionsById, TYPE_LABELS } from '../utils/quizGenerator';
 import { MaterialIcon } from './common/MaterialIcon';
+import { M3Select } from './M3';
 
 interface HistoryPanelProps {
   attempts: QuizAttempt[];
   mistakes: Record<string, MistakeRecord>;
+  pausedList: PausedQuizState[];
   onRetake: (attempt: QuizAttempt) => void;
+  onResumePaused: (p: PausedQuizState) => void;
+  onDiscardPaused: (sessionId: string) => void;
+  onDelete: (attemptId: string) => void;
 }
 
 type KindFilter = 'all' | QuizAttempt['kind'];
@@ -21,9 +26,18 @@ const KIND_LABELS: Record<QuizAttempt['kind'], string> = {
   review: 'Test Night Review',
 };
 
-export function HistoryPanel({ attempts, mistakes, onRetake }: HistoryPanelProps) {
+export function HistoryPanel({
+  attempts,
+  mistakes,
+  pausedList,
+  onRetake,
+  onResumePaused,
+  onDiscardPaused,
+  onDelete,
+}: HistoryPanelProps) {
   const [kindFilter, setKindFilter] = useState<KindFilter>('all');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const filtered = useMemo(
     () => attempts.filter((a) => kindFilter === 'all' || a.kind === kindFilter),
@@ -54,27 +68,70 @@ export function HistoryPanel({ attempts, mistakes, onRetake }: HistoryPanelProps
         <div>
           <h2 style={{ margin: 0 }}>Previous Tests</h2>
           <p style={{ margin: '4px 0 0', color: 'var(--md-sys-color-on-surface-variant)' }}>
-            Every completed session is stored locally (and synced to PocketBase when configured). Expand any test to review answers, or retake it.
+            Every completed session is stored locally. Expand any test to review answers, retake it, or delete it. Paused tests live here too — resume anytime.
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-          <select
+          <M3Select
             value={kindFilter}
-            onChange={(e) => setKindFilter(e.target.value as KindFilter)}
-            style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
-          >
-            <option value="all">All Types</option>
-            <option value="module">Modules</option>
-            <option value="module_type">Module by Type</option>
-            <option value="part24">24-Q Sections</option>
-            <option value="mock48">Mock Tests</option>
-            <option value="mistakes">Mistake Reviews</option>
-          </select>
+            onChange={(v) => setKindFilter(v as KindFilter)}
+            options={[
+              { value: 'all', label: 'All Types' },
+              { value: 'module', label: 'Modules' },
+              { value: 'module_type', label: 'Module by Type' },
+              { value: 'part24', label: '24-Q Sections' },
+              { value: 'mock48', label: 'Mock Tests' },
+              { value: 'mistakes', label: 'Mistake Reviews' },
+              { value: 'review', label: 'Night Reviews' },
+            ]}
+          />
           <span className="chip">{stats.count} tests</span>
           <span className="chip">Avg {stats.avg}%</span>
           <span className="chip">Best {stats.best}%</span>
         </div>
       </div>
+
+      {pausedList.length > 0 && (
+        <div className="card" style={{ border: '1.5px solid var(--md-sys-color-secondary)' }}>
+          <h3 style={{ margin: '0 0 10px', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <MaterialIcon name="pause_circle" size={20} /> Paused Tests ({pausedList.length})
+          </h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {pausedList.map((p) => (
+              <div
+                key={p.session.id}
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 10,
+                  padding: '10px 14px',
+                  borderRadius: 14,
+                  backgroundColor: 'var(--md-sys-color-secondary-container)',
+                  color: 'var(--md-sys-color-on-secondary-container)',
+                }}
+              >
+                <div>
+                  <strong>{p.session.title}</strong>
+                  <div style={{ fontSize: '0.82rem' }}>
+                    Paused {new Date(p.pausedAt).toLocaleString()} · Question {p.currentIdx + 1} of{' '}
+                    {p.session.questions.length} · {Object.keys(p.answers).length} answered
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button className="btn btn-primary" onClick={() => onResumePaused(p)}>
+                    <MaterialIcon name="play_arrow" size={13} filled /> Resume
+                  </button>
+                  <button className="btn" onClick={() => onDiscardPaused(p.session.id)}>
+                    Discard
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {filtered.length === 0 ? (
         <div className="card">
@@ -86,11 +143,20 @@ export function HistoryPanel({ attempts, mistakes, onRetake }: HistoryPanelProps
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {filtered.map((att) => {
             const expanded = expandedId === att.id;
+            const confirming = confirmDeleteId === att.id;
             const reviewItems = Object.entries(att.answers ?? {})
               .map(([qid, chosen]) => ({ q: questionsById[qid], chosen }))
               .filter((x) => x.q);
             return (
-              <div key={att.id} className="card" style={{ padding: 14 }}>
+              <motion.div
+                key={att.id}
+                className="card"
+                style={{ padding: 14 }}
+                layout
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+              >
                 <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
                   <div>
                     <strong>{att.title}</strong>
@@ -112,6 +178,31 @@ export function HistoryPanel({ attempts, mistakes, onRetake }: HistoryPanelProps
                     >
                       <MaterialIcon name="play_arrow" size={13} filled /> Retake
                     </button>
+                    {confirming ? (
+                      <>
+                        <button
+                          className="btn btn-danger"
+                          style={{ padding: '6px 10px', fontSize: '0.8rem' }}
+                          onClick={() => {
+                            onDelete(att.id);
+                            setConfirmDeleteId(null);
+                          }}
+                        >
+                          Confirm delete
+                        </button>
+                        <button className="btn" onClick={() => setConfirmDeleteId(null)}>Cancel</button>
+                      </>
+                    ) : (
+                      <button
+                        className="btn btn-ghost"
+                        style={{ padding: '6px 8px' }}
+                        aria-label="Delete test"
+                        data-tip="Delete this test from history"
+                        onClick={() => setConfirmDeleteId(att.id)}
+                      >
+                        <MaterialIcon name="delete" size={16} />
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -163,7 +254,7 @@ export function HistoryPanel({ attempts, mistakes, onRetake }: HistoryPanelProps
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </div>
+              </motion.div>
             );
           })}
         </div>

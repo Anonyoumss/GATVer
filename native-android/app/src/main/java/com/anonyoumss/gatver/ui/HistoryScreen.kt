@@ -26,6 +26,7 @@ fun HistoryScreen(app: GatAppState) {
     val context = LocalContext.current
     var expandedId by remember { mutableStateOf<String?>(null) }
     var kindFilter by remember { mutableStateOf<QuizModeKind?>(null) }
+    var showPaused by remember { mutableStateOf(true) }
 
     val filtered = remember(app.attempts, kindFilter) {
         if (kindFilter == null) app.attempts else app.attempts.filter { it.kind == kindFilter }
@@ -37,14 +38,63 @@ fun HistoryScreen(app: GatAppState) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
-            Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Test History", style = MaterialTheme.typography.headlineSmall,
+                Text("Previous Tests", style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 IconButton(onClick = { exportBackup(context, app) }) {
                     MaterialIcon(Icons.byName("download") ?: 0)
                 }
             }
+        }
+
+        if (app.pausedQuizzes.isNotEmpty()) {
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
+                    modifier = Modifier.fillMaxWidth().clickable { showPaused = !showPaused },
+                ) {
+                    Column(Modifier.padding(14.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            MaterialIcon(Icons.byName("schedule") ?: 0,
+                                tint = MaterialTheme.colorScheme.onTertiaryContainer, sizeSp = 20)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Paused Tests (${app.pausedQuizzes.size})",
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                modifier = Modifier.weight(1f))
+                            MaterialIcon(
+                                Icons.byName(if (showPaused) "expand_less" else "expand_more") ?: 0,
+                                tint = MaterialTheme.colorScheme.onTertiaryContainer, sizeSp = 20)
+                        }
+                        if (showPaused) {
+                            Spacer(Modifier.height(8.dp))
+                            app.pausedQuizzes.forEach { p ->
+                                Row(
+                                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(p.session.title, fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                            color = MaterialTheme.colorScheme.onTertiaryContainer)
+                                        Text("${p.session.questions.size} questions · saved ${p.pausedAt.take(10)}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onTertiaryContainer)
+                                    }
+                                    Button(onClick = { app.resumePaused(p) }) { Text("Resume") }
+                                    Spacer(Modifier.width(6.dp))
+                                    TextButton(onClick = {
+                                        app.store.removePaused(p.session.id); app.refresh()
+                                    }) { Text("Discard") }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
             Row(
                 Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -58,7 +108,6 @@ fun HistoryScreen(app: GatAppState) {
                             QuizModeKind.mistakes -> "Mistakes"; QuizModeKind.review -> "Night Review"
                         }) })
                 }
-            }
             }
         }
 
@@ -125,9 +174,17 @@ fun HistoryScreen(app: GatAppState) {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Spacer(Modifier.height(8.dp))
-                        OutlinedButton(onClick = {
-                            app.startQuiz(buildRetakeSession(att, app.settings.timedMode))
-                        }) { Text("Retake This Test") }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = {
+                                app.startQuiz(buildRetakeSession(att, app.settings.timedMode))
+                            }) { Text("Retake This Test") }
+                            TextButton(onClick = {
+                                app.store.removeAttempt(att.id); app.refresh()
+                            }, colors = ButtonDefaults.textButtonColors(
+                                contentColor = MaterialTheme.colorScheme.error)) {
+                                Text("Delete")
+                            }
+                        }
                     }
                 }
             }

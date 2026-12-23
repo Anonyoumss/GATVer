@@ -146,6 +146,8 @@ export interface StudyTask {
 }
 
 export interface StudyPlan {
+  /** Day the plan starts (YYYY-MM-DD). Tasks are scheduled from this date to examDate. */
+  startDate?: string;
   examDate: string;
   dailyHours: number;
   createdAt: string;

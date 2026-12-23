@@ -59,6 +59,22 @@ class Store(context: Context) {
         attempts = listOf(a) + attempts
     }
 
+    fun removeAttempt(id: String) {
+        attempts = attempts.filter { it.id != id }
+    }
+
+    fun clearMistake(questionId: String) {
+        mistakes = mistakes - questionId
+    }
+
+    fun clearAll() {
+        attempts = emptyList()
+        mistakes = emptyMap()
+        plan = null
+        pausedQuizzes = emptyList()
+        profile = null
+    }
+
     // ---- mistakes ----
     var mistakes: Map<String, MistakeRecord>
         get() = read("mistakes", emptyMap())

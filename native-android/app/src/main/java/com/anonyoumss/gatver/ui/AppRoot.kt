@@ -28,6 +28,7 @@ import com.anonyoumss.gatver.reminder.Reminder
 
 sealed interface Screen {
     data object Practice : Screen
+    data object Modules : Screen
     data object Sections : Screen
     data object Mocks : Screen
     data object Stats : Screen
@@ -186,6 +187,16 @@ fun AppRoot(store: Store) {
         if (settings.remindersEnabled) Reminder.schedule(context) else Reminder.cancel(context)
     }
 
+    // Two-way Gist sync: pull remote changes and push local state whenever
+    // syncable data changes (new attempt, plan update, paused quiz, etc.).
+    val syncKey = "${app.attempts.size}:${app.plan?.createdAt}:${app.pausedQuizzes.size}:${app.mistakes.size}"
+    LaunchedEffect(syncKey) {
+        if (settings.githubToken.isNotBlank() && settings.githubGistId.isNotBlank()) {
+            com.anonyoumss.gatver.sync.syncWithGist(store)
+                .onSuccess { if (it) app.refresh() }
+        }
+    }
+
     // System back: close sheet → exit quiz (saving progress) → return to Practice.
     BackHandler(enabled = app.moreSheetOpen || app.screen != Screen.Practice) {
         when {
@@ -210,6 +221,7 @@ fun AppRoot(store: Store) {
                 Box(Modifier.padding(padding).fillMaxSize()) {
                     when (val s = app.screen) {
                         Screen.Practice -> PracticeScreen(app)
+                        Screen.Modules -> ModulesScreen(app)
                         Screen.Sections -> SectionsScreen(app)
                         Screen.Mocks -> MocksScreen(app)
                         Screen.Stats -> StatsScreen(app)
@@ -234,16 +246,17 @@ fun AppRoot(store: Store) {
 private data class NavDest(val screen: Screen, val icon: String, val label: String)
 
 private val PRIMARY_DESTS = listOf(
-    NavDest(Screen.Practice, "menu_book", "Practice"),
+    NavDest(Screen.Practice, "home", "Home"),
+    NavDest(Screen.Modules, "menu_book", "Modules"),
     NavDest(Screen.Sections, "list", "Sections"),
     NavDest(Screen.Mocks, "sports_score", "Mocks"),
-    NavDest(Screen.Mistakes, "error", "Mistakes"),
     NavDest(Screen.Plan, "checklist", "Plan"),
 )
 
 private val MORE_DESTS = listOf(
+    NavDest(Screen.Mistakes, "error", "Mistakes"),
+    NavDest(Screen.History, "history_edu", "Previous Tests"),
     NavDest(Screen.Stats, "bar_chart", "Statistics"),
-    NavDest(Screen.History, "history_edu", "Test History"),
     NavDest(Screen.Reader, "article", "Reader"),
     NavDest(Screen.Settings, "settings", "Settings"),
 )

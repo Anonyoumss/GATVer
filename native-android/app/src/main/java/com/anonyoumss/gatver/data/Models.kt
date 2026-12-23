@@ -133,6 +133,8 @@ data class StudyTask(
 
 @Serializable
 data class StudyPlan(
+    /** Day the plan starts (YYYY-MM-DD). Tasks run from this date to examDate. */
+    val startDate: String? = null,
     val examDate: String,
     val dailyHours: Int = 2,
     val createdAt: String = "",

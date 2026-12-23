@@ -15,8 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import com.anonyoumss.gatver.ai.MistakeStoryItem
 import com.anonyoumss.gatver.ai.generateMistakeStory
+import com.anonyoumss.gatver.ai.getQuestionHint
 import com.anonyoumss.gatver.data.*
 import com.anonyoumss.gatver.quiz.buildMistakeQuiz
 import com.anonyoumss.gatver.quiz.buildReviewQuiz
@@ -31,7 +33,10 @@ fun MistakesScreen(app: GatAppState) {
     var story by remember { mutableStateOf<String?>(null) }
     var storyLoading by remember { mutableStateOf(false) }
     var storyErr by remember { mutableStateOf<String?>(null) }
+    var hints by remember { mutableStateOf(mapOf<String, String>()) }
+    var hintLoading by remember { mutableStateOf(setOf<String>()) }
     val storyScope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     val filtered = remember(app.mistakes, moduleFilter, repeatOnly) {
         app.mistakes.values.filter { m ->
@@ -50,11 +55,16 @@ fun MistakesScreen(app: GatAppState) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
-            Column {
-                Text("Mistake Notebook", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("${app.mistakes.size} unique missed questions",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Mistake Notebook", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text("${app.mistakes.size} unique missed questions",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                IconButton(onClick = { exportMistakesHtml(context, app) }) {
+                    MaterialIcon(Icons.byName("download") ?: 0)
+                }
             }
         }
 
@@ -261,6 +271,43 @@ fun MistakesScreen(app: GatAppState) {
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    val hint = hints[m.questionId]
+                    val loadingHint = m.questionId in hintLoading
+                    OutlinedButton(
+                        onClick = {
+                            hintLoading = hintLoading + m.questionId
+                            storyScope.launch {
+                                try {
+                                    hints = hints + (m.questionId to getQuestionHint(app.settings, q))
+                                } catch (e: Exception) {
+                                    hints = hints + (m.questionId to "AI error: ${e.message}")
+                                } finally {
+                                    hintLoading = hintLoading - m.questionId
+                                }
+                            }
+                        },
+                        enabled = !loadingHint && app.settings.aiApiKey.isNotBlank(),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                    ) {
+                        if (loadingHint) {
+                            CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+                        } else {
+                            MaterialIcon(Icons.byName("lightbulb") ?: 0, sizeSp = 16)
+                        }
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (hint == null) "AI hint" else "Regenerate hint",
+                            style = MaterialTheme.typography.labelMedium)
+                    }
+                    hint?.let {
+                        Spacer(Modifier.height(6.dp))
+                        Card(colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                            Text(it, Modifier.padding(10.dp),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        }
                     }
                 }
             }

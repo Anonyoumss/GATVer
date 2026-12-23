@@ -15,9 +15,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.anonyoumss.gatver.data.*
+import com.anonyoumss.gatver.quiz.buildModuleQuiz
 import com.anonyoumss.gatver.quiz.buildReviewQuiz
 import com.anonyoumss.gatver.stats.*
 
+/** Home tab: big streak bar, paused tests, today's plan tasks, module suggestions. */
 @Composable
 fun PracticeScreen(app: GatAppState) {
     var showStreakInfo by remember { mutableStateOf(false) }
@@ -28,48 +30,92 @@ fun PracticeScreen(app: GatAppState) {
     val mastered = stats.count { it.status == ModuleStatus.mastered }
     val needWork = stats.count { it.status == ModuleStatus.needs_review || it.status == ModuleStatus.retake }
 
+    // Modules to suggest: today's plan module tasks + weakest modules.
+    val today = java.time.LocalDate.now().toString()
+    val suggested = remember(app.plan, stats) {
+        val fromPlan = app.plan?.tasks
+            ?.filter { it.dateISO.take(10) <= today && !it.completed && it.kind == "module" }
+            ?.mapNotNull { t -> Bank.modules.find { m -> "mod-${m.number}" == t.targetId || m.id == t.targetId } }
+            ?.take(3) ?: emptyList()
+        val weak = stats.filter { it.status == ModuleStatus.needs_review || it.status == ModuleStatus.retake }
+            .sortedByDescending { it.mistakes }
+            .mapNotNull { s -> Bank.modules.find { it.id == s.moduleId } }
+            .take(3)
+        (fromPlan + weak).distinctBy { it.id }.take(4)
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("GATVer", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                    Text(
-                        "${Bank.allQuestions.size} questions · ${Bank.modules.size} modules",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                app.profile?.let { p ->
-                    if (p.streakDays > 0) {
-                        AssistChip(
-                            onClick = { showStreakInfo = true },
-                            label = { Text("${p.streakDays} day streak") },
-                            leadingIcon = { MaterialIcon(Icons.byName("local_fire_department") ?: 0, sizeSp = 18, tint = MaterialTheme.colorScheme.primary) },
-                        )
+            Column {
+                Text("Home", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    "${Bank.allQuestions.size} questions · ${Bank.modules.size} modules",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        // Big streak bar — details only on click
+        item {
+            app.profile?.let { p ->
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable { showStreakInfo = true },
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        MaterialIcon(Icons.byName("local_fire_department") ?: 0,
+                            sizeSp = 34, tint = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("${p.streakDays}",
+                                style = MaterialTheme.typography.displaySmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            Text("day streak — tap for details",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f))
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text("$mastered", style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            Text("mastered", style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
             }
         }
 
         item {
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
-                Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Column(Modifier.weight(1f)) {
-                        Text("$mastered", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                        Text("mastered", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text("${stats.size}", style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold)
+                            Text("modules", style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
-                    Column(Modifier.weight(1f)) {
-                        Text("${stats.size}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                        Text("modules", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Text("$needWork", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
-                            color = if (needWork > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
-                        Text("need work", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Column(Modifier.weight(1f)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text("$needWork", style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = if (needWork > 0) MaterialTheme.colorScheme.error
+                                else MaterialTheme.colorScheme.primary)
+                            Text("need work", style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
             }
@@ -121,14 +167,43 @@ fun PracticeScreen(app: GatAppState) {
             }
         }
 
-        item {
-            Text("Modules", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 8.dp))
-        }
-
-        items(Bank.modules) { mod ->
-            val st = statById[mod.id]
-            ModuleCard(app, mod, st)
+        if (suggested.isNotEmpty()) {
+            item {
+                Text("Suggested for you", style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
+            }
+            items(suggested) { mod ->
+                val st = statById[mod.id]
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f).clickable { app.screen = Screen.ModuleDetail(mod.id) }) {
+                            mod.nickname?.let {
+                                Text(it, style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                            }
+                            Text(mod.title, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                                overflow = TextOverflow.Ellipsis)
+                            Text(
+                                st?.let { s -> "Last ${s.lastAccuracy ?: "—"}% · ${s.mistakes} mistakes" }
+                                    ?: "Not started yet",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Button(
+                            onClick = { app.startQuiz(buildModuleQuiz(mod.id, app.settings.timedMode)) },
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        ) {
+                            MaterialIcon(Icons.PlayArrow, sizeSp = 16)
+                            Spacer(Modifier.width(4.dp))
+                            Text("Take it")
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -188,64 +263,6 @@ fun PracticeScreen(app: GatAppState) {
             },
         )
     }
-}
-
-@Composable
-private fun ModuleCard(app: GatAppState, mod: GatModule, st: ModuleStat?) {
-    val statusColor = when (st?.status) {
-        ModuleStatus.mastered -> MaterialTheme.colorScheme.primary
-        ModuleStatus.good -> MaterialTheme.colorScheme.tertiary
-        ModuleStatus.needs_review -> MaterialTheme.colorScheme.error
-        ModuleStatus.retake -> MaterialTheme.colorScheme.error
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable { app.screen = Screen.ModuleDetail(mod.id) },
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    ) {
-        Column(Modifier.padding(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier.size(40.dp).clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text("${mod.number}", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                }
-                Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                    mod.nickname?.let {
-                        Text(it, style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                    }
-                    Text(mod.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        buildString {
-                            append("${mod.questions.size} questions")
-                            st?.let {
-                                append(" · ")
-                                append(if (it.lastAccuracy != null) "Last ${it.lastAccuracy}%" else "Not started")
-                            }
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (st != null && st.status != ModuleStatus.unseen) {
-                    AssistChip(
-                        onClick = {},
-                        label = { Text(statusLabel(st.status), style = MaterialTheme.typography.labelSmall) },
-                        colors = AssistChipDefaults.assistChipColors(
-                            containerColor = statusColor.copy(alpha = 0.15f),
-                            labelColor = statusColor,
-                        ),
-                    )
-                }
-                Spacer(Modifier.width(4.dp))
-                MaterialIcon(Icons.ChevronRight, tint = MaterialTheme.colorScheme.onSurfaceVariant, sizeSp = 20)
-            }
-        }
-    }
-
 }
 
 @Composable

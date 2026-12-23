@@ -610,10 +610,26 @@ fun importBackup(context: Context, app: GatAppState, text: String) {
             kotlinx.serialization.builtins.ListSerializer(QuizAttempt.serializer()), it)
         app.store.attempts = app.attempts
     }
-    obj["mistakes"]?.let {
-        val list = json.decodeFromJsonElement(
-            kotlinx.serialization.builtins.ListSerializer(MistakeRecord.serializer()), it)
-        app.mistakes = list.associateBy { m -> m.questionId }
+    obj["mistakes"]?.let { el ->
+        // Web exports mistakes as {questionId: record}; older native backups
+        // used a plain array — accept both.
+        app.mistakes = when (el) {
+            is kotlinx.serialization.json.JsonObject -> {
+                val out = mutableMapOf<String, MistakeRecord>()
+                for ((k, v) in el) {
+                    runCatching {
+                        out[k] = json.decodeFromJsonElement(MistakeRecord.serializer(), v)
+                    }
+                }
+                out
+            }
+            is kotlinx.serialization.json.JsonArray -> {
+                json.decodeFromJsonElement(
+                    kotlinx.serialization.builtins.ListSerializer(MistakeRecord.serializer()), el
+                ).associateBy { it.questionId }
+            }
+            else -> app.mistakes
+        }
         app.store.mistakes = app.mistakes
     }
     obj["plan"]?.let {
@@ -622,6 +638,13 @@ fun importBackup(context: Context, app: GatAppState, text: String) {
         } else {
             app.plan = json.decodeFromJsonElement(StudyPlan.serializer(), it)
             app.store.plan = app.plan
+        }
+    }
+    obj["pausedQuizzes"]?.let {
+        if (it is kotlinx.serialization.json.JsonArray) {
+            app.pausedQuizzes = json.decodeFromJsonElement(
+                kotlinx.serialization.builtins.ListSerializer(PausedQuizState.serializer()), it)
+            app.store.pausedQuizzes = app.pausedQuizzes
         }
     }
 }
